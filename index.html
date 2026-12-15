@@ -73,18 +73,28 @@
         </button>
       </div>
 
-      <!-- Ações Principais: + Novo, Importar/Exportar, Login Google -->
-      <div class="flex items-center gap-2 order-2 lg:order-3">
-        <button onclick="openEntryModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold text-xs shadow-sm transition cursor-pointer">
+      <!-- Ações Principais: + Novo, Baixar Dados, Enviar Dados, Dados/Config -->
+      <div class="flex flex-wrap items-center gap-2 order-2 lg:order-3">
+        <button onclick="openEntryModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold text-xs shadow-sm transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span>+ Novo Lançamento</span>
+          <span>+ Novo</span>
         </button>
 
-        <!-- Dropdown Importar / Exportar -->
+        <button onclick="manualPullFromDrive()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#003366] font-bold text-xs shadow-xs transition cursor-pointer" title="Baixar dados do Google Drive para este navegador">
+          <span>⬇️</span>
+          <span>Baixar Dados</span>
+        </button>
+
+        <button onclick="manualPushToDrive()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FDB913] hover:bg-amber-400 text-[#003366] font-extrabold text-xs shadow-xs transition cursor-pointer" title="Enviar dados deste navegador para o Google Drive">
+          <span>⬆️</span>
+          <span>Enviar Dados</span>
+        </button>
+
+        <!-- Dropdown Importar / Exportar / Config Drive -->
         <div class="relative" id="ioDropdownWrapper">
-          <button onclick="toggleIoDropdown()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#003366]/80 hover:bg-[#003366] border border-white/20 text-white font-semibold text-xs transition cursor-pointer">
+          <button onclick="toggleIoDropdown()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#003366]/80 hover:bg-[#003366] border border-white/20 text-white font-semibold text-xs transition cursor-pointer" title="Backup local e configurações do Drive">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-            <span class="hidden sm:inline">Dados</span>
+            <span class="hidden sm:inline">Backup</span>
           </button>
           <div id="ioDropdownMenu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40 text-xs text-slate-700">
             <label class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EBF3FA] cursor-pointer font-semibold">
@@ -107,23 +117,6 @@
             </button>
           </div>
         </div>
-
-        <!-- Botão Padrão Oficial Google (conecta e já puxa do Drive) -->
-        <button id="btnGoogleLogin" onclick="triggerGoogleSignIn(false, () => pullFromGoogleDrive(false))" class="h-9 px-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs inline-flex items-center gap-2 text-xs font-semibold transition cursor-pointer" title="Conectar e baixar dados do Google Drive">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-          </svg>
-          <span class="hidden md:inline">Login com Google</span>
-        </button>
-
-        <button id="btnGoogleConnected" onclick="openDriveModal()" class="hidden h-9 pl-1.5 pr-3 rounded-full bg-white text-slate-800 border border-emerald-300 shadow-xs inline-flex items-center gap-2 text-xs font-bold transition cursor-pointer" title="Sessão ativa (1h) — clique para sincronizar">
-          <span class="w-6 h-6 rounded-full bg-[#004A8F] text-[#FDB913] flex items-center justify-center text-[10px] font-extrabold">AT</span>
-          <span class="w-2 h-2 rounded-full bg-[#00994D]"></span>
-          <span class="hidden md:inline text-[#007A3D]">Drive Ativo</span>
-        </button>
       </div>
     </div>
   </header>
@@ -323,7 +316,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- 8. ABA 4 — RELATÓRIOS ANALÍTICOS (REFEITOS DO ZERO)                   -->
+    <!-- 8. ABA 4 — RELATÓRIOS ANALÍTICOS                                      -->
     <!-- ===================================================================== -->
     <section id="view-reports" class="hidden space-y-5">
       <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-2">
@@ -742,11 +735,11 @@
   <div id="driveModal" class="fixed inset-0 bg-[#003366]/55 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border-t-4 border-[#004A8F]">
       <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-extrabold text-[#003366]">☁️ Sincronização Google Drive</h3>
+        <h3 class="text-base font-extrabold text-[#003366]">☁️ Google Drive (Controle Manual)</h3>
         <button onclick="closeDriveModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
       </div>
       <div class="space-y-3 text-xs text-slate-600">
-        <p>Sua sessão do Google Drive fica preservada por <strong>1 hora</strong> neste navegador e busca atualizações automaticamente ao abrir a página.</p>
+        <p>Sem envio automático em segundo plano: use <strong>Baixar Dados</strong> ao abrir outro navegador e <strong>Enviar Dados</strong> apenas quando quiser salvar na nuvem. O token fica válido por <strong>1 hora</strong> neste navegador.</p>
         <div>
           <label class="block font-bold text-slate-700 mb-1">Google OAuth 2.0 Client ID</label>
           <input type="text" id="driveClientIdInput" oninput="saveDrivePrefs()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-[11px]" />
@@ -756,9 +749,8 @@
           <input type="text" id="driveFileNameInput" oninput="saveDrivePrefs()" value="terra_financial_manager_db.json" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-[11px]" />
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-2">
-          <button onclick="triggerGoogleSignIn(false, () => pullFromGoogleDrive(false))" class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold cursor-pointer">🔐 Autenticar e Baixar</button>
-          <button onclick="pullFromGoogleDrive(false)" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer">⬇️ Baixar do Drive</button>
-          <button onclick="pushToGoogleDrive()" class="px-4 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold cursor-pointer">⬆️ Salvar no Drive</button>
+          <button onclick="closeDriveModal(); manualPullFromDrive();" class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold cursor-pointer">⬇️ Baixar Dados</button>
+          <button onclick="closeDriveModal(); manualPushToDrive();" class="px-4 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold cursor-pointer">⬆️ Enviar Dados</button>
         </div>
       </div>
     </div>
@@ -1011,7 +1003,7 @@
     let chartPaymentInst = null;
     let googleAccessToken = null;
     let tokenClient = null;
-    let autoSyncStarted = false;
+    let isDriveBusy = false;
 
     function getData() {
       return db.profiles[0].data;
@@ -1026,7 +1018,7 @@
       el.textContent = msg;
       el.classList.remove('opacity-0');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('opacity-0'), 3000);
+      window._toastTimer = setTimeout(() => el.classList.add('opacity-0'), 3200);
     }
 
     // =========================================================================
@@ -1543,7 +1535,6 @@
       } else {
         btnInc.className = 'py-2 rounded-lg font-bold text-xs bg-[#00994D] text-white shadow-2xs transition cursor-pointer';
         btnExp.className = 'py-2 rounded-lg font-bold text-xs text-slate-600 hover:text-slate-900 transition cursor-pointer';
-        // Receitas podem repetir mensalmente, mas não são compras parceladas
         if (modeSel.value === 'installment') {
           modeSel.value = 'single';
         }
@@ -1706,7 +1697,6 @@
 
         for (let i = 1; i <= totalMonths; i++) {
           const instDate = addMonthsClamped(yy, mm - 1, dd, i - 1);
-          // Repetição mensal mantém o título original limpo; Parcelamento numera (i/N)
           const instTitle = isInstallment ? `${title} (${i}/${totalMonths})` : title;
           const newId = generateUUID();
 
@@ -2182,7 +2172,7 @@
     }
 
     // =========================================================================
-    // 8. ABA RELATÓRIOS ANALÍTICOS (REFEITOS DO ZERO)
+    // 8. ABA RELATÓRIOS ANALÍTICOS
     // =========================================================================
     function renderReports() {
       const data = getData();
@@ -2444,7 +2434,7 @@
     }
 
     // =========================================================================
-    // IMPORTAR / EXPORTAR & GOOGLE DRIVE (TOKEN PRESERVADO POR 1 HORA)
+    // IMPORTAR / EXPORTAR & GOOGLE DRIVE MANUAL (BAIXAR / ENVIAR)
     // =========================================================================
     function toggleIoDropdown() {
       document.getElementById('ioDropdownMenu').classList.toggle('hidden');
@@ -2553,18 +2543,24 @@
     }
 
     function setDriveConnectedUI(connected) {
-      document.getElementById('btnGoogleLogin').classList.toggle('hidden', connected);
-      document.getElementById('btnGoogleConnected').classList.toggle('hidden', !connected);
       document.getElementById('headerSyncSub').textContent = connected
-        ? `Drive Ativo: ${drivePrefs.fileName}`
+        ? `Sessão Google ativa (1h) • ${drivePrefs.fileName}`
         : 'Gestão Financeira Pessoal & Cartões';
     }
 
-    function triggerGoogleSignIn(silent = false, afterAuthCallback = null) {
+    function ensureGoogleToken(afterAuthCallback) {
+      const cached = getCachedToken();
+      if (cached) {
+        googleAccessToken = cached;
+        setDriveConnectedUI(true);
+        afterAuthCallback(cached);
+        return;
+      }
+
       saveDrivePrefs();
       const clientId = drivePrefs.clientId || DEFAULT_CLIENT_ID;
       if (!window.google?.accounts?.oauth2) {
-        if (!silent) showToast('Aguarde o carregamento da API do Google e tente novamente.');
+        showToast('Aguarde o carregamento da API do Google e tente novamente.');
         return;
       }
 
@@ -2572,26 +2568,20 @@
         client_id: clientId,
         scope: 'https://www.googleapis.com/auth/drive.file',
         hint: USER_HINT_EMAIL,
-        prompt: silent ? '' : 'select_account',
+        prompt: 'select_account',
         callback: async (resp) => {
           if (!resp || resp.error || !resp.access_token) {
-            if (!silent) showToast('Clique no botão do Google para autorizar a sincronização.');
+            showToast('Autorização do Google cancelada ou não concluída.');
             return;
           }
           googleAccessToken = resp.access_token;
           saveCachedToken(resp.access_token, resp.expires_in || 3500);
           setDriveConnectedUI(true);
-          if (!silent) {
-            closeDriveModal();
-            showToast('Conectado ao Google Drive!');
-          }
-          if (typeof afterAuthCallback === 'function') {
-            await afterAuthCallback();
-          }
+          await afterAuthCallback(resp.access_token);
         }
       });
 
-      tokenClient.requestAccessToken({ prompt: silent ? '' : '' });
+      tokenClient.requestAccessToken({ prompt: '' });
     }
 
     async function findDriveFile(token) {
@@ -2611,122 +2601,106 @@
       return json.files?.[0] || null;
     }
 
-    async function pullFromGoogleDrive(silent = false) {
-      const activeToken = googleAccessToken || getCachedToken();
-      if (!activeToken) {
-        if (!silent) {
-          triggerGoogleSignIn(false, () => pullFromGoogleDrive(false));
-        }
-        return;
-      }
-      googleAccessToken = activeToken;
-      try {
-        const file = await findDriveFile(googleAccessToken);
-        if (!file) {
-          if (!silent) showToast('Arquivo não encontrado no Drive.');
-          return;
-        }
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
-          headers: { Authorization: `Bearer ${googleAccessToken}` }
-        });
-        if (res.status === 401) {
-          localStorage.removeItem(TOKEN_CACHE_KEY);
-          googleAccessToken = null;
-          setDriveConnectedUI(false);
-          if (!silent) triggerGoogleSignIn(false, () => pullFromGoogleDrive(false));
-          return;
-        }
-        if (!res.ok) return;
-        const remote = await res.json();
-        if (remote?.format === 'CapivaraControladoraProfiles' && Array.isArray(remote.profiles)) {
-          if (!Array.isArray(remote.profiles[0].data.receipts)) {
-            remote.profiles[0].data.receipts = [];
+    function manualPullFromDrive() {
+      ensureGoogleToken(async (token) => {
+        if (isDriveBusy) return;
+        isDriveBusy = true;
+        try {
+          showToast('Baixando dados do Google Drive...');
+          const file = await findDriveFile(token);
+          if (!googleAccessToken) {
+            isDriveBusy = false;
+            manualPullFromDrive();
+            return;
           }
-          db = remote;
-          saveDB();
-          populateDropdowns();
-          buildMonthSelector();
-          renderAll();
-          showToast('Dados atualizados do Google Drive!');
+          if (!file) {
+            showToast('Arquivo não encontrado no Google Drive.');
+            return;
+          }
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) {
+            showToast('Falha ao baixar arquivo do Drive.');
+            return;
+          }
+          const remote = await res.json();
+          if (remote?.format === 'CapivaraControladoraProfiles' && Array.isArray(remote.profiles)) {
+            if (!Array.isArray(remote.profiles[0].data.receipts)) {
+              remote.profiles[0].data.receipts = [];
+            }
+            db = remote;
+            saveDB();
+            initApp();
+            showToast('Dados baixados do Google Drive com sucesso!');
+          } else {
+            showToast('Formato do arquivo no Drive inválido.');
+          }
+        } catch (err) {
+          showToast('Erro ao baixar dados do Drive.');
+        } finally {
+          isDriveBusy = false;
         }
-      } catch (err) {
-        if (!silent) showToast('Erro ao baixar dados do Drive.');
-      }
-    }
-
-    async function pushToGoogleDrive() {
-      const activeToken = googleAccessToken || getCachedToken();
-      if (!activeToken) {
-        triggerGoogleSignIn(false, () => pushToGoogleDrive());
-        return;
-      }
-      googleAccessToken = activeToken;
-      const existing = await findDriveFile(googleAccessToken);
-      if (!googleAccessToken) {
-        triggerGoogleSignIn(false, () => pushToGoogleDrive());
-        return;
-      }
-      const metadata = { name: drivePrefs.fileName, mimeType: 'application/json' };
-      const boundary = '-------tfm_sync_boundary';
-      const body =
-        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
-        `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(db, null, 2)}\r\n` +
-        `--${boundary}--`;
-
-      const url = existing
-        ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart`
-        : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
-
-      const res = await fetch(url, {
-        method: existing ? 'PATCH' : 'POST',
-        headers: {
-          Authorization: `Bearer ${googleAccessToken}`,
-          'Content-Type': `multipart/related; boundary=${boundary}`
-        },
-        body
       });
-      if (res.status === 401) {
-        localStorage.removeItem(TOKEN_CACHE_KEY);
-        googleAccessToken = null;
-        setDriveConnectedUI(false);
-        triggerGoogleSignIn(false, () => pushToGoogleDrive());
-        return;
-      }
-      if (res.ok) showToast('Salvo no Google Drive!');
     }
 
-    function autoSyncFromDriveOnLoad() {
-      if (autoSyncStarted) return;
-      autoSyncStarted = true;
+    function manualPushToDrive() {
+      ensureGoogleToken(async (token) => {
+        if (isDriveBusy) return;
+        isDriveBusy = true;
+        try {
+          showToast('Enviando dados para o Google Drive...');
+          saveDB();
+          const existing = await findDriveFile(token);
+          if (!googleAccessToken) {
+            isDriveBusy = false;
+            manualPushToDrive();
+            return;
+          }
+          const metadata = { name: drivePrefs.fileName, mimeType: 'application/json' };
+          const boundary = '-------tfm_sync_boundary';
+          const body =
+            `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+            `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(db, null, 2)}\r\n` +
+            `--${boundary}--`;
 
+          const url = existing
+            ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart`
+            : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+
+          const res = await fetch(url, {
+            method: existing ? 'PATCH' : 'POST',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': `multipart/related; boundary=${boundary}`
+            },
+            body
+          });
+          if (res.ok) {
+            showToast('Dados enviados ao Google Drive com sucesso!');
+          } else {
+            showToast('Falha ao enviar dados para o Drive.');
+          }
+        } catch (err) {
+          showToast('Erro ao enviar dados para o Drive.');
+        } finally {
+          isDriveBusy = false;
+        }
+      });
+    }
+
+    function initApp() {
       const cached = getCachedToken();
       if (cached) {
         googleAccessToken = cached;
         setDriveConnectedUI(true);
-        pullFromGoogleDrive(true);
-        return;
       }
-
-      let attempts = 0;
-      const timer = setInterval(() => {
-        attempts++;
-        if (window.google?.accounts?.oauth2) {
-          clearInterval(timer);
-          triggerGoogleSignIn(true, () => pullFromGoogleDrive(true));
-        } else if (attempts >= 25) {
-          clearInterval(timer);
-        }
-      }, 200);
-    }
-
-    function initApp() {
       populateDropdowns();
       buildMonthSelector();
       renderAll();
     }
 
     initApp();
-    window.addEventListener('load', autoSyncFromDriveOnLoad);
   </script>
 </body>
 </html>
