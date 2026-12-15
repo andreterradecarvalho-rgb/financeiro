@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terra Financial Manager — André Terra</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --banri-blue: #004A8F;
+      --banri-blue-dark: #003366;
+      --banri-blue-light: #EBF3FA;
+      --banri-green: #00994D;
+      --banri-green-dark: #007A3D;
+      --banri-gold: #FDB913;
+      --bg-ice: #F4F7FA;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-ice);
+      color: #0F172A;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    .drawer-panel { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#F4F7FA] text-slate-900 selection:bg-[#EBF3FA] selection:text-[#003366]">
+
+  <!-- ======================================================================= -->
+  <!-- 1. CABEÇALHO EM EVIDÊNCIA                                               -->
+  <!-- ======================================================================= -->
+  <header class="bg-[#004A8F] text-white border-b-4 border-[#00994D] sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Identidade TFM & André Terra -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#003366] border-2 border-[#FDB913] flex items-center justify-center font-extrabold text-sm text-[#FDB913] tracking-tighter shrink-0 shadow-xs">
+          TFM
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Terra Financial Manager</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-[#FDB913] text-[#003366] text-[10px] font-extrabold">André Terra</span>
+          </div>
+          <p id="headerSyncSub" class="text-[11px] text-blue-200 truncate">Gestão Financeira Pessoal & Cartões</p>
+        </div>
+      </div>
+
+      <!-- Navegação Central de Mês em Destaque -->
+      <div class="flex items-center gap-1 bg-[#003366]/85 border border-white/15 px-2 py-1 rounded-xl order-3 lg:order-2 w-full lg:w-auto justify-center">
+        <button onclick="changeMonth(-1)" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/15 text-blue-100 transition cursor-pointer" title="Mês anterior">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <select id="monthSelector" onchange="onMonthSelect(this.value)" class="bg-transparent text-white font-bold text-xs sm:text-sm px-2 py-1 focus:outline-none cursor-pointer [&>option]:text-slate-900">
+        </select>
+        <button onclick="changeMonth(1)" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/15 text-blue-100 transition cursor-pointer" title="Próximo mês">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div class="h-4 w-px bg-white/15 mx-1"></div>
+        <button onclick="goToToday()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold text-white transition cursor-pointer">
+          Hoje
+        </button>
+        <button onclick="selectAllMonths()" id="btnAllMonths" class="px-2.5 py-1 rounded-lg hover:bg-white/15 text-[11px] font-semibold text-blue-200 hover:text-white transition cursor-pointer">
+          Todos
+        </button>
+      </div>
+
+      <!-- Ações Principais: + Novo, Importar/Exportar, Login Google -->
+      <div class="flex items-center gap-2 order-2 lg:order-3">
+        <button onclick="openEntryModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold text-xs shadow-sm transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>+ Novo Lançamento</span>
+        </button>
+
+        <!-- Dropdown Importar / Exportar -->
+        <div class="relative" id="ioDropdownWrapper">
+          <button onclick="toggleIoDropdown()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#003366]/80 hover:bg-[#003366] border border-white/20 text-white font-semibold text-xs transition cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            <span class="hidden sm:inline">Dados</span>
+          </button>
+          <div id="ioDropdownMenu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40 text-xs text-slate-700">
+            <label class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EBF3FA] cursor-pointer font-semibold">
+              <span>📥</span>
+              <span>Importar JSON / CSV</span>
+              <input type="file" accept=".json,.csv,application/json,text/csv" class="hidden" onchange="handleImportFile(event); closeIoDropdown();" />
+            </label>
+            <button onclick="exportJsonBackup(); closeIoDropdown();" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EBF3FA] font-semibold cursor-pointer">
+              <span>📤</span>
+              <span>Exportar Backup JSON</span>
+            </button>
+            <button onclick="exportCsvMonth(); closeIoDropdown();" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EBF3FA] font-semibold cursor-pointer">
+              <span>📊</span>
+              <span>Exportar Planilha CSV</span>
+            </button>
+            <div class="border-t border-slate-100 my-1"></div>
+            <button onclick="openDriveModal(); closeIoDropdown();" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EBF3FA] font-semibold text-[#004A8F] cursor-pointer">
+              <span>☁️</span>
+              <span>Configurar Google Drive</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Botão Padrão Oficial Google -->
+        <button id="btnGoogleLogin" onclick="triggerGoogleSignIn()" class="h-9 px-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs inline-flex items-center gap-2 text-xs font-semibold transition cursor-pointer" title="Conectar com Google Drive">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+          </svg>
+          <span class="hidden md:inline">Login com Google</span>
+        </button>
+
+        <button id="btnGoogleConnected" onclick="openDriveModal()" class="hidden h-9 pl-1.5 pr-3 rounded-full bg-white text-slate-800 border border-emerald-300 shadow-xs inline-flex items-center gap-2 text-xs font-bold transition cursor-pointer">
+          <span class="w-6 h-6 rounded-full bg-[#004A8F] text-[#FDB913] flex items-center justify-center text-[10px] font-extrabold">AT</span>
+          <span class="w-2 h-2 rounded-full bg-[#00994D]"></span>
+          <span class="hidden md:inline text-[#007A3D]">Drive Ativo</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- CONTEÚDO PRINCIPAL                                                      -->
+  <!-- ======================================================================= -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-5">
+
+    <!-- 2. 4 KPIs DO PERÍODO -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 border-l-4 border-l-[#00994D] shadow-2xs">
+        <p class="text-xs font-semibold text-slate-500">Receitas</p>
+        <p id="kpiIncome" class="text-lg sm:text-2xl font-extrabold text-[#00994D] tabular-nums mt-1">R$ 0,00</p>
+        <p id="kpiIncomeSub" class="text-[11px] text-slate-400 mt-0.5">0 entrada(s)</p>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 border-l-4 border-l-rose-600 shadow-2xs">
+        <p class="text-xs font-semibold text-slate-500">Despesas e Faturas</p>
+        <p id="kpiExpense" class="text-lg sm:text-2xl font-extrabold text-rose-600 tabular-nums mt-1">R$ 0,00</p>
+        <p id="kpiExpenseSub" class="text-[11px] text-slate-400 mt-0.5">0 saída(s)</p>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 border-l-4 border-l-[#004A8F] shadow-2xs">
+        <p class="text-xs font-semibold text-slate-500">Saldo Previsto</p>
+        <p id="kpiBalance" class="text-lg sm:text-2xl font-extrabold text-[#004A8F] tabular-nums mt-1">R$ 0,00</p>
+        <p id="kpiBalanceSub" class="text-[11px] text-slate-400 mt-0.5">Receitas − Despesas</p>
+      </div>
+
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 border-l-4 border-l-[#FDB913] shadow-2xs">
+        <p class="text-xs font-semibold text-slate-500">A Pagar</p>
+        <p id="kpiToPay" class="text-lg sm:text-2xl font-extrabold text-amber-600 tabular-nums mt-1">R$ 0,00</p>
+        <p id="kpiPaidSub" class="text-[11px] text-slate-400 mt-0.5">Já pago: R$ 0,00</p>
+      </div>
+    </section>
+
+    <!-- NAVEGAÇÃO POR 5 ABAS + 3. CONTROLES RÁPIDOS -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <nav class="bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs inline-flex flex-wrap items-center gap-1">
+        <button onclick="switchTab('timeline')" id="tabBtn-timeline" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#004A8F] text-white shadow-2xs transition cursor-pointer">
+          📋 Linha do Tempo
+        </button>
+        <button onclick="switchTab('cards')" id="tabBtn-cards" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          💳 Cartões
+        </button>
+        <button onclick="switchTab('receipts')" id="tabBtn-receipts" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          📎 Comprovantes
+        </button>
+        <button onclick="switchTab('reports')" id="tabBtn-reports" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          📊 Relatórios
+        </button>
+        <button onclick="switchTab('settings')" id="tabBtn-settings" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+          ⚙️ Categorias & Dados
+        </button>
+      </nav>
+
+      <!-- Toggles Rápidos: Saldo do mês anterior & Coluna Subtotal -->
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#004A8F]/25 bg-white hover:bg-[#EBF3FA]/50 text-xs font-bold text-[#003366] cursor-pointer select-none shadow-2xs transition" title="Transporta o fechamento líquido dos meses anteriores para o dia 01">
+          <input type="checkbox" id="toggleCarryForward" onchange="onToggleSetting('carryForward', this.checked)" class="w-4 h-4 rounded accent-[#004A8F] cursor-pointer" />
+          <span>Saldo do mês anterior</span>
+        </label>
+
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#00994D]/30 bg-white hover:bg-emerald-50/60 text-xs font-bold text-[#007A3D] cursor-pointer select-none shadow-2xs transition" title="Exibe a coluna separada Subtotal acumulando cada linha">
+          <input type="checkbox" id="toggleShowSubtotal" onchange="onToggleSetting('showSubtotal', this.checked)" class="w-4 h-4 rounded accent-[#00994D] cursor-pointer" />
+          <span>Exibir coluna Subtotal</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 4. ABA 1 — LINHA DO TEMPO (LANÇAMENTOS)                               -->
+    <!-- ===================================================================== -->
+    <section id="view-timeline" class="space-y-4">
+      
+      <!-- Filtros e Ordenação -->
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <input type="text" id="filterSearch" oninput="renderAll()" placeholder="🔍 Buscar descrição, cartão, origem..." class="px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#004A8F]" />
+
+        <select id="filterAccount" onchange="renderAll()" class="px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#004A8F]">
+          <option value="all">Todas as contas e cartões</option>
+        </select>
+
+        <select id="filterCategory" onchange="renderAll()" class="px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#004A8F]">
+          <option value="all">Todas as categorias</option>
+        </select>
+
+        <select id="filterStatus" onchange="renderAll()" class="px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#004A8F]">
+          <option value="all">Todos os status</option>
+          <option value="pending">A pagar (em aberto)</option>
+          <option value="paid">Pagos</option>
+          <option value="income">Receitas</option>
+          <option value="expense">Despesas</option>
+        </select>
+
+        <select id="sortSelector" onchange="onSortChange(this.value)" class="px-3 py-2 text-xs font-bold text-[#004A8F] border border-[#004A8F]/30 rounded-xl bg-[#EBF3FA]/50 focus:outline-none focus:ring-2 focus:ring-[#004A8F]">
+          <option value="date:asc">Ordenar: Data (Mais antiga ↑)</option>
+          <option value="date:desc">Ordenar: Data (Mais recente ↓)</option>
+          <option value="amount:desc">Ordenar: Valor (Maior → Menor ↓)</option>
+          <option value="amount:asc">Ordenar: Valor (Menor → Maior ↑)</option>
+          <option value="title:asc">Ordenar: Título (A → Z ↑)</option>
+          <option value="paid:asc">Ordenar: Status (A pagar primeiro)</option>
+        </select>
+      </div>
+
+      <!-- Barra de Ações em Lote (Seleção Múltipla) -->
+      <div id="bulkActionBar" class="hidden bg-[#003366] text-white px-4 py-3 rounded-2xl shadow-md flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2 text-xs font-bold">
+          <span id="bulkSelectedCount" class="px-2.5 py-0.5 rounded-full bg-[#FDB913] text-[#003366] font-extrabold">0</span>
+          <span>item(ns) selecionado(s)</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <button onclick="bulkUpdatePaid(true)" class="px-3 py-1.5 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold transition cursor-pointer">
+            ✓ Marcar como Pago
+          </button>
+          <button onclick="bulkUpdatePaid(false)" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold transition cursor-pointer">
+            ⏳ Marcar como Pendente
+          </button>
+          <button onclick="confirmBulkDelete()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition cursor-pointer">
+            🗑️ Excluir Selecionados
+          </button>
+          <button onclick="clearSelection()" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold transition cursor-pointer">
+            Cancelar
+          </button>
+        </div>
+      </div>
+
+      <!-- Tabela Desktop -->
+      <div class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-[#EBF3FA]/80 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-[#003366]">
+              <th class="py-3 pl-4 pr-2 w-10 text-center">
+                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded accent-[#004A8F] cursor-pointer" title="Selecionar todos" />
+              </th>
+              <th class="py-3 px-2 w-16 text-center">Pago</th>
+              <th class="py-3 px-3 w-24">Data</th>
+              <th class="py-3 px-3">Descrição & Origem / Destino</th>
+              <th class="py-3 px-3 w-36">Categoria</th>
+              <th class="py-3 px-4 text-right w-36">Valor</th>
+              <th id="thSubtotalCol" class="hidden py-3 px-4 text-right w-36 bg-emerald-50/90 text-[#007A3D] border-l border-emerald-100">Subtotal</th>
+              <th class="py-3 pl-3 pr-4 text-right w-28">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="timelineTableBody" class="divide-y divide-slate-100 text-xs">
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Lista Responsiva Mobile -->
+      <div id="timelineMobileList" class="md:hidden space-y-2.5">
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 6. ABA 2 — CARTÕES DE CRÉDITO                                         -->
+    <!-- ===================================================================== -->
+    <section id="view-cards" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+        <div>
+          <h2 class="text-base font-extrabold text-[#003366]">Cartões de Crédito</h2>
+          <p class="text-xs text-slate-500">Gerencie apelidos, limites, datas de fechamento e vencimento, faturas e estornos.</p>
+        </div>
+        <button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold text-xs shadow-2xs transition cursor-pointer">
+          + Novo Cartão
+        </button>
+      </div>
+
+      <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 7. ABA 3 — COMPROVANTES (GOOGLE DRIVE)                                -->
+    <!-- ===================================================================== -->
+    <section id="view-receipts" class="hidden space-y-4">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-extrabold text-[#003366]">Comprovantes PDF (Google Drive)</h2>
+          <p id="driveFolderLabel" class="text-xs text-slate-500 font-mono mt-0.5">📁 Meu Drive / Terra Financial Manager / Comprovantes</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="receiptFilterSelect" onchange="renderReceipts()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
+            <option value="all">Todos os PDFs</option>
+            <option value="linked">Vinculados a lançamentos</option>
+            <option value="unlinked">Pendentes de vínculo</option>
+          </select>
+          <label class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold text-xs transition cursor-pointer inline-flex items-center gap-2 shadow-2xs">
+            <span>📤 Upload PDF</span>
+            <input type="file" accept="application/pdf,.pdf" multiple class="hidden" onchange="handleDirectPdfUpload(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div id="receiptsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 8. ABA 4 — RELATÓRIOS ANALÍTICOS (REFEITOS DO ZERO)                   -->
+    <!-- ===================================================================== -->
+    <section id="view-reports" class="hidden space-y-5">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-extrabold text-[#003366]">Relatórios Analíticos & Fluxo Real</h2>
+          <p class="text-xs text-slate-500">Indicadores calculados sobre movimentações reais (lançamentos contábeis de ajuste são ignorados).</p>
+        </div>
+        <span class="px-3 py-1 rounded-full bg-[#EBF3FA] text-[#004A8F] text-xs font-bold">Análise Consolidada</span>
+      </div>
+
+      <!-- 4 Indicadores Executivos -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+          <span class="text-xs font-semibold text-slate-500">Taxa de Poupança</span>
+          <p id="repSavingsRate" class="text-xl font-extrabold text-[#00994D] tabular-nums mt-1">0,0%</p>
+          <p id="repSavingsDesc" class="text-[11px] text-slate-400 mt-0.5">Sobra sobre receitas reais</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+          <span class="text-xs font-semibold text-slate-500">Comprometimento Cartões</span>
+          <p id="repCardShare" class="text-xl font-extrabold text-[#004A8F] tabular-nums mt-1">0,0%</p>
+          <p id="repCardShareDesc" class="text-[11px] text-slate-400 mt-0.5">Faturas sobre despesas totais</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+          <span class="text-xs font-semibold text-slate-500">Maior Categoria de Gasto</span>
+          <p id="repTopCategory" class="text-base sm:text-lg font-extrabold text-rose-600 truncate mt-1">—</p>
+          <p id="repTopCategoryVal" class="text-[11px] text-slate-400 tabular-nums mt-0.5">R$ 0,00</p>
+        </div>
+
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+          <span class="text-xs font-semibold text-slate-500">Maior Fatura de Cartão</span>
+          <p id="repTopCard" class="text-base sm:text-lg font-extrabold text-[#003366] truncate mt-1">—</p>
+          <p id="repTopCardVal" class="text-[11px] text-slate-400 tabular-nums mt-0.5">R$ 0,00</p>
+        </div>
+      </div>
+
+      <!-- Gráfico de Evolução Mensal -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
+        <div class="mb-4">
+          <h3 class="text-sm font-extrabold text-[#003366]">Evolução Mensal: Receitas Reais × Despesas Reais × Resultado Líquido</h3>
+          <p class="text-xs text-slate-400">Histórico comparativo dos meses registrados</p>
+        </div>
+        <div class="h-72">
+          <canvas id="repEvolutionChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Ranking de Categorias + Distribuição por Cartão/Meio -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="text-sm font-extrabold text-[#003366]">Ranking de Despesas por Categoria</h3>
+              <p class="text-xs text-slate-400">Participação percentual no período</p>
+            </div>
+            <span id="repTotalCatBadge" class="text-xs font-extrabold text-rose-600 tabular-nums">R$ 0,00</span>
+          </div>
+          <div id="repCategoryRanking" class="space-y-3 flex-1 overflow-y-auto max-h-72 pr-1"></div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
+          <h3 class="text-sm font-extrabold text-[#003366] mb-1">Distribuição por Cartão e Meio de Pagamento</h3>
+          <p class="text-xs text-slate-400 mb-4">Peso de cada cartão e conta nas despesas</p>
+          <div class="h-64">
+            <canvas id="repPaymentChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 9. ABA 5 — CATEGORIAS & DADOS                                         -->
+    <!-- ===================================================================== -->
+    <section id="view-settings" class="hidden space-y-5">
+      <!-- Gestão de Categorias -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-[#003366]">Categorias de Lançamento</h2>
+            <p class="text-xs text-slate-500">Crie ou remova categorias utilizadas nos lançamentos e relatórios.</p>
+          </div>
+          <form onsubmit="addCategory(event)" class="flex flex-wrap items-center gap-2">
+            <input type="text" id="newCatNameInput" required placeholder="Nome da nova categoria..." class="px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#004A8F]" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold text-xs cursor-pointer">
+              + Adicionar Categoria
+            </button>
+          </form>
+        </div>
+        <div id="categoriesList" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Backup, Importação & Limpeza Segura de Dados -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
+        <div>
+          <h2 class="text-base font-extrabold text-[#003366]">Backup & Manutenção de Dados</h2>
+          <p class="text-xs text-slate-500">Importe ou exporte arquivos JSON (compatível com CapivaraControladoraProfiles) ou limpe dados.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900">Exportar Backup JSON</h3>
+              <p class="text-[11px] text-slate-500 mt-1">Salva todos os lançamentos, cartões, categorias e comprovantes.</p>
+            </div>
+            <button onclick="exportJsonBackup()" class="w-full py-2 px-3 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold text-xs cursor-pointer">
+              📤 Baixar JSON
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="text-xs font-extrabold text-slate-900">Importar Backup JSON</h3>
+              <p class="text-[11px] text-slate-500 mt-1">Carrega um arquivo JSON de backup do sistema ou Capivara.</p>
+            </div>
+            <label class="w-full py-2 px-3 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold text-xs text-center cursor-pointer block">
+              📥 Carregar JSON
+              <input type="file" accept=".json,application/json" class="hidden" onchange="handleImportFile(event)" />
+            </label>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50/50 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="text-xs font-extrabold text-amber-900">Limpar Dados de Exemplo</h3>
+              <p class="text-[11px] text-amber-800/80 mt-1">Remove apenas os lançamentos demonstrativos iniciais.</p>
+            </div>
+            <button onclick="clearDemoData()" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs cursor-pointer">
+              🧹 Limpar Exemplos
+            </button>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-rose-200 bg-rose-50/60 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="text-xs font-extrabold text-rose-900">Limpar Todos os Dados</h3>
+              <p class="text-[11px] text-rose-800/80 mt-1">Exige 3 confirmações seguidas e digitar <strong>EXCLUIR</strong>.</p>
+            </div>
+            <button onclick="startTripleDeleteFlow()" class="w-full py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer">
+              ⚠️ Zerar Tudo
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- 5. MODAL "NOVO / EDITAR LANÇAMENTO"                                      -->
+  <!-- ======================================================================= -->
+  <div id="entryModal" class="fixed inset-0 bg-[#003366]/55 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto border-t-4 border-[#00994D]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="entryModalTitle" class="text-base font-extrabold text-[#003366]">Novo Lançamento</h3>
+        <button onclick="closeEntryModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="saveEntry(event)" class="space-y-4 text-xs">
+        <input type="hidden" id="editEntryId" />
+
+        <!-- Tipo: Despesa (-) vs Receita / Estorno (+) -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="btnTypeExpense" onclick="setEntryType('expense')" class="py-2 rounded-lg font-bold text-xs bg-rose-600 text-white shadow-2xs transition cursor-pointer">
+            📉 Despesa (-)
+          </button>
+          <button type="button" id="btnTypeIncome" onclick="setEntryType('income')" class="py-2 rounded-lg font-bold text-xs text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            📈 Receita / Estorno (+)
+          </button>
+        </div>
+        <input type="hidden" id="entryTypeInput" value="expense" />
+
+        <!-- Valor -->
+        <div class="p-3.5 rounded-2xl bg-[#EBF3FA]/50 border border-[#004A8F]/20">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#003366] mb-1">Valor (R$)</label>
+          <input type="number" step="0.01" min="0.01" id="entryAmountInput" required placeholder="0,00" class="w-full text-2xl font-extrabold text-slate-900 bg-transparent focus:outline-none tabular-nums" />
+        </div>
+
+        <!-- Descrição OPCIONAL -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Descrição <span class="text-slate-400 font-normal">(opcional — preenche com Conta/Categoria se vazio)</span></label>
+          <input type="text" id="entryTitleInput" placeholder="Opcional (ex: Supermercado, Salário, Aluguel...)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#004A8F]" />
+        </div>
+
+        <!-- Data e Categoria Alinhados Lado a Lado -->
+        <div class="grid grid-cols-2 gap-3 items-end">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Data</label>
+            <input type="date" id="entryDateInput" onchange="onManualDateChange()" required class="w-full h-10 px-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#004A8F]" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Categoria</label>
+            <select id="entryCategoryInput" class="w-full h-10 px-3 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#004A8F]"></select>
+          </div>
+        </div>
+
+        <!-- Conta / Cartão / Lançamento Contábil -->
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Conta, Cartão de Crédito ou Ajuste</label>
+          <select id="entryAccountInput" onchange="onAccountSelectionChange()" class="w-full h-10 px-3 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#004A8F]">
+          </select>
+          <p id="cardDueDateNotice" class="hidden text-[11px] text-[#003366] font-semibold mt-1.5 bg-[#EBF3FA] px-3 py-1.5 rounded-lg border border-[#004A8F]/20">
+            💳 Cartão selecionado: data ajustada automaticamente para o vencimento da fatura (você pode alterá-la acima).
+          </p>
+          <p id="accountingAdjustNotice" class="hidden text-[11px] text-amber-800 font-semibold mt-1.5 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+            ⚙️ Lançamento Contábil (Ajuste Fake): ajusta o saldo na linha do tempo, mas é ignorado nos relatórios de gastos/receitas reais.
+          </p>
+        </div>
+
+        <!-- Pergunta de Parcelamento (Exibida em Despesas) -->
+        <div id="installmentsBlock" class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-slate-700">Esta despesa é parcelada?</span>
+            <select id="installmentModeSelect" onchange="toggleInstallmentCount()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-xs">
+              <option value="avista">À vista (1x)</option>
+              <option value="parcelado">Parcelada (2x a 48x)</option>
+            </select>
+          </div>
+          <div id="installmentCountWrapper" class="hidden pt-1 flex items-center justify-between gap-3">
+            <label class="text-slate-600 font-medium">Número de parcelas:</label>
+            <input type="number" id="installmentCountInput" min="2" max="48" value="2" class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg font-bold text-center" />
+          </div>
+        </div>
+
+        <!-- Status Pago & Comprovante PDF -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
+            <input type="checkbox" id="entryPaidInput" class="w-4 h-4 rounded accent-[#00994D]" />
+            <span class="font-bold text-slate-700">Já está pago / recebido</span>
+          </label>
+
+          <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-slate-300 hover:border-[#004A8F] text-slate-600 font-semibold cursor-pointer truncate">
+            <span id="modalPdfLabel" class="truncate">📎 Anexar PDF</span>
+            <input type="file" id="modalPdfInput" accept="application/pdf,.pdf" onchange="onModalPdfChosen(this)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeEntryModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-700 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold shadow-xs cursor-pointer">Salvar Lançamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- DRAWER DE DETALHES DO LANÇAMENTO (CLIQUE NA LINHA)                      -->
+  <!-- ======================================================================= -->
+  <div id="entryDrawerOverlay" onclick="closeEntryDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden z-40"></div>
+  <aside id="entryDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 z-50 drawer-panel translate-x-full flex flex-col">
+    <div class="p-5 bg-[#004A8F] text-white border-b-4 border-[#00994D] flex items-center justify-between">
+      <div class="min-w-0 pr-2">
+        <span class="text-[11px] uppercase tracking-wider text-blue-200 font-bold">Detalhes do Lançamento</span>
+        <h3 id="drawerTitle" class="text-base font-extrabold mt-0.5 truncate">Lançamento</h3>
+      </div>
+      <button onclick="closeEntryDrawer()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 cursor-pointer">✕</button>
+    </div>
+
+    <div class="p-5 flex-1 overflow-y-auto space-y-5 text-xs">
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+        <div>
+          <span class="text-slate-400 block">Valor do Lançamento</span>
+          <strong id="drawerAmount" class="text-2xl font-extrabold tabular-nums">R$ 0,00</strong>
+        </div>
+        <button id="drawerTogglePaidBtn" class="px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer"></button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 bg-white p-4 rounded-2xl border border-slate-200/80">
+        <div>
+          <span class="text-slate-400 block">Data</span>
+          <strong id="drawerDate" class="text-slate-800 font-bold">--/--/----</strong>
+        </div>
+        <div>
+          <span class="text-slate-400 block">Categoria</span>
+          <strong id="drawerCategory" class="text-slate-800 font-bold">—</strong>
+        </div>
+        <div class="col-span-2 pt-2 border-t border-slate-100">
+          <span class="text-slate-400 block">Origem / Destino</span>
+          <strong id="drawerAccount" class="text-[#004A8F] font-bold">—</strong>
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-bold text-slate-700 mb-1.5">Notas e Observações</label>
+        <textarea id="drawerNotesInput" rows="3" oninput="saveDrawerNotes()" placeholder="Adicione anotações detalhadas..." class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#004A8F]"></textarea>
+      </div>
+
+      <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-slate-800">Comprovante PDF (Google Drive)</span>
+          <label class="text-[#004A8F] font-bold hover:underline cursor-pointer">
+            + Anexar / Trocar PDF
+            <input type="file" accept="application/pdf,.pdf" onchange="attachPdfToDrawer(event)" class="hidden" />
+          </label>
+        </div>
+        <div id="drawerReceiptBox"></div>
+      </div>
+    </div>
+
+    <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+      <button id="drawerDeleteBtn" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs cursor-pointer">🗑️ Excluir</button>
+      <button id="drawerEditBtn" class="px-5 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold text-xs cursor-pointer">✏️ Editar</button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: EDITAR / CRIAR CARTÃO DE CRÉDITO                                 -->
+  <!-- ======================================================================= -->
+  <div id="cardModal" class="fixed inset-0 bg-[#003366]/55 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border-t-4 border-[#004A8F]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="cardModalTitle" class="text-base font-extrabold text-[#003366]">Cartão de Crédito</h3>
+        <button onclick="closeCardModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveCardForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editCardId" />
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Nome Oficial do Cartão</label>
+          <input type="text" id="cardNameInput" required placeholder="Ex: Nubank, Itaú Black, Banrisul..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Apelido do Cartão <span class="text-slate-400 font-normal">(opcional)</span></label>
+          <input type="text" id="cardAliasInput" placeholder="Ex: Black Principal, Cartão Mercado..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Limite Total (R$)</label>
+          <input type="number" step="0.01" min="0" id="cardLimitInput" required value="5000" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Dia de Fechamento</label>
+            <input type="number" min="1" max="31" id="cardClosingInput" required value="25" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Dia de Vencimento</label>
+            <input type="number" min="1" max="31" id="cardDueInput" required value="5" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
+          <button type="button" id="btnDeleteCard" onclick="deleteCurrentCard()" class="hidden px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-bold cursor-pointer">
+            Excluir Cartão
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="closeCardModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold cursor-pointer">Salvar Cartão</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: AJUSTAR FATURA DO CARTÃO (SOMAR OU ESTORNO)                      -->
+  <!-- ======================================================================= -->
+  <div id="cardAdjustModal" class="fixed inset-0 bg-[#003366]/55 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border-t-4 border-[#004A8F]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-base font-extrabold text-[#003366]">Ajustar Fatura do Cartão</h3>
+          <p id="cardAdjustSub" class="text-xs text-[#004A8F] font-semibold mt-0.5">Cartão</p>
+        </div>
+        <button onclick="closeCardAdjustModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="submitCardAdjust(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="adjustCardName" />
+        <input type="hidden" id="adjustCardMode" value="add" />
+
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+          <button type="button" id="btnAdjustAdd" onclick="setAdjustMode('add')" class="py-2 rounded-lg font-bold text-xs bg-[#004A8F] text-white cursor-pointer">
+            ➕ Somar à Fatura
+          </button>
+          <button type="button" id="btnAdjustRefund" onclick="setAdjustMode('refund')" class="py-2 rounded-lg font-bold text-xs text-slate-600 cursor-pointer">
+            ➖ Descontar Estorno
+          </button>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Valor (R$)</label>
+          <input type="number" step="0.01" min="0.01" id="adjustCardAmount" required placeholder="0,00" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Descrição</label>
+          <input type="text" id="adjustCardDesc" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeCardAdjustModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold cursor-pointer">Confirmar Ajuste</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: GOOGLE DRIVE SYNC                                                -->
+  <!-- ======================================================================= -->
+  <div id="driveModal" class="fixed inset-0 bg-[#003366]/55 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border-t-4 border-[#004A8F]">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-[#003366]">☁️ Sincronização Google Drive</h3>
+        <button onclick="closeDriveModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-slate-600">
+        <p>Configure seu OAuth Client ID para sincronizar o banco JSON e comprovantes diretamente com seu Google Drive.</p>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Google OAuth 2.0 Client ID</label>
+          <input type="text" id="driveClientIdInput" oninput="saveDrivePrefs()" placeholder="1234567890-abc.apps.googleusercontent.com" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-[11px]" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Arquivo no Google Drive</label>
+          <input type="text" id="driveFileNameInput" oninput="saveDrivePrefs()" value="terra_financial_db.json" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-[11px]" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <button onclick="triggerGoogleSignIn()" class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold cursor-pointer">🔐 Autenticar Google</button>
+          <button onclick="pullFromGoogleDrive()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer">⬇️ Baixar do Drive</button>
+          <button onclick="pushToGoogleDrive()" class="px-4 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold cursor-pointer">⬆️ Salvar no Drive</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO (SEM WINDOW.CONFIRM)                   -->
+  <!-- ======================================================================= -->
+  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border-t-4 border-rose-600">
+      <h3 id="confirmModalTitle" class="text-base font-extrabold text-slate-900">Confirmar Ação</h3>
+      <p id="confirmModalMessage" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div id="confirmKeywordBox" class="hidden space-y-1.5">
+        <label class="block text-xs font-bold text-rose-700">Digite <code class="bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">EXCLUIR</code> para confirmar:</label>
+        <input type="text" id="confirmKeywordInput" placeholder="EXCLUIR" class="w-full px-3.5 py-2 text-xs border border-rose-300 rounded-xl font-mono uppercase" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">Cancelar</button>
+        <button id="confirmModalActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL VISUALIZADOR DE PDF                                               -->
+  <!-- ======================================================================= -->
+  <div id="pdfViewerModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full h-[85vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-3.5 bg-[#004A8F] text-white flex items-center justify-between">
+        <div>
+          <h3 id="pdfViewerTitle" class="text-sm font-extrabold">Comprovante.pdf</h3>
+          <p id="pdfViewerMeta" class="text-[11px] text-blue-200">Google Drive • Documento PDF</p>
+        </div>
+        <button onclick="closePdfViewer()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <div id="pdfViewerBody" class="flex-1 bg-slate-100 flex items-center justify-center p-4 overflow-auto"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#003366] text-white text-xs font-bold px-5 py-3 rounded-2xl shadow-xl border border-[#FDB913]/60 opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+  </div>
+
+  <script>
+    const APPLE_EPOCH_OFFSET = 978307200;
+    const STORAGE_KEY = 'terra_financial_manager_v1';
+    const DRIVE_KEY = 'terra_financial_drive_v1';
+
+    function appleToDate(sec) {
+      if (typeof sec !== 'number' || isNaN(sec)) return new Date();
+      return new Date((sec + APPLE_EPOCH_OFFSET) * 1000);
+    }
+
+    function dateToApple(d) {
+      return (d.getTime() / 1000) - APPLE_EPOCH_OFFSET;
+    }
+
+    function getLocalYM(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatInputDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatBRL(val) {
+      return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function generateUUID() {
+      return crypto.randomUUID ? crypto.randomUUID().toUpperCase() : 'ID-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function buildDefaultDB() {
+      const now = new Date();
+      const ym = getLocalYM(now);
+      const prevYM = getLocalYM(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+      const [py, pm] = prevYM.split('-').map(Number);
+      const [cy, cm] = ym.split('-').map(Number);
+
+      return {
+        format: "CapivaraControladoraProfiles",
+        formatVersion: 1,
+        profiles: [
+          {
+            profile: { id: "A1D74B36-CA0A-42D3-BE18-4BFD57A61E7F", name: "André Terra" },
+            data: {
+              formatVersion: 2,
+              creditCards: [
+                { id: "CARD-NUBANK", name: "Nubank", alias: "Roxo Principal", closingDay: 25, dueDay: 5, limitAmount: 17750 },
+                { id: "CARD-ITAU", name: "Itaú", alias: "Personnalité Black", closingDay: 28, dueDay: 10, limitAmount: 25500 },
+                { id: "CARD-BANRI", name: "Banrisul", alias: "Banricompras", closingDay: 20, dueDay: 1, limitAmount: 8500 }
+              ],
+              launchTypes: [
+                { name: "Conta Corrente", isCredit: false },
+                { name: "Pix", isCredit: false },
+                { name: "Salário", isCredit: true },
+                { name: "Aluguel", isCredit: false },
+                { name: "Lançamento Contábil", isCredit: false, isProtected: true },
+                { name: "Nubank", creditCardName: "Nubank", isCredit: false },
+                { name: "Itaú", creditCardName: "Itaú", isCredit: false },
+                { name: "Banrisul", creditCardName: "Banrisul", isCredit: false }
+              ],
+              productCategories: [
+                "Alimentação", "Mercado", "Moradia", "Transporte", "Combustível",
+                "Saúde", "Farmácia", "Assinaturas", "Lazer", "Educação", "Salário", "Outros"
+              ],
+              receipts: [
+                {
+                  id: "REC-DEMO-1",
+                  isDemo: true,
+                  name: "Comprovante_Aluguel.pdf",
+                  month: ym,
+                  size: "192 KB",
+                  uploadedAt: now.toLocaleDateString('pt-BR'),
+                  linkedEntryId: "ENTRY-DEMO-2",
+                  dataUrl: null
+                }
+              ],
+              entries: [
+                {
+                  id: "ENTRY-DEMO-PREV",
+                  isDemo: true,
+                  title: "Fechamento Mês Anterior (Exemplo)",
+                  launchTypeName: "Conta Corrente",
+                  category: "",
+                  reportCategory: "Outros",
+                  amount: 35.00,
+                  income: false,
+                  isPaid: true,
+                  date: dateToApple(new Date(py, pm - 1, 25, 12, 0, 0)),
+                  observation: "Exemplo: deixa -R$ 35,00 para transportar ao dia 01 do mês seguinte."
+                },
+                {
+                  id: "ENTRY-DEMO-1",
+                  isDemo: true,
+                  title: "Salário Mensal",
+                  launchTypeName: "Salário",
+                  category: "",
+                  reportCategory: "Salário",
+                  amount: 8500.00,
+                  income: true,
+                  isPaid: true,
+                  date: dateToApple(new Date(cy, cm - 1, 5, 12, 0, 0)),
+                  observation: "Crédito em conta corrente"
+                },
+                {
+                  id: "ENTRY-DEMO-2",
+                  isDemo: true,
+                  title: "Aluguel Residencial",
+                  launchTypeName: "Aluguel",
+                  category: "",
+                  reportCategory: "Moradia",
+                  amount: 2150.00,
+                  income: false,
+                  isPaid: true,
+                  receiptId: "REC-DEMO-1",
+                  date: dateToApple(new Date(cy, cm - 1, 10, 12, 0, 0)),
+                  observation: "Comprovante PDF vinculado"
+                },
+                {
+                  id: "ENTRY-DEMO-3",
+                  isDemo: true,
+                  title: "Supermercado do Mês",
+                  launchTypeName: "Nubank",
+                  category: "Nubank",
+                  reportCategory: "Mercado",
+                  amount: 685.50,
+                  income: false,
+                  isPaid: false,
+                  date: dateToApple(new Date(cy, cm - 1, 5, 12, 0, 0)),
+                  observation: "Vencimento da fatura Nubank"
+                },
+                {
+                  id: "ENTRY-DEMO-4",
+                  isDemo: true,
+                  title: "Abastecimento Posto",
+                  launchTypeName: "Itaú",
+                  category: "Itaú",
+                  reportCategory: "Combustível",
+                  amount: 290.00,
+                  income: false,
+                  isPaid: false,
+                  date: dateToApple(new Date(cy, cm - 1, 10, 12, 0, 0)),
+                  observation: "Vencimento da fatura Itaú"
+                }
+              ],
+              settings: {
+                carryForward: true,
+                showSubtotal: true
+              }
+            }
+          }
+        ]
+      };
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.profiles?.[0]?.data) {
+            if (!Array.isArray(parsed.profiles[0].data.receipts)) {
+              parsed.profiles[0].data.receipts = [];
+            }
+            return parsed;
+          }
+        }
+      } catch (e) { console.error(e); }
+      return buildDefaultDB();
+    }
+
+    let db = loadDB();
+    let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"","fileName":"terra_financial_db.json"}');
+    let selectedMonthKey = getLocalYM(new Date());
+    let currentTab = 'timeline';
+    let sortField = 'date';
+    let sortDir = 'asc';
+    let selectedIds = new Set();
+    let activeDrawerEntryId = null;
+    let manualDateTouched = false;
+    let modalPendingPdf = null;
+    let chartEvolutionInst = null;
+    let chartPaymentInst = null;
+    let googleAccessToken = null;
+    let tokenClient = null;
+
+    function getData() {
+      return db.profiles[0].data;
+    }
+
+    function saveDB() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('opacity-0'), 3000);
+    }
+
+    // =========================================================================
+    // AUXILIARES DE CARTÃO & REGRAS CONTÁBEIS
+    // =========================================================================
+    function getCardByName(name) {
+      return (getData().creditCards || []).find(c => c.name === name);
+    }
+
+    function formatCardLabel(cardOrName) {
+      const card = typeof cardOrName === 'string' ? getCardByName(cardOrName) : cardOrName;
+      if (!card) return String(cardOrName || '');
+      return card.alias && card.alias.trim()
+        ? `${card.alias.trim()} (${card.name})`
+        : card.name;
+    }
+
+    function getEntryCardName(entry) {
+      const cards = getData().creditCards || [];
+      const found = cards.find(c => c.name === entry.category || c.name === entry.launchTypeName);
+      return found ? found.name : null;
+    }
+
+    function isAccountingAdjustment(entry) {
+      return entry.launchTypeName === 'Lançamento Contábil' || entry.category === 'Lançamento Contábil';
+    }
+
+    function computeInvoiceDueDate(purchaseDateStr, closingDay, dueDay) {
+      const [y, m, d] = purchaseDateStr.split('-').map(Number);
+      let targetMonth = m - 1;
+      let targetYear = y;
+      if (d >= Number(closingDay)) {
+        targetMonth += 1;
+      }
+      if (Number(dueDay) < Number(closingDay)) {
+        targetMonth += 1;
+      }
+      const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      const clampedDue = Math.min(Math.max(1, Number(dueDay) || 5), maxDay);
+      return new Date(targetYear, targetMonth, clampedDue, 12, 0, 0);
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO DE MESES & ABAS
+    // =========================================================================
+    function buildMonthSelector() {
+      const sel = document.getElementById('monthSelector');
+      const monthsSet = new Set();
+      const now = new Date();
+      for (let i = -3; i <= 6; i++) {
+        monthsSet.add(getLocalYM(new Date(now.getFullYear(), now.getMonth() + i, 1)));
+      }
+      (getData().entries || []).forEach(e => monthsSet.add(getLocalYM(appleToDate(e.date))));
+      if (selectedMonthKey !== 'all') monthsSet.add(selectedMonthKey);
+
+      const sorted = Array.from(monthsSet).sort();
+      const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+      sel.innerHTML = sorted.map(ym => {
+        const [y, m] = ym.split('-');
+        return `<option value="${ym}" ${ym === selectedMonthKey ? 'selected' : ''}>${names[parseInt(m, 10) - 1]}/${y}</option>`;
+      }).join('');
+
+      if (selectedMonthKey === 'all') {
+        sel.insertAdjacentHTML('afterbegin', `<option value="all" selected>Todos os Meses</option>`);
+      }
+
+      const btnAll = document.getElementById('btnAllMonths');
+      btnAll.className = selectedMonthKey === 'all'
+        ? 'px-2.5 py-1 rounded-lg bg-[#FDB913] text-[#003366] text-[11px] font-extrabold transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg hover:bg-white/15 text-[11px] font-semibold text-blue-200 hover:text-white transition cursor-pointer';
+    }
+
+    function onMonthSelect(val) {
+      selectedMonthKey = val;
+      clearSelection();
+      renderAll();
+    }
+
+    function changeMonth(delta) {
+      if (selectedMonthKey === 'all') {
+        selectedMonthKey = getLocalYM(new Date());
+      }
+      const [y, m] = selectedMonthKey.split('-').map(Number);
+      selectedMonthKey = getLocalYM(new Date(y, m - 1 + delta, 1));
+      buildMonthSelector();
+      clearSelection();
+      renderAll();
+    }
+
+    function goToToday() {
+      selectedMonthKey = getLocalYM(new Date());
+      buildMonthSelector();
+      clearSelection();
+      renderAll();
+    }
+
+    function selectAllMonths() {
+      selectedMonthKey = 'all';
+      buildMonthSelector();
+      clearSelection();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['timeline', 'cards', 'receipts', 'reports', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        btn.className = t === tab
+          ? 'main-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#004A8F] text-white shadow-2xs transition cursor-pointer'
+          : 'main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+      });
+      renderAll();
+    }
+
+    function onToggleSetting(key, checked) {
+      const data = getData();
+      if (!data.settings) data.settings = {};
+      data.settings[key] = checked;
+      saveDB();
+      renderAll();
+      if (key === 'carryForward') {
+        showToast(checked ? 'Saldo do mês anterior habilitado no dia 01.' : 'Saldo do mês anterior desabilitado.');
+      }
+    }
+
+    function onSortChange(val) {
+      const [f, d] = val.split(':');
+      sortField = f;
+      sortDir = d;
+      renderAll();
+    }
+
+    // =========================================================================
+    // DROPDOWNS & CÁLCULO DA LINHA DO TEMPO (COM CARRY-FORWARD & SUBTOTAL)
+    // =========================================================================
+    function populateDropdowns() {
+      const data = getData();
+      const cardNames = new Set((data.creditCards || []).map(c => c.name));
+      const accounts = [...new Set([
+        'Conta Corrente', 'Pix', 'Salário', 'Aluguel', 'Lançamento Contábil',
+        ...(data.launchTypes || []).map(lt => lt.name),
+        ...(data.creditCards || []).map(c => c.name)
+      ])];
+
+      const buildOpt = (name) => {
+        const label = cardNames.has(name) ? `💳 ${formatCardLabel(name)}` : (name === 'Lançamento Contábil' ? '⚙️ Lançamento Contábil (Ajuste)' : name);
+        return `<option value="${name}">${label}</option>`;
+      };
+
+      document.getElementById('filterAccount').innerHTML =
+        `<option value="all">Todas as contas e cartões</option>` + accounts.map(buildOpt).join('');
+
+      document.getElementById('entryAccountInput').innerHTML =
+        accounts.map(buildOpt).join('');
+
+      const cats = [...new Set(['Sem categoria', ...(data.productCategories || [])])];
+      const catOpts = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      document.getElementById('filterCategory').innerHTML = `<option value="all">Todas as categorias</option>` + catOpts;
+      document.getElementById('entryCategoryInput').innerHTML = catOpts;
+    }
+
+    function computeCarryForwardItem() {
+      const data = getData();
+      if (!data.settings?.carryForward || selectedMonthKey === 'all') return null;
+
+      let priorNet = 0;
+      let hasPrior = false;
+      (data.entries || []).forEach(e => {
+        const ym = getLocalYM(appleToDate(e.date));
+        if (ym < selectedMonthKey) {
+          hasPrior = true;
+          const val = Number(e.amount) || 0;
+          priorNet += e.income ? val : -val;
+        }
+      });
+
+      if (!hasPrior) return null;
+
+      const rounded = Number(priorNet.toFixed(2));
+      const [y, m] = selectedMonthKey.split('-').map(Number);
+      const prevYM = getLocalYM(new Date(y, m - 2, 1));
+      const day01 = new Date(y, m - 1, 1, 0, 1, 0);
+
+      return {
+        kind: 'carry_forward',
+        id: 'CARRY-FORWARD-ITEM',
+        dateObj: day01,
+        sortTime: day01.getTime(),
+        title: `Saldo Transportado (${prevYM.split('-').reverse().join('/')})`,
+        accountDisplay: 'Saldo Anterior',
+        category: 'Transporte de Saldo',
+        income: rounded >= 0,
+        amount: Math.abs(rounded),
+        signedAmount: rounded,
+        isPaid: true,
+        isFake: false
+      };
+    }
+
+    function buildTimelineRows() {
+      const data = getData();
+      const search = document.getElementById('filterSearch').value.toLowerCase().trim();
+      const fAcc = document.getElementById('filterAccount').value;
+      const fCat = document.getElementById('filterCategory').value;
+      const fStatus = document.getElementById('filterStatus').value;
+
+      const rows = [];
+      const carryItem = computeCarryForwardItem();
+      if (carryItem) rows.push(carryItem);
+
+      (data.entries || []).forEach(e => {
+        const dObj = appleToDate(e.date);
+        const ym = getLocalYM(dObj);
+        if (selectedMonthKey !== 'all' && ym !== selectedMonthKey) return;
+
+        const cardName = getEntryCardName(e);
+        const accRaw = cardName || e.launchTypeName || 'Conta Corrente';
+        const accDisplay = cardName ? `💳 ${formatCardLabel(cardName)}` : accRaw;
+        const isFake = isAccountingAdjustment(e);
+        const cat = isFake ? 'Ajuste Contábil' : (e.reportCategory || 'Sem categoria');
+        const title = (e.title && e.title.trim()) ? e.title.trim() : `${accRaw} — ${cat}`;
+
+        rows.push({
+          kind: 'entry',
+          id: e.id,
+          entry: e,
+          dateObj: dObj,
+          sortTime: dObj.getTime(),
+          title,
+          accountRaw: accRaw,
+          accountDisplay: accDisplay,
+          category: cat,
+          income: Boolean(e.income),
+          amount: Number(e.amount) || 0,
+          isPaid: Boolean(e.isPaid),
+          isFake,
+          receiptId: e.receiptId || null
+        });
+      });
+
+      const filtered = rows.filter(r => {
+        if (r.kind === 'carry_forward') return true;
+        if (fAcc !== 'all' && r.accountRaw !== fAcc) return false;
+        if (fCat !== 'all' && r.category !== fCat) return false;
+        if (fStatus === 'paid' && !r.isPaid) return false;
+        if (fStatus === 'pending' && r.isPaid) return false;
+        if (fStatus === 'income' && !r.income) return false;
+        if (fStatus === 'expense' && r.income) return false;
+        if (search) {
+          const hay = `${r.title} ${r.accountDisplay} ${r.category} ${r.entry.observation || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortField === 'date' && sortDir === 'asc') {
+          if (a.kind === 'carry_forward') return -1;
+          if (b.kind === 'carry_forward') return 1;
+        }
+        const mult = sortDir === 'asc' ? 1 : -1;
+        let cmp = 0;
+        if (sortField === 'date') cmp = a.sortTime - b.sortTime;
+        else if (sortField === 'amount') cmp = a.amount - b.amount;
+        else if (sortField === 'title') cmp = a.title.localeCompare(b.title, 'pt-BR');
+        else if (sortField === 'paid') cmp = (a.isPaid === b.isPaid) ? 0 : (a.isPaid ? 1 : -1);
+        return cmp !== 0 ? cmp * mult : a.sortTime - b.sortTime;
+      });
+
+      let running = 0;
+      filtered.forEach(r => {
+        const delta = r.income ? r.amount : -r.amount;
+        running = Number((running + delta).toFixed(2));
+        r.runningSubtotal = running;
+      });
+
+      return filtered;
+    }
+
+    function renderAll() {
+      const data = getData();
+      document.getElementById('toggleCarryForward').checked = Boolean(data.settings?.carryForward);
+      document.getElementById('toggleShowSubtotal').checked = Boolean(data.settings?.showSubtotal);
+
+      const rows = buildTimelineRows();
+      renderKPIs(rows);
+      if (currentTab === 'timeline') renderTimeline(rows);
+      if (currentTab === 'cards') renderCards();
+      if (currentTab === 'receipts') renderReceipts();
+      if (currentTab === 'reports') renderReports();
+      if (currentTab === 'settings') renderSettings();
+    }
+
+    function renderKPIs(rows) {
+      let inc = 0, exp = 0, incCount = 0, expCount = 0, paid = 0, toPay = 0, carryVal = 0;
+
+      rows.forEach(r => {
+        if (r.kind === 'carry_forward') {
+          carryVal = r.signedAmount;
+          if (r.income) inc += r.amount;
+          else exp += r.amount;
+          return;
+        }
+        if (r.income) {
+          inc += r.amount;
+          incCount++;
+        } else {
+          exp += r.amount;
+          expCount++;
+          if (r.isPaid) paid += r.amount;
+          else toPay += r.amount;
+        }
+      });
+
+      const bal = inc - exp;
+      document.getElementById('kpiIncome').textContent = formatBRL(inc);
+      document.getElementById('kpiIncomeSub').textContent = carryVal > 0 ? `${incCount} entrada(s) + saldo ant.` : `${incCount} entrada(s)`;
+
+      document.getElementById('kpiExpense').textContent = formatBRL(exp);
+      document.getElementById('kpiExpenseSub').textContent = carryVal < 0 ? `${expCount} saída(s) + saldo ant.` : `${expCount} saída(s)`;
+
+      const balEl = document.getElementById('kpiBalance');
+      balEl.textContent = formatBRL(bal);
+      balEl.className = `text-lg sm:text-2xl font-extrabold tabular-nums mt-1 ${bal >= 0 ? 'text-[#004A8F]' : 'text-rose-600'}`;
+      document.getElementById('kpiBalanceSub').textContent = carryVal !== 0 ? `Inclui saldo ant. (${formatBRL(carryVal)})` : 'Receitas − Despesas';
+
+      document.getElementById('kpiToPay').textContent = formatBRL(toPay);
+      document.getElementById('kpiPaidSub').textContent = `Já pago: ${formatBRL(paid)}`;
+    }
+
+    function renderTimeline(rows) {
+      const tbody = document.getElementById('timelineTableBody');
+      const mobileList = document.getElementById('timelineMobileList');
+      const showSub = Boolean(getData().settings?.showSubtotal);
+
+      document.getElementById('thSubtotalCol').classList.toggle('hidden', !showSub);
+      const colSpan = showSub ? 8 : 7;
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-12 text-center text-slate-400">Nenhum lançamento encontrado neste período.</td></tr>`;
+        mobileList.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Nenhum lançamento encontrado neste período.</div>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const isCarry = r.kind === 'carry_forward';
+        const isChecked = selectedIds.has(r.id);
+        const dateStr = r.dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+
+        const subCell = showSub
+          ? `<td class="py-3 px-4 text-right font-extrabold tabular-nums whitespace-nowrap bg-emerald-50/40 border-l border-emerald-100/70 ${r.runningSubtotal >= 0 ? 'text-[#003366]' : 'text-rose-700'}">
+               ${formatBRL(r.runningSubtotal)}
+             </td>`
+          : '';
+
+        return `
+          <tr onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="hover:bg-[#EBF3FA]/50 transition ${!isCarry ? 'cursor-pointer' : 'bg-amber-50/60'} ${r.isPaid && !isCarry ? 'opacity-70' : ''}">
+            <td onclick="event.stopPropagation()" class="py-3 pl-4 pr-2 text-center">
+              ${isCarry ? '' : `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)" class="w-4 h-4 rounded accent-[#004A8F] cursor-pointer" />`}
+            </td>
+            <td onclick="event.stopPropagation()" class="py-3 px-2 text-center">
+              ${isCarry
+                ? `<span title="Saldo Transportado">📌</span>`
+                : `<input type="checkbox" ${r.isPaid ? 'checked' : ''} onchange="toggleEntryPaid('${r.id}')" class="w-4 h-4 rounded accent-[#00994D] cursor-pointer" title="Marcar como pago" />`
+              }
+            </td>
+            <td class="py-3 px-3 tabular-nums font-bold text-slate-600 whitespace-nowrap">${dateStr}</td>
+            <td class="py-3 px-3">
+              <div class="font-bold text-slate-900 flex items-center gap-1.5">
+                ${r.isFake ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-extrabold">AJUSTE</span>` : ''}
+                <span>${r.title}</span>
+                ${r.receiptId ? `<span class="text-[#00994D]" title="Comprovante PDF anexado">📎</span>` : ''}
+              </div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${r.accountDisplay}</div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold ${r.isFake ? 'bg-slate-200 text-slate-700' : 'bg-[#E6F5ED] text-[#007A3D]'}">${r.category}</span>
+            </td>
+            <td class="py-3 px-4 text-right font-extrabold tabular-nums whitespace-nowrap ${r.income ? 'text-[#00994D]' : 'text-rose-600'}">
+              ${r.income ? '+' : '-'} ${formatBRL(r.amount)}
+            </td>
+            ${subCell}
+            <td onclick="event.stopPropagation()" class="py-3 pl-3 pr-4 text-right whitespace-nowrap space-x-1">
+              ${isCarry ? `<span class="text-[10px] text-slate-400 font-semibold">Automático</span>` : `
+                <button onclick="openEntryDrawer('${r.id}')" class="p-1 text-slate-400 hover:text-[#00994D]" title="Anexar / Ver PDF">📎</button>
+                <button onclick="openEntryModal('${r.id}')" class="p-1 text-slate-400 hover:text-[#004A8F]" title="Editar">✏️</button>
+                <button onclick="deleteSingleEntry('${r.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Excluir">🗑️</button>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileList.innerHTML = rows.map(r => {
+        const isCarry = r.kind === 'carry_forward';
+        const dateStr = r.dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        return `
+          <div onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="bg-white p-3.5 rounded-2xl border ${isCarry ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200/80'} shadow-2xs flex items-center justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              ${isCarry ? `<span class="mt-0.5">📌</span>` : `<input onclick="event.stopPropagation()" type="checkbox" ${r.isPaid ? 'checked' : ''} onchange="toggleEntryPaid('${r.id}')" class="w-4 h-4 mt-0.5 rounded accent-[#00994D] shrink-0" />`}
+              <div class="min-w-0">
+                <p class="font-bold text-xs text-slate-900 truncate">${r.title} ${r.receiptId ? '📎' : ''}</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">${dateStr} • ${r.accountDisplay}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="font-extrabold text-xs tabular-nums ${r.income ? 'text-[#00994D]' : 'text-rose-600'}">
+                ${r.income ? '+' : '-'} ${formatBRL(r.amount)}
+              </p>
+              ${showSub ? `<p class="text-[10px] font-bold tabular-nums mt-0.5 ${r.runningSubtotal >= 0 ? 'text-[#003366]' : 'text-rose-700'}">Subtotal: ${formatBRL(r.runningSubtotal)}</p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // SELEÇÃO EM LOTE
+    // =========================================================================
+    function toggleRowSelection(id, checked) {
+      if (checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      updateBulkBar();
+    }
+
+    function toggleSelectAll(checked) {
+      const rows = buildTimelineRows().filter(r => r.kind === 'entry');
+      selectedIds.clear();
+      if (checked) rows.forEach(r => selectedIds.add(r.id));
+      updateBulkBar();
+      renderTimeline(buildTimelineRows());
+    }
+
+    function clearSelection() {
+      selectedIds.clear();
+      const selAll = document.getElementById('selectAllCheckbox');
+      if (selAll) selAll.checked = false;
+      updateBulkBar();
+    }
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulkActionBar');
+      document.getElementById('bulkSelectedCount').textContent = selectedIds.size;
+      bar.classList.toggle('hidden', selectedIds.size === 0);
+    }
+
+    function bulkUpdatePaid(isPaid) {
+      const data = getData();
+      data.entries.forEach(e => {
+        if (selectedIds.has(e.id)) e.isPaid = isPaid;
+      });
+      saveDB();
+      clearSelection();
+      renderAll();
+      showToast(isPaid ? 'Itens marcados como pagos!' : 'Itens marcados como pendentes!');
+    }
+
+    function confirmBulkDelete() {
+      const count = selectedIds.size;
+      openCustomConfirm(
+        'Excluir Selecionados',
+        `Deseja excluir permanentemente ${count} lançamento(s) selecionado(s)?`,
+        false,
+        () => {
+          const data = getData();
+          data.entries = data.entries.filter(e => !selectedIds.has(e.id));
+          saveDB();
+          clearSelection();
+          renderAll();
+          showToast(`${count} lançamento(s) excluído(s).`);
+        }
+      );
+    }
+
+    // =========================================================================
+    // CRUD LANÇAMENTOS & MODAL NOVO LANÇAMENTO
+    // =========================================================================
+    function toggleEntryPaid(id) {
+      const item = getData().entries.find(e => e.id === id);
+      if (item) {
+        item.isPaid = !item.isPaid;
+        saveDB();
+        renderAll();
+      }
+    }
+
+    function deleteSingleEntry(id) {
+      openCustomConfirm('Excluir Lançamento', 'Tem certeza que deseja excluir este lançamento?', false, () => {
+        const data = getData();
+        data.entries = data.entries.filter(e => e.id !== id);
+        saveDB();
+        closeEntryDrawer();
+        renderAll();
+        showToast('Lançamento excluído.');
+      });
+    }
+
+    function setEntryType(type) {
+      document.getElementById('entryTypeInput').value = type;
+      const btnExp = document.getElementById('btnTypeExpense');
+      const btnInc = document.getElementById('btnTypeIncome');
+      const instBlock = document.getElementById('installmentsBlock');
+
+      if (type === 'expense') {
+        btnExp.className = 'py-2 rounded-lg font-bold text-xs bg-rose-600 text-white shadow-2xs transition cursor-pointer';
+        btnInc.className = 'py-2 rounded-lg font-bold text-xs text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        instBlock.classList.remove('hidden');
+      } else {
+        btnInc.className = 'py-2 rounded-lg font-bold text-xs bg-[#00994D] text-white shadow-2xs transition cursor-pointer';
+        btnExp.className = 'py-2 rounded-lg font-bold text-xs text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        instBlock.classList.add('hidden');
+      }
+    }
+
+    function toggleInstallmentCount() {
+      const mode = document.getElementById('installmentModeSelect').value;
+      document.getElementById('installmentCountWrapper').classList.toggle('hidden', mode !== 'parcelado');
+    }
+
+    function onManualDateChange() {
+      manualDateTouched = true;
+    }
+
+    function onAccountSelectionChange() {
+      const acc = document.getElementById('entryAccountInput').value;
+      const card = getCardByName(acc);
+      const cardNotice = document.getElementById('cardDueDateNotice');
+      const accNotice = document.getElementById('accountingAdjustNotice');
+
+      cardNotice.classList.toggle('hidden', !card);
+      accNotice.classList.toggle('hidden', acc !== 'Lançamento Contábil');
+
+      if (card && !manualDateTouched && !document.getElementById('editEntryId').value) {
+        const baseStr = document.getElementById('entryDateInput').value || formatInputDate(new Date());
+        const dueDate = computeInvoiceDueDate(baseStr, card.closingDay, card.dueDay);
+        document.getElementById('entryDateInput').value = formatInputDate(dueDate);
+      }
+    }
+
+    function onModalPdfChosen(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        modalPendingPdf = {
+          name: file.name,
+          size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+          dataUrl: ev.target.result
+        };
+        document.getElementById('modalPdfLabel').textContent = `📎 ${file.name}`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openEntryModal(id = null) {
+      const modal = document.getElementById('entryModal');
+      manualDateTouched = false;
+      modalPendingPdf = null;
+      document.getElementById('modalPdfLabel').textContent = '📎 Anexar PDF';
+      document.getElementById('editEntryId').value = id || '';
+
+      if (id) {
+        const e = getData().entries.find(x => x.id === id);
+        if (!e) return;
+        document.getElementById('entryModalTitle').textContent = 'Editar Lançamento';
+        setEntryType(e.income ? 'income' : 'expense');
+        document.getElementById('entryAmountInput').value = Number(e.amount).toFixed(2);
+        document.getElementById('entryTitleInput').value = e.title || '';
+        document.getElementById('entryDateInput').value = formatInputDate(appleToDate(e.date));
+        document.getElementById('entryCategoryInput').value = e.reportCategory || 'Sem categoria';
+        document.getElementById('entryAccountInput').value = getEntryCardName(e) || e.launchTypeName || 'Conta Corrente';
+        document.getElementById('entryPaidInput').checked = Boolean(e.isPaid);
+        document.getElementById('installmentsBlock').classList.add('hidden');
+      } else {
+        document.getElementById('entryModalTitle').textContent = 'Novo Lançamento';
+        setEntryType('expense');
+        document.getElementById('entryAmountInput').value = '';
+        document.getElementById('entryTitleInput').value = '';
+        document.getElementById('entryDateInput').value = selectedMonthKey !== 'all' ? `${selectedMonthKey}-10` : formatInputDate(new Date());
+        document.getElementById('entryAccountInput').value = 'Conta Corrente';
+        document.getElementById('entryPaidInput').checked = false;
+        document.getElementById('installmentModeSelect').value = 'avista';
+        toggleInstallmentCount();
+      }
+
+      onAccountSelectionChange();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEntryModal() {
+      document.getElementById('entryModal').classList.add('hidden');
+      document.getElementById('entryModal').classList.remove('flex');
+    }
+
+    function saveEntry(ev) {
+      ev.preventDefault();
+      const data = getData();
+      const id = document.getElementById('editEntryId').value;
+      const income = document.getElementById('entryTypeInput').value === 'income';
+      const amount = parseFloat(document.getElementById('entryAmountInput').value);
+      const rawTitle = document.getElementById('entryTitleInput').value.trim();
+      const dateStr = document.getElementById('entryDateInput').value;
+      const category = document.getElementById('entryCategoryInput').value;
+      const account = document.getElementById('entryAccountInput').value;
+      const isPaid = document.getElementById('entryPaidInput').checked;
+
+      // Descrição opcional
+      const title = rawTitle || (
+        account === 'Lançamento Contábil'
+          ? 'Ajuste Contábil de Saldo'
+          : (category && category !== 'Sem categoria' ? `${account} — ${category}` : account)
+      );
+
+      const isCard = Boolean(getCardByName(account));
+      const [yy, mm, dd] = dateStr.split('-').map(Number);
+      const baseDate = new Date(yy, mm - 1, dd, 12, 0, 0);
+
+      let attachedReceiptId = null;
+      if (modalPendingPdf) {
+        attachedReceiptId = generateUUID();
+        data.receipts.push({
+          id: attachedReceiptId,
+          name: modalPendingPdf.name,
+          month: getLocalYM(baseDate),
+          size: modalPendingPdf.size,
+          uploadedAt: new Date().toLocaleDateString('pt-BR'),
+          linkedEntryId: id || null,
+          dataUrl: modalPendingPdf.dataUrl
+        });
+      }
+
+      if (id) {
+        const idx = data.entries.findIndex(x => x.id === id);
+        if (idx >= 0) {
+          data.entries[idx] = {
+            ...data.entries[idx],
+            income, amount, title,
+            launchTypeName: account,
+            category: isCard ? account : '',
+            reportCategory: category,
+            date: dateToApple(baseDate),
+            isPaid,
+            receiptId: attachedReceiptId || data.entries[idx].receiptId
+          };
+        }
+      } else {
+        const isParcelado = !income && document.getElementById('installmentModeSelect').value === 'parcelado';
+        const count = isParcelado ? (parseInt(document.getElementById('installmentCountInput').value, 10) || 2) : 1;
+
+        for (let i = 1; i <= count; i++) {
+          const instDate = new Date(yy, mm - 1 + (i - 1), dd, 12, 0, 0);
+          const instTitle = count > 1 ? `${title} (${i}/${count})` : title;
+          const newId = generateUUID();
+
+          if (i === 1 && attachedReceiptId) {
+            const rec = data.receipts.find(r => r.id === attachedReceiptId);
+            if (rec) rec.linkedEntryId = newId;
+          }
+
+          data.entries.push({
+            id: newId,
+            title: instTitle,
+            launchTypeName: account,
+            category: isCard ? account : '',
+            reportCategory: category,
+            amount,
+            income,
+            isPaid: i === 1 ? isPaid : false,
+            date: dateToApple(instDate),
+            receiptId: i === 1 ? attachedReceiptId : null
+          });
+        }
+      }
+
+      saveDB();
+      buildMonthSelector();
+      closeEntryModal();
+      renderAll();
+      showToast('Lançamento salvo com sucesso!');
+    }
+
+    // =========================================================================
+    // DRAWER LATERAL DE DETALHES
+    // =========================================================================
+    function openEntryDrawer(id) {
+      const e = getData().entries.find(x => x.id === id);
+      if (!e) return;
+      activeDrawerEntryId = id;
+
+      const cardName = getEntryCardName(e);
+      const accDisplay = cardName ? `💳 ${formatCardLabel(cardName)}` : (e.launchTypeName || 'Conta Corrente');
+
+      document.getElementById('drawerTitle').textContent = e.title || accDisplay;
+      const amtEl = document.getElementById('drawerAmount');
+      amtEl.textContent = `${e.income ? '+' : '-'} ${formatBRL(e.amount)}`;
+      amtEl.className = `text-2xl font-extrabold tabular-nums ${e.income ? 'text-[#00994D]' : 'text-rose-600'}`;
+
+      const statusBtn = document.getElementById('drawerTogglePaidBtn');
+      statusBtn.textContent = e.isPaid ? '✓ Pago' : '⏳ A Pagar';
+      statusBtn.className = e.isPaid
+        ? 'px-3.5 py-2 rounded-xl font-bold text-xs bg-[#00994D] text-white cursor-pointer'
+        : 'px-3.5 py-2 rounded-xl font-bold text-xs bg-amber-500 text-white cursor-pointer';
+      statusBtn.onclick = () => {
+        toggleEntryPaid(id);
+        openEntryDrawer(id);
+      };
+
+      document.getElementById('drawerDate').textContent = appleToDate(e.date).toLocaleDateString('pt-BR');
+      document.getElementById('drawerCategory').textContent = e.reportCategory || 'Sem categoria';
+      document.getElementById('drawerAccount').textContent = accDisplay;
+      document.getElementById('drawerNotesInput').value = e.observation || '';
+
+      const recBox = document.getElementById('drawerReceiptBox');
+      const rec = (getData().receipts || []).find(r => r.id === e.receiptId || r.linkedEntryId === id);
+      if (rec) {
+        recBox.innerHTML = `
+          <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-emerald-200">
+            <div class="min-w-0">
+              <p class="font-bold text-slate-800 truncate">📄 ${rec.name}</p>
+              <p class="text-[10px] text-slate-400">${rec.size} • Salvo no Drive</p>
+            </div>
+            <button onclick="openPdfViewer('${rec.id}')" class="px-3 py-1.5 rounded-lg bg-[#004A8F] text-white font-bold text-[11px] cursor-pointer">Abrir</button>
+          </div>
+        `;
+      } else {
+        recBox.innerHTML = `<p class="text-[11px] text-slate-400">Nenhum comprovante PDF vinculado a este lançamento.</p>`;
+      }
+
+      document.getElementById('drawerDeleteBtn').onclick = () => deleteSingleEntry(id);
+      document.getElementById('drawerEditBtn').onclick = () => {
+        closeEntryDrawer();
+        openEntryModal(id);
+      };
+
+      document.getElementById('entryDrawerOverlay').classList.remove('hidden');
+      document.getElementById('entryDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeEntryDrawer() {
+      document.getElementById('entryDrawerOverlay').classList.add('hidden');
+      document.getElementById('entryDrawer').classList.add('translate-x-full');
+      activeDrawerEntryId = null;
+    }
+
+    function saveDrawerNotes() {
+      if (!activeDrawerEntryId) return;
+      const e = getData().entries.find(x => x.id === activeDrawerEntryId);
+      if (e) {
+        e.observation = document.getElementById('drawerNotesInput').value;
+        saveDB();
+      }
+    }
+
+    function attachPdfToDrawer(ev) {
+      const file = ev.target.files[0];
+      if (!file || !activeDrawerEntryId) return;
+      const data = getData();
+      const e = data.entries.find(x => x.id === activeDrawerEntryId);
+      if (!e) return;
+
+      const reader = new FileReader();
+      reader.onload = (res) => {
+        const recId = generateUUID();
+        data.receipts.push({
+          id: recId,
+          name: file.name,
+          month: getLocalYM(appleToDate(e.date)),
+          size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+          uploadedAt: new Date().toLocaleDateString('pt-BR'),
+          linkedEntryId: e.id,
+          dataUrl: res.target.result
+        });
+        e.receiptId = recId;
+        saveDB();
+        openEntryDrawer(e.id);
+        renderAll();
+        showToast('Comprovante PDF vinculado!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // =========================================================================
+    // 6. ABA CARTÕES DE CRÉDITO
+    // =========================================================================
+    function renderCards() {
+      const data = getData();
+      const cards = data.creditCards || [];
+      const grid = document.getElementById('cardsGrid');
+
+      grid.innerHTML = cards.map(card => {
+        const cardEntries = (data.entries || []).filter(e => {
+          if (getEntryCardName(e) !== card.name) return false;
+          if (selectedMonthKey === 'all') return true;
+          return getLocalYM(appleToDate(e.date)) === selectedMonthKey;
+        });
+
+        const netInvoice = Math.max(0, cardEntries.reduce((acc, e) => acc + (e.income ? -Number(e.amount) : Number(e.amount)), 0));
+        const limit = Number(card.limitAmount) || 0;
+        const pct = limit > 0 ? Math.min(100, Math.round((netInvoice / limit) * 100)) : 0;
+        const available = limit > 0 ? Math.max(0, limit - netInvoice) : 0;
+        const hasAlias = card.alias && card.alias.trim();
+
+        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 border-t-4 border-t-[#004A8F] shadow-2xs flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="font-extrabold text-[#003366] text-sm truncate">💳 ${hasAlias ? card.alias.trim() : card.name}</h3>
+                  ${hasAlias ? `<span class="inline-block text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full mt-0.5">${card.name}</span>` : ''}
+                  <p class="text-[11px] text-slate-400 mt-1">Fecha dia ${card.closingDay} • Vence dia ${card.dueDay}</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openCardModal('${card.id}')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs cursor-pointer" title="Editar cartão">✏️</button>
+                  <button onclick="openCardAdjustModal('${card.name}')" class="px-2.5 py-1.5 rounded-xl bg-[#EBF3FA] hover:bg-[#004A8F] text-[#004A8F] hover:text-white font-bold text-xs transition cursor-pointer">
+                    Ajustar
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <span class="text-[11px] text-slate-400">Fatura líquida no período</span>
+                <p class="text-2xl font-extrabold text-[#003366] tabular-nums">${formatBRL(netInvoice)}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${cardEntries.length} lançamento(s)</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <div class="flex justify-between text-[11px] text-slate-500 mb-1.5">
+                <span>${limit > 0 ? `Disponível: ${formatBRL(available)}` : 'Sem limite definido'}</span>
+                ${limit > 0 ? `<span class="font-bold">${pct}% de ${formatBRL(limit)}</span>` : ''}
+              </div>
+              ${limit > 0 ? `
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${pct > 85 ? 'bg-rose-500' : pct > 60 ? 'bg-[#FDB913]' : 'bg-[#00994D]'}" style="width: ${pct}%"></div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCardModal(cardId = null) {
+      document.getElementById('editCardId').value = cardId || '';
+      const delBtn = document.getElementById('btnDeleteCard');
+
+      if (cardId) {
+        const card = (getData().creditCards || []).find(c => c.id === cardId);
+        if (!card) return;
+        document.getElementById('cardModalTitle').textContent = `Editar Cartão — ${card.name}`;
+        document.getElementById('cardNameInput').value = card.name;
+        document.getElementById('cardAliasInput').value = card.alias || '';
+        document.getElementById('cardLimitInput').value = Number(card.limitAmount) || 0;
+        document.getElementById('cardClosingInput').value = card.closingDay || 25;
+        document.getElementById('cardDueInput').value = card.dueDay || 5;
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('cardModalTitle').textContent = 'Novo Cartão de Crédito';
+        document.getElementById('cardNameInput').value = '';
+        document.getElementById('cardAliasInput').value = '';
+        document.getElementById('cardLimitInput').value = 5000;
+        document.getElementById('cardClosingInput').value = 25;
+        document.getElementById('cardDueInput').value = 5;
+        delBtn.classList.add('hidden');
+      }
+
+      document.getElementById('cardModal').classList.remove('hidden');
+      document.getElementById('cardModal').classList.add('flex');
+    }
+
+    function closeCardModal() {
+      document.getElementById('cardModal').classList.add('hidden');
+      document.getElementById('cardModal').classList.remove('flex');
+    }
+
+    function saveCardForm(ev) {
+      ev.preventDefault();
+      const data = getData();
+      const id = document.getElementById('editCardId').value;
+      const name = document.getElementById('cardNameInput').value.trim();
+      const alias = document.getElementById('cardAliasInput').value.trim();
+      const limitAmount = parseFloat(document.getElementById('cardLimitInput').value) || 0;
+      const closingDay = parseInt(document.getElementById('cardClosingInput').value, 10) || 25;
+      const dueDay = parseInt(document.getElementById('cardDueInput').value, 10) || 5;
+
+      if (!name) return;
+
+      if (id) {
+        const idx = data.creditCards.findIndex(c => c.id === id);
+        if (idx >= 0) {
+          const oldName = data.creditCards[idx].name;
+          data.creditCards[idx] = { ...data.creditCards[idx], name, alias, limitAmount, closingDay, dueDay };
+          if (oldName !== name) {
+            (data.entries || []).forEach(e => {
+              if (e.launchTypeName === oldName) e.launchTypeName = name;
+              if (e.category === oldName) e.category = name;
+            });
+          }
+        }
+      } else {
+        data.creditCards.push({ id: generateUUID(), name, alias, limitAmount, closingDay, dueDay });
+      }
+
+      saveDB();
+      populateDropdowns();
+      closeCardModal();
+      renderAll();
+      showToast('Cartão salvo com sucesso!');
+    }
+
+    function deleteCurrentCard() {
+      const id = document.getElementById('editCardId').value;
+      if (!id) return;
+      openCustomConfirm('Excluir Cartão', 'Deseja remover este cartão? Os lançamentos existentes continuarão no histórico.', false, () => {
+        const data = getData();
+        data.creditCards = data.creditCards.filter(c => c.id !== id);
+        saveDB();
+        populateDropdowns();
+        closeCardModal();
+        renderAll();
+        showToast('Cartão excluído.');
+      });
+    }
+
+    function openCardAdjustModal(cardName) {
+      document.getElementById('adjustCardName').value = cardName;
+      document.getElementById('cardAdjustSub').textContent = formatCardLabel(cardName);
+      document.getElementById('adjustCardAmount').value = '';
+      setAdjustMode('add');
+      document.getElementById('cardAdjustModal').classList.remove('hidden');
+      document.getElementById('cardAdjustModal').classList.add('flex');
+    }
+
+    function closeCardAdjustModal() {
+      document.getElementById('cardAdjustModal').classList.add('hidden');
+      document.getElementById('cardAdjustModal').classList.remove('flex');
+    }
+
+    function setAdjustMode(mode) {
+      document.getElementById('adjustCardMode').value = mode;
+      const cardName = document.getElementById('adjustCardName').value;
+      const btnAdd = document.getElementById('btnAdjustAdd');
+      const btnRef = document.getElementById('btnAdjustRefund');
+      if (mode === 'add') {
+        btnAdd.className = 'py-2 rounded-lg font-bold text-xs bg-[#004A8F] text-white cursor-pointer';
+        btnRef.className = 'py-2 rounded-lg font-bold text-xs text-slate-600 cursor-pointer';
+        document.getElementById('adjustCardDesc').value = `Lançamento avulso — ${formatCardLabel(cardName)}`;
+      } else {
+        btnRef.className = 'py-2 rounded-lg font-bold text-xs bg-[#00994D] text-white cursor-pointer';
+        btnAdd.className = 'py-2 rounded-lg font-bold text-xs text-slate-600 cursor-pointer';
+        document.getElementById('adjustCardDesc').value = `Estorno — ${formatCardLabel(cardName)}`;
+      }
+    }
+
+    function submitCardAdjust(ev) {
+      ev.preventDefault();
+      const cardName = document.getElementById('adjustCardName').value;
+      const mode = document.getElementById('adjustCardMode').value;
+      const amount = parseFloat(document.getElementById('adjustCardAmount').value) || 0;
+      const desc = document.getElementById('adjustCardDesc').value.trim();
+      const card = getCardByName(cardName) || { dueDay: 5 };
+      const targetYM = selectedMonthKey !== 'all' ? selectedMonthKey : getLocalYM(new Date());
+      const [y, m] = targetYM.split('-').map(Number);
+
+      getData().entries.push({
+        id: generateUUID(),
+        title: desc,
+        launchTypeName: cardName,
+        category: cardName,
+        reportCategory: 'Outros',
+        amount,
+        income: mode === 'refund',
+        isPaid: false,
+        date: dateToApple(new Date(y, m - 1, card.dueDay || 5, 12, 0, 0))
+      });
+
+      saveDB();
+      closeCardAdjustModal();
+      renderAll();
+      showToast(mode === 'refund' ? 'Estorno descontado da fatura!' : 'Valor somado à fatura!');
+    }
+
+    // =========================================================================
+    // 7. ABA COMPROVANTES (PDF & DRIVE)
+    // =========================================================================
+    function handleDirectPdfUpload(ev) {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      const data = getData();
+      const targetYM = selectedMonthKey !== 'all' ? selectedMonthKey : getLocalYM(new Date());
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (res) => {
+          data.receipts.push({
+            id: generateUUID(),
+            name: file.name,
+            month: targetYM,
+            size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+            uploadedAt: new Date().toLocaleDateString('pt-BR'),
+            linkedEntryId: null,
+            dataUrl: res.target.result
+          });
+          saveDB();
+          renderReceipts();
+          showToast(`PDF "${file.name}" salvo!`);
+        };
+        reader.readAsDataURL(file);
+      });
+      ev.target.value = '';
+    }
+
+    function renderReceipts() {
+      const data = getData();
+      const filter = document.getElementById('receiptFilterSelect').value;
+      const grid = document.getElementById('receiptsGrid');
+
+      const list = (data.receipts || []).filter(r => {
+        if (selectedMonthKey !== 'all' && r.month !== selectedMonthKey) return false;
+        if (filter === 'linked' && !r.linkedEntryId) return false;
+        if (filter === 'unlinked' && r.linkedEntryId) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Nenhum comprovante PDF neste filtro.</div>`;
+        return;
+      }
+
+      const monthEntries = (data.entries || []).filter(e => selectedMonthKey === 'all' || getLocalYM(appleToDate(e.date)) === selectedMonthKey);
+
+      grid.innerHTML = list.map(rec => {
+        const linkedEntry = (data.entries || []).find(e => e.id === rec.linkedEntryId);
+        return `
+          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-3 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-bold text-slate-900 truncate">📄 ${rec.name}</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">${rec.size} • ${rec.uploadedAt}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${linkedEntry ? 'bg-[#E6F5ED] text-[#007A3D]' : 'bg-amber-50 text-amber-700'}">
+                ${linkedEntry ? 'Vinculado' : 'Pendente'}
+              </span>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Vincular a lançamento:</label>
+              <select onchange="linkReceiptToEntry('${rec.id}', this.value)" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 text-xs">
+                <option value="">— Sem vínculo —</option>
+                ${monthEntries.map(e => `<option value="${e.id}" ${e.id === rec.linkedEntryId ? 'selected' : ''}>${e.title || e.launchTypeName} (${formatBRL(e.amount)})</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="openPdfViewer('${rec.id}')" class="px-3 py-1.5 rounded-lg bg-[#EBF3FA] hover:bg-[#004A8F] text-[#004A8F] hover:text-white font-bold text-[11px] transition cursor-pointer">
+                Visualizar PDF
+              </button>
+              <button onclick="deleteReceipt('${rec.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer" title="Excluir PDF">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function linkReceiptToEntry(recId, entryId) {
+      const data = getData();
+      const rec = data.receipts.find(r => r.id === recId);
+      if (!rec) return;
+      data.entries.forEach(e => { if (e.receiptId === recId) e.receiptId = null; });
+      rec.linkedEntryId = entryId || null;
+      if (entryId) {
+        const target = data.entries.find(e => e.id === entryId);
+        if (target) target.receiptId = recId;
+      }
+      saveDB();
+      renderAll();
+      showToast('Vínculo atualizado!');
+    }
+
+    function deleteReceipt(recId) {
+      openCustomConfirm('Excluir Comprovante', 'Deseja excluir este PDF?', false, () => {
+        const data = getData();
+        data.receipts = data.receipts.filter(r => r.id !== recId);
+        data.entries.forEach(e => { if (e.receiptId === recId) e.receiptId = null; });
+        saveDB();
+        renderAll();
+        showToast('Comprovante removido.');
+      });
+    }
+
+    function openPdfViewer(recId) {
+      const rec = (getData().receipts || []).find(r => r.id === recId);
+      if (!rec) return;
+      document.getElementById('pdfViewerTitle').textContent = rec.name;
+      document.getElementById('pdfViewerMeta').textContent = `Tamanho: ${rec.size} • Enviado em ${rec.uploadedAt}`;
+      const body = document.getElementById('pdfViewerBody');
+      if (rec.dataUrl) {
+        body.innerHTML = `<iframe src="${rec.dataUrl}" class="w-full h-full rounded-xl border border-slate-200"></iframe>`;
+      } else {
+        body.innerHTML = `
+          <div class="text-center space-y-2 p-8 bg-white rounded-2xl border border-slate-200 max-w-md">
+            <p class="text-3xl">📄</p>
+            <p class="font-bold text-slate-800 text-sm">${rec.name}</p>
+            <p class="text-xs text-slate-500">Documento demonstrativo salvo na pasta do Google Drive.</p>
+          </div>
+        `;
+      }
+      document.getElementById('pdfViewerModal').classList.remove('hidden');
+      document.getElementById('pdfViewerModal').classList.add('flex');
+    }
+
+    function closePdfViewer() {
+      document.getElementById('pdfViewerModal').classList.add('hidden');
+      document.getElementById('pdfViewerModal').classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 8. ABA RELATÓRIOS ANALÍTICOS (REFEITOS DO ZERO)
+    // =========================================================================
+    function renderReports() {
+      const data = getData();
+      const realEntries = (data.entries || []).filter(e => !isAccountingAdjustment(e));
+      const periodEntries = realEntries.filter(e => selectedMonthKey === 'all' || getLocalYM(appleToDate(e.date)) === selectedMonthKey);
+
+      let inc = 0, exp = 0, cardExp = 0;
+      const byCat = {};
+      const byPay = {};
+      const cardTotals = {};
+
+      periodEntries.forEach(e => {
+        const val = Number(e.amount) || 0;
+        const cardName = getEntryCardName(e);
+        if (e.income) {
+          if (cardName) {
+            exp -= val;
+            cardExp -= val;
+            const cLabel = `💳 ${formatCardLabel(cardName)}`;
+            byPay[cLabel] = (byPay[cLabel] || 0) - val;
+            cardTotals[cardName] = (cardTotals[cardName] || 0) - val;
+            const c = e.reportCategory || 'Outros';
+            byCat[c] = (byCat[c] || 0) - val;
+          } else {
+            inc += val;
+          }
+        } else {
+          exp += val;
+          if (cardName) {
+            cardExp += val;
+            const cLabel = `💳 ${formatCardLabel(cardName)}`;
+            byPay[cLabel] = (byPay[cLabel] || 0) + val;
+            cardTotals[cardName] = (cardTotals[cardName] || 0) + val;
+          } else {
+            const aLabel = `🏦 ${e.launchTypeName || 'Conta Corrente'}`;
+            byPay[aLabel] = (byPay[aLabel] || 0) + val;
+          }
+          const c = e.reportCategory || 'Outros';
+          byCat[c] = (byCat[c] || 0) + val;
+        }
+      });
+
+      exp = Math.max(0, exp);
+      cardExp = Math.max(0, cardExp);
+
+      const savRate = inc > 0 ? (((inc - exp) / inc) * 100) : 0;
+      const cardShare = exp > 0 ? ((cardExp / exp) * 100) : 0;
+      const sortedCats = Object.entries(byCat).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      const sortedCards = Object.entries(cardTotals).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+
+      const savEl = document.getElementById('repSavingsRate');
+      savEl.textContent = `${savRate.toFixed(1)}%`;
+      savEl.className = `text-xl font-extrabold tabular-nums mt-1 ${savRate >= 0 ? 'text-[#00994D]' : 'text-rose-600'}`;
+      document.getElementById('repSavingsDesc').textContent = `Saldo real: ${formatBRL(inc - exp)}`;
+
+      document.getElementById('repCardShare').textContent = `${cardShare.toFixed(1)}%`;
+      document.getElementById('repCardShareDesc').textContent = `${formatBRL(cardExp)} em faturas`;
+
+      document.getElementById('repTopCategory').textContent = sortedCats[0] ? sortedCats[0][0] : '—';
+      document.getElementById('repTopCategoryVal').textContent = sortedCats[0] ? formatBRL(sortedCats[0][1]) : 'R$ 0,00';
+
+      document.getElementById('repTopCard').textContent = sortedCards[0] ? formatCardLabel(sortedCards[0][0]) : '—';
+      document.getElementById('repTopCardVal').textContent = sortedCards[0] ? formatBRL(sortedCards[0][1]) : 'R$ 0,00';
+
+      document.getElementById('repTotalCatBadge').textContent = formatBRL(exp);
+      const rankEl = document.getElementById('repCategoryRanking');
+      rankEl.innerHTML = sortedCats.length
+        ? sortedCats.map(([cat, val], idx) => {
+            const pct = exp > 0 ? ((val / exp) * 100) : 0;
+            return `
+              <div>
+                <div class="flex items-center justify-between text-xs mb-1">
+                  <span class="font-bold text-slate-800">${idx + 1}. ${cat}</span>
+                  <span class="tabular-nums font-extrabold text-slate-900">${formatBRL(val)} <span class="font-normal text-slate-400">(${pct.toFixed(1)}%)</span></span>
+                </div>
+                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                  <div class="h-full ${idx === 0 ? 'bg-[#004A8F]' : 'bg-[#00994D]'} rounded-full" style="width: ${Math.min(100, pct)}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<p class="text-xs text-slate-400 py-8 text-center">Sem despesas reais neste período.</p>`;
+
+      const sortedPay = Object.entries(byPay).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+      if (chartPaymentInst) chartPaymentInst.destroy();
+      chartPaymentInst = new Chart(document.getElementById('repPaymentChart'), {
+        type: 'doughnut',
+        data: {
+          labels: sortedPay.map(x => x[0]),
+          datasets: [{
+            data: sortedPay.map(x => x[1]),
+            backgroundColor: ['#004A8F', '#00994D', '#FDB913', '#0072CE', '#10B981', '#003366', '#64748B'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } }
+        }
+      });
+
+      const mMap = new Map();
+      realEntries.forEach(e => {
+        const ym = getLocalYM(appleToDate(e.date));
+        if (!mMap.has(ym)) mMap.set(ym, { inc: 0, exp: 0 });
+        const b = mMap.get(ym);
+        const val = Number(e.amount) || 0;
+        if (e.income) {
+          if (getEntryCardName(e)) b.exp -= val;
+          else b.inc += val;
+        } else {
+          b.exp += val;
+        }
+      });
+
+      const mKeys = Array.from(mMap.keys()).sort().slice(-8);
+      const mNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      const labels = mKeys.map(ym => {
+        const [y, m] = ym.split('-');
+        return `${mNames[parseInt(m, 10) - 1]}/${y.slice(-2)}`;
+      });
+      const incArr = mKeys.map(k => Math.max(0, mMap.get(k).inc));
+      const expArr = mKeys.map(k => Math.max(0, mMap.get(k).exp));
+      const netArr = mKeys.map((_, i) => Number((incArr[i] - expArr[i]).toFixed(2)));
+
+      if (chartEvolutionInst) chartEvolutionInst.destroy();
+      chartEvolutionInst = new Chart(document.getElementById('repEvolutionChart'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { type: 'line', label: 'Resultado Líquido', data: netArr, borderColor: '#004A8F', backgroundColor: '#004A8F', borderWidth: 2.5, tension: 0.3 },
+            { label: 'Receitas Reais', data: incArr, backgroundColor: '#00994D', borderRadius: 6 },
+            { label: 'Despesas Reais', data: expArr, backgroundColor: '#E11D48', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: { y: { beginAtZero: true } }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 9. CATEGORIAS & MANUTENÇÃO SEGURA DE DADOS (TRIPLA CONFIRMAÇÃO)
+    // =========================================================================
+    function renderSettings() {
+      const cats = getData().productCategories || [];
+      document.getElementById('categoriesList').innerHTML = cats.map(c => `
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#EBF3FA] text-[#003366] text-xs font-bold">
+          <span>${c}</span>
+          <button onclick="removeCategory('${c.replace(/'/g, "\\'")}')" class="text-rose-500 hover:text-rose-700 cursor-pointer" title="Remover">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function addCategory(ev) {
+      ev.preventDefault();
+      const name = document.getElementById('newCatNameInput').value.trim();
+      if (!name) return;
+      const cats = getData().productCategories;
+      if (!cats.includes(name)) {
+        cats.push(name);
+        saveDB();
+        populateDropdowns();
+        renderSettings();
+        showToast(`Categoria "${name}" adicionada!`);
+      }
+      document.getElementById('newCatNameInput').value = '';
+    }
+
+    function removeCategory(name) {
+      const data = getData();
+      data.productCategories = data.productCategories.filter(c => c !== name);
+      saveDB();
+      populateDropdowns();
+      renderSettings();
+      showToast('Categoria removida.');
+    }
+
+    function clearDemoData() {
+      openCustomConfirm(
+        'Limpar Dados de Exemplo',
+        'Isso removerá apenas os lançamentos e comprovantes de demonstração iniciais, mantendo seus dados reais.',
+        false,
+        () => {
+          const data = getData();
+          data.entries = data.entries.filter(e => !e.isDemo);
+          data.receipts = data.receipts.filter(r => !r.isDemo);
+          saveDB();
+          renderAll();
+          showToast('Dados de exemplo removidos!');
+        }
+      );
+    }
+
+    function startTripleDeleteFlow() {
+      openCustomConfirm(
+        'Confirmação 1 de 3 — Atenção',
+        'Você está prestes a apagar TODOS os lançamentos, cartões, categorias e comprovantes salvos neste navegador. Deseja prosseguir?',
+        false,
+        () => {
+          openCustomConfirm(
+            'Confirmação 2 de 3 — Irreversível',
+            'Esta ação não pode ser desfeita sem um arquivo de backup JSON exportado anteriormente. Tem certeza absoluta?',
+            false,
+            () => {
+              openCustomConfirm(
+                'Confirmação Final (3 de 3)',
+                'Para confirmar a exclusão definitiva de toda a base de dados, digite EXCLUIR abaixo:',
+                true,
+                () => {
+                  const data = getData();
+                  data.entries = [];
+                  data.receipts = [];
+                  saveDB();
+                  buildMonthSelector();
+                  renderAll();
+                  showToast('Todos os dados foram zerados.');
+                }
+              );
+            }
+          );
+        }
+      );
+    }
+
+    // Modal de Confirmação Customizado
+    let _confirmCallback = null;
+    function openCustomConfirm(title, message, requireKeyword, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const kwBox = document.getElementById('confirmKeywordBox');
+      const kwInput = document.getElementById('confirmKeywordInput');
+      kwInput.value = '';
+      kwBox.classList.toggle('hidden', !requireKeyword);
+
+      _confirmCallback = () => {
+        if (requireKeyword && kwInput.value.trim().toUpperCase() !== 'EXCLUIR') {
+          showToast('Digite exatamente a palavra EXCLUIR.');
+          return;
+        }
+        closeConfirmModal();
+        onConfirm();
+      };
+
+      document.getElementById('confirmModalActionBtn').onclick = _confirmCallback;
+      document.getElementById('confirmModal').classList.remove('hidden');
+      document.getElementById('confirmModal').classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+    }
+
+    // =========================================================================
+    // IMPORTAR / EXPORTAR & GOOGLE DRIVE
+    // =========================================================================
+    function toggleIoDropdown() {
+      document.getElementById('ioDropdownMenu').classList.toggle('hidden');
+    }
+    function closeIoDropdown() {
+      document.getElementById('ioDropdownMenu').classList.add('hidden');
+    }
+
+    function exportJsonBackup() {
+      const now = new Date();
+      const fname = `terra_fin_${formatInputDate(now)}.json`;
+      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Backup exportado: ${fname}`);
+    }
+
+    function exportCsvMonth() {
+      const rows = buildTimelineRows().filter(r => r.kind === 'entry');
+      const header = 'Data;Descricao;Origem_Destino;Categoria;Tipo;Valor;Status\n';
+      const body = rows.map(r => {
+        const dt = r.dateObj.toLocaleDateString('pt-BR');
+        const tipo = r.income ? 'Receita' : 'Despesa';
+        const val = r.amount.toFixed(2).replace('.', ',');
+        const st = r.isPaid ? 'Pago' : 'Pendente';
+        return `${dt};"${r.title}";"${r.accountDisplay}";"${r.category}";${tipo};${val};${st}`;
+      }).join('\n');
+
+      const blob = new Blob(['\uFEFF' + header + body], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `terra_fin_${selectedMonthKey}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Planilha CSV exportada!');
+    }
+
+    function handleImportFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (res) => {
+        try {
+          const parsed = JSON.parse(res.target.result);
+          if (parsed?.format === 'CapivaraControladoraProfiles' && Array.isArray(parsed.profiles)) {
+            if (!Array.isArray(parsed.profiles[0].data.receipts)) {
+              parsed.profiles[0].data.receipts = [];
+            }
+            db = parsed;
+            saveDB();
+            initApp();
+            showToast(`Banco importado: ${getData().entries.length} lançamentos!`);
+          } else {
+            showToast('Formato JSON não reconhecido.');
+          }
+        } catch (err) {
+          showToast('Erro ao ler arquivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function openDriveModal() {
+      document.getElementById('driveClientIdInput').value = drivePrefs.clientId || '';
+      document.getElementById('driveFileNameInput').value = drivePrefs.fileName || 'terra_financial_db.json';
+      document.getElementById('driveModal').classList.remove('hidden');
+      document.getElementById('driveModal').classList.add('flex');
+    }
+
+    function closeDriveModal() {
+      document.getElementById('driveModal').classList.add('hidden');
+      document.getElementById('driveModal').classList.remove('flex');
+    }
+
+    function saveDrivePrefs() {
+      drivePrefs.clientId = document.getElementById('driveClientIdInput').value.trim();
+      drivePrefs.fileName = document.getElementById('driveFileNameInput').value.trim() || 'terra_financial_db.json';
+      localStorage.setItem(DRIVE_KEY, JSON.stringify(drivePrefs));
+    }
+
+    function triggerGoogleSignIn() {
+      saveDrivePrefs();
+      if (!drivePrefs.clientId) {
+        openDriveModal();
+        showToast('Informe seu Google OAuth Client ID para conectar.');
+        return;
+      }
+      if (!window.google?.accounts?.oauth2) {
+        showToast('Abra via http://localhost ou HTTPS para autenticar com Google.');
+        return;
+      }
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: drivePrefs.clientId,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        callback: (resp) => {
+          if (resp.error) { showToast('Erro Google OAuth.'); return; }
+          googleAccessToken = resp.access_token;
+          document.getElementById('btnGoogleLogin').classList.add('hidden');
+          document.getElementById('btnGoogleConnected').classList.remove('hidden');
+          document.getElementById('headerSyncSub').textContent = `Drive: ${drivePrefs.fileName}`;
+          closeDriveModal();
+          showToast('Conectado ao Google Drive!');
+        }
+      });
+      tokenClient.requestAccessToken({ prompt: '' });
+    }
+
+    async function findDriveFile(token) {
+      const q = encodeURIComponent(`name='${drivePrefs.fileName}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const json = await res.json();
+      return json.files?.[0] || null;
+    }
+
+    async function pullFromGoogleDrive() {
+      if (!googleAccessToken) { triggerGoogleSignIn(); return; }
+      const file = await findDriveFile(googleAccessToken);
+      if (!file) { showToast('Arquivo não encontrado no Drive.'); return; }
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+        headers: { Authorization: `Bearer ${googleAccessToken}` }
+      });
+      const remote = await res.json();
+      if (remote?.format === 'CapivaraControladoraProfiles') {
+        db = remote;
+        saveDB();
+        initApp();
+        showToast('Sincronizado do Google Drive!');
+      }
+    }
+
+    async function pushToGoogleDrive() {
+      if (!googleAccessToken) { triggerGoogleSignIn(); return; }
+      const existing = await findDriveFile(googleAccessToken);
+      const metadata = { name: drivePrefs.fileName, mimeType: 'application/json' };
+      const boundary = '-------tfm_sync_boundary';
+      const body =
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(db, null, 2)}\r\n` +
+        `--${boundary}--`;
+
+      const url = existing
+        ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart`
+        : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+
+      const res = await fetch(url, {
+        method: existing ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bearer ${googleAccessToken}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`
+        },
+        body
+      });
+      if (res.ok) showToast('Salvo no Google Drive!');
+    }
+
+    function initApp() {
+      populateDropdowns();
+      buildMonthSelector();
+      renderAll();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
