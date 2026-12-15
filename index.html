@@ -5,15 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mapa Financeiro — André Terra</title>
   <link id="faviconLink" rel="icon" type="image/png" href="" />
-  <script>
-    window.tailwind = {
-      config: {
-        darkMode: 'class'
-      }
-    };
-  </script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+  </style>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -32,67 +27,77 @@
 <body class="min-h-screen flex flex-col bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 antialiased transition-colors duration-150 selection:bg-neutral-300 selection:text-neutral-950 dark:selection:bg-neutral-800 dark:selection:text-white">
 
   <!-- ======================================================================= -->
-  <!-- 1. CABEÇALHO                                                            -->
+  <!-- 1. CABEÇALHO CONCISO                                                    -->
   <!-- ======================================================================= -->
   <header class="bg-white/95 dark:bg-neutral-900/95 backdrop-blur-xs border-b border-neutral-200 dark:border-neutral-800 sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-auto py-2.5 flex flex-wrap items-center justify-between gap-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
 
-      <!-- Identidade -->
-      <div class="flex items-center gap-3 min-w-0">
-        <img id="appLogoImg" alt="Mapa Financeiro" class="w-9 h-9 rounded-xl border border-neutral-200 dark:border-neutral-700 object-cover shrink-0 bg-neutral-900" />
+      <!-- Identidade + Logo Ampliado -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <img id="appLogoImg" alt="Mapa Financeiro" class="w-11 h-11 rounded-2xl border border-neutral-200 dark:border-neutral-700 object-cover shrink-0 shadow-xs" />
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="text-sm font-bold tracking-tight text-neutral-900 dark:text-neutral-100 truncate">Mapa Financeiro</h1>
+            <h1 class="text-base font-bold tracking-tight text-neutral-900 dark:text-neutral-100 truncate">Mapa Financeiro</h1>
             <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-[10px] font-semibold border border-neutral-200/80 dark:border-neutral-700/80">André Terra</span>
           </div>
-          <div class="flex items-center gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400 truncate">
-            <span id="dbDateBadge" class="tabular-nums truncate">Base: --/--/----, --:--:--</span>
-            <span id="headerSyncSub" class="hidden xl:inline text-neutral-400 dark:text-neutral-500 truncate">• Gestão Pessoal & Cartões</span>
-          </div>
+          <p id="dbDateBadge" class="text-[11px] text-neutral-500 dark:text-neutral-400 tabular-nums truncate mt-0.5">Base: --/--/----, --:--:--</p>
         </div>
       </div>
 
-      <!-- Seletor de Período -->
-      <div class="flex items-center gap-0.5 bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 px-1.5 py-1 rounded-xl order-3 lg:order-2 w-full lg:w-auto justify-center">
-        <button onclick="changeMonth(-1)" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition cursor-pointer" title="Mês anterior">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+      <!-- Seletor de Período Ampliado -->
+      <div class="flex items-center gap-1 bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 px-2 py-1.5 rounded-xl order-3 lg:order-2 w-full lg:w-auto justify-between lg:justify-center">
+        <button onclick="changeMonth(-1)" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-neutral-200/80 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition cursor-pointer" title="Mês anterior">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <select id="monthSelector" onchange="onMonthSelect(this.value)" class="bg-transparent text-neutral-900 dark:text-neutral-100 font-semibold text-xs px-2 py-0.5 focus:outline-none cursor-pointer [&>option]:bg-white [&>option]:text-neutral-900 dark:[&>option]:bg-neutral-900 dark:[&>option]:text-neutral-100">
+        <select id="monthSelector" onchange="onMonthSelect(this.value)" class="bg-transparent text-neutral-900 dark:text-neutral-100 font-bold text-sm px-2.5 py-1 focus:outline-none cursor-pointer [&>option]:bg-white [&>option]:text-neutral-900 dark:[&>option]:bg-neutral-900 dark:[&>option]:text-neutral-100">
         </select>
-        <button onclick="changeMonth(1)" class="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-400 transition cursor-pointer" title="Próximo mês">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        <button onclick="changeMonth(1)" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-neutral-200/80 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition cursor-pointer" title="Próximo mês">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
-        <div class="h-3.5 w-px bg-neutral-300 dark:bg-neutral-800 mx-1"></div>
-        <button onclick="goToToday()" class="px-2 py-1 rounded-md bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 border border-neutral-200/80 dark:border-neutral-700 text-[11px] font-semibold text-neutral-800 dark:text-neutral-200 transition cursor-pointer">
-          Hoje
-        </button>
-        <button onclick="selectAllMonths()" id="btnAllMonths" class="px-2 py-1 rounded-md hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-[11px] font-medium text-neutral-600 dark:text-neutral-400 transition cursor-pointer">
-          Todos
-        </button>
+        <div class="h-4 w-px bg-neutral-300 dark:bg-neutral-800 mx-1"></div>
+        <div class="flex items-center gap-1">
+          <button onclick="goToToday()" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700 border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold text-neutral-800 dark:text-neutral-200 transition cursor-pointer">
+            Hoje
+          </button>
+          <button onclick="selectAllMonths()" id="btnAllMonths" class="px-2.5 py-1.5 rounded-lg hover:bg-neutral-200/80 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-600 dark:text-neutral-400 transition cursor-pointer">
+            Todos
+          </button>
+        </div>
       </div>
 
-      <!-- Ações -->
-      <div class="flex flex-wrap items-center gap-1.5 order-2 lg:order-3">
-        <button onclick="openEntryModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-semibold text-xs transition cursor-pointer">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-          <span>Novo</span>
+      <!-- Ações Principais + Menu Google Drive -->
+      <div class="flex items-center gap-2 order-2 lg:order-3">
+        <button onclick="openEntryModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-semibold text-xs transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Novo Lançamento</span>
         </button>
 
-        <button onclick="manualPullFromDrive()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white hover:bg-neutral-50 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-100 border border-neutral-200 dark:border-neutral-700 font-semibold text-xs transition cursor-pointer" title="Baixar dados do Google Drive">
-          <svg class="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
-          <span>Baixar Drive</span>
-        </button>
+        <!-- Dropdown Google Drive -->
+        <div class="relative" id="driveMenuWrapper">
+          <button onclick="toggleDriveMenu(event)" id="driveMenuBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700 text-neutral-800 dark:text-neutral-200 font-semibold text-xs transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+            <span>Drive</span>
+            <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
 
-        <button onclick="manualPushToDrive()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-900 dark:bg-neutral-200 dark:hover:bg-white text-white dark:text-neutral-950 font-semibold text-xs transition cursor-pointer" title="Enviar dados para o Google Drive">
-          <svg class="w-3.5 h-3.5 opacity-80" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5m0 0L7 8m5-5v12"/></svg>
-          <span>Enviar Drive</span>
-        </button>
+          <div id="driveDropdownMenu" class="hidden absolute right-0 mt-1.5 w-52 bg-white dark:bg-neutral-900 border border-neutral-200 dark:border-neutral-800 rounded-xl shadow-xl py-1.5 z-40 text-xs">
+            <button onclick="closeDriveMenu(); manualPullFromDrive();" class="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+              <span>Baixar do Drive</span>
+            </button>
+            <button onclick="closeDriveMenu(); manualPushToDrive();" class="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5m0 0L7 8m5-5v12"/></svg>
+              <span>Enviar para o Drive</span>
+            </button>
+            <div class="my-1 border-t border-neutral-100 dark:border-neutral-800"></div>
+            <button onclick="closeDriveMenu(); openDriveModal();" class="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Configurar Drive</span>
+            </button>
+          </div>
+        </div>
 
-        <button onclick="openDriveModal()" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 transition cursor-pointer" title="Configurações do Google Drive">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
-        </button>
-
-        <button onclick="toggleThemeMode()" id="themeToggleBtn" class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 transition cursor-pointer" title="Alternar tema">
+        <button onclick="toggleThemeMode()" id="themeToggleBtn" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-neutral-100 hover:bg-neutral-200/80 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-neutral-200 dark:border-neutral-700 text-neutral-700 dark:text-neutral-300 transition cursor-pointer" title="Alternar tema">
         </button>
       </div>
     </div>
@@ -142,34 +147,31 @@
       </div>
     </section>
 
-    <!-- BARRA COMPACTA: ABAS + OPÇÕES DE EXIBIÇÃO -->
-    <div class="bg-white dark:bg-neutral-900 px-2 py-1 rounded-xl border border-neutral-200/90 dark:border-neutral-800 flex items-center justify-between gap-2 overflow-x-auto">
-      <nav class="inline-flex items-center gap-0.5 shrink-0">
-        <button onclick="switchTab('timeline')" id="tabBtn-timeline" class="main-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 transition cursor-pointer whitespace-nowrap">
+    <!-- BARRA ÚNICA: NAVEGAÇÃO + OPÇÕES DE EXIBIÇÃO -->
+    <div class="bg-white dark:bg-neutral-900 px-2.5 py-1.5 rounded-xl border border-neutral-200/90 dark:border-neutral-800 flex items-center justify-between gap-2 overflow-x-auto">
+      <nav class="inline-flex items-center gap-1 shrink-0">
+        <button onclick="switchTab('timeline')" id="tabBtn-timeline" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 transition cursor-pointer whitespace-nowrap">
           Linha do Tempo
         </button>
-        <button onclick="switchTab('cards')" id="tabBtn-cards" class="main-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap">
+        <button onclick="switchTab('cards')" id="tabBtn-cards" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap">
           Cartões
         </button>
-        <button onclick="switchTab('receipts')" id="tabBtn-receipts" class="main-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap">
+        <button onclick="switchTab('receipts')" id="tabBtn-receipts" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap">
           Comprovantes
         </button>
-        <button onclick="switchTab('reports')" id="tabBtn-reports" class="main-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap">
-          Relatórios
-        </button>
-        <button onclick="switchTab('settings')" id="tabBtn-settings" class="main-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap">
+        <button onclick="switchTab('settings')" id="tabBtn-settings" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap">
           Categorias & Dados
         </button>
       </nav>
 
       <div class="inline-flex items-center gap-1.5 shrink-0 pl-2 border-l border-neutral-200 dark:border-neutral-800">
-        <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-[11px] font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer select-none transition whitespace-nowrap" title="Transporta o fechamento líquido dos meses anteriores para o dia 01">
-          <input type="checkbox" id="toggleCarryForward" onchange="onToggleSetting('carryForward', this.checked)" class="w-3 h-3 rounded accent-neutral-900 dark:accent-white cursor-pointer" />
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer select-none transition whitespace-nowrap" title="Transporta o fechamento líquido dos meses anteriores para o dia 01">
+          <input type="checkbox" id="toggleCarryForward" onchange="onToggleSetting('carryForward', this.checked)" class="w-3.5 h-3.5 rounded accent-neutral-900 dark:accent-white cursor-pointer" />
           <span>Saldo anterior</span>
         </label>
 
-        <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-[11px] font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer select-none transition whitespace-nowrap" title="Exibe a coluna separada Subtotal acumulando cada linha">
-          <input type="checkbox" id="toggleShowSubtotal" onchange="onToggleSetting('showSubtotal', this.checked)" class="w-3 h-3 rounded accent-neutral-900 dark:accent-white cursor-pointer" />
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800/80 hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer select-none transition whitespace-nowrap" title="Exibe a coluna separada Subtotal acumulando cada linha">
+          <input type="checkbox" id="toggleShowSubtotal" onchange="onToggleSetting('showSubtotal', this.checked)" class="w-3.5 h-3.5 rounded accent-neutral-900 dark:accent-white cursor-pointer" />
           <span>Subtotal</span>
         </label>
       </div>
@@ -182,17 +184,17 @@
 
       <!-- Filtros e Ordenação -->
       <div class="bg-white dark:bg-neutral-900 p-3 rounded-xl border border-neutral-200/90 dark:border-neutral-800 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
-        <input type="text" id="filterSearch" oninput="renderAll()" placeholder="Buscar descrição, cartão, origem..." class="px-3 py-1.5 text-xs border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-neutral-500" />
+        <input type="text" id="filterSearch" oninput="renderAll()" placeholder="Buscar descrição, cartão, origem..." class="px-3 py-2 text-xs border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-neutral-500" />
 
-        <select id="filterAccount" onchange="renderAll()" class="px-2.5 py-1.5 text-xs border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none">
+        <select id="filterAccount" onchange="renderAll()" class="px-2.5 py-2 text-xs border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none">
           <option value="all">Todas as contas e cartões</option>
         </select>
 
-        <select id="filterCategory" onchange="renderAll()" class="px-2.5 py-1.5 text-xs border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none">
+        <select id="filterCategory" onchange="renderAll()" class="px-2.5 py-2 text-xs border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none">
           <option value="all">Todas as categorias</option>
         </select>
 
-        <select id="filterStatus" onchange="renderAll()" class="px-2.5 py-1.5 text-xs border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none">
+        <select id="filterStatus" onchange="renderAll()" class="px-2.5 py-2 text-xs border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none">
           <option value="all">Todos os status</option>
           <option value="pending">A pagar (em aberto)</option>
           <option value="paid">Pagos</option>
@@ -200,7 +202,7 @@
           <option value="expense">Despesas</option>
         </select>
 
-        <select id="sortSelector" onchange="onSortChange(this.value)" class="px-2.5 py-1.5 text-xs font-medium text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-100 dark:bg-neutral-800 focus:outline-none">
+        <select id="sortSelector" onchange="onSortChange(this.value)" class="px-2.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-100 dark:bg-neutral-800 focus:outline-none">
           <option value="date:asc">Data (Mais antiga ↑)</option>
           <option value="date:desc">Data (Mais recente ↓)</option>
           <option value="amount:desc">Valor (Maior → Menor ↓)</option>
@@ -210,51 +212,58 @@
         </select>
       </div>
 
-      <!-- Barra de Ações em Lote -->
+      <!-- Barra de Ações ao Selecionar 1, Vários ou Todos -->
       <div id="bulkActionBar" class="hidden bg-neutral-900 dark:bg-neutral-800 text-white px-4 py-2.5 rounded-xl border border-neutral-700 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2 text-xs font-semibold">
+        <div class="flex items-center gap-2.5 text-xs font-semibold">
           <span id="bulkSelectedCount" class="px-2 py-0.5 rounded-md bg-white text-neutral-950 font-bold tabular-nums">0</span>
-          <span>selecionado(s)</span>
+          <span id="bulkSelectedLabel">selecionado(s) — escolha o que fazer:</span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5 text-xs">
-          <button onclick="bulkUpdatePaid(true)" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer">
+          <button onclick="bulkUpdatePaid(true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer">
             Marcar Pago
           </button>
-          <button onclick="bulkUpdatePaid(false)" class="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition cursor-pointer">
+          <button onclick="bulkUpdatePaid(false)" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition cursor-pointer">
             Marcar Pendente
           </button>
-          <button onclick="confirmBulkDelete()" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold transition cursor-pointer">
+          <select id="bulkCategorySelect" onchange="if(this.value){ bulkChangeCategory(this.value); this.value=''; }" class="px-2.5 py-1.5 rounded-lg bg-neutral-800 dark:bg-neutral-900 hover:bg-neutral-700 text-neutral-100 border border-neutral-600 text-xs font-medium cursor-pointer focus:outline-none">
+            <option value="">Mudar categoria...</option>
+          </select>
+          <select id="bulkAccountSelect" onchange="if(this.value){ bulkChangeAccount(this.value); this.value=''; }" class="px-2.5 py-1.5 rounded-lg bg-neutral-800 dark:bg-neutral-900 hover:bg-neutral-700 text-neutral-100 border border-neutral-600 text-xs font-medium cursor-pointer focus:outline-none">
+            <option value="">Mover conta/cartão...</option>
+          </select>
+          <button onclick="confirmBulkDelete()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold transition cursor-pointer">
             Excluir
           </button>
-          <button onclick="clearSelection()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition cursor-pointer">
-            Cancelar
+          <button onclick="clearSelection()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition cursor-pointer">
+            Limpar
           </button>
         </div>
       </div>
 
-      <!-- Tabela Desktop -->
+      <!-- Barra Mobile: Selecionar Todos -->
+      <div class="md:hidden bg-white dark:bg-neutral-900 px-3.5 py-2 rounded-xl border border-neutral-200/90 dark:border-neutral-800 flex items-center justify-between text-xs">
+        <label class="inline-flex items-center gap-2 font-semibold text-neutral-700 dark:text-neutral-300 cursor-pointer select-none">
+          <input type="checkbox" id="selectAllMobileCheckbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded accent-neutral-900 dark:accent-white cursor-pointer" />
+          <span>Selecionar todos os lançamentos</span>
+        </label>
+        <span id="mobileRowsCount" class="text-[11px] text-neutral-400 tabular-nums">0</span>
+      </div>
+
+      <!-- Tabela Desktop (1 Checkbox por Linha + Checkbox Selecionar Todos no Topo) -->
       <div class="hidden md:block bg-white dark:bg-neutral-900 rounded-xl border border-neutral-200/90 dark:border-neutral-800 overflow-hidden">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-neutral-50 dark:bg-neutral-950/60 border-b border-neutral-200 dark:border-neutral-800 text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
-              <th class="py-2.5 pl-3.5 pr-1.5 w-12 text-center" title="Seleção em lote">
-                <div class="flex flex-col items-center gap-0.5">
-                  <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" class="w-3.5 h-3.5 rounded accent-neutral-900 dark:accent-white cursor-pointer" />
-                  <span class="text-[9px] font-normal normal-case tracking-normal text-neutral-400">Lote</span>
-                </div>
+            <tr class="bg-neutral-50 dark:bg-neutral-950/70 border-b border-neutral-200 dark:border-neutral-800 text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+              <th class="py-3 pl-4 pr-2 w-11 text-center" title="Selecionar todos os lançamentos">
+                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded accent-neutral-900 dark:accent-white cursor-pointer" />
               </th>
-              <th class="py-2.5 px-1.5 w-12 text-center" title="Status de pagamento">
-                <div class="flex flex-col items-center gap-0.5">
-                  <span>OK</span>
-                  <span class="text-[9px] font-normal normal-case tracking-normal text-neutral-400">Pago</span>
-                </div>
-              </th>
-              <th class="py-2.5 px-3 w-20">Data</th>
-              <th class="py-2.5 px-3">Descrição & Origem</th>
-              <th class="py-2.5 px-3 w-36">Categoria</th>
-              <th class="py-2.5 px-3.5 text-right w-32">Valor</th>
-              <th id="thSubtotalCol" class="hidden py-2.5 px-3.5 text-right w-32 bg-neutral-100/70 dark:bg-neutral-950 text-neutral-700 dark:text-neutral-300 border-l border-neutral-200 dark:border-neutral-800">Subtotal</th>
-              <th class="py-2.5 pl-2 pr-3.5 text-right w-24">Ações</th>
+              <th class="py-3 px-2.5 w-20">Data</th>
+              <th class="py-3 px-3">Descrição & Origem</th>
+              <th class="py-3 px-3 w-36">Categoria</th>
+              <th class="py-3 px-3 w-24">Status</th>
+              <th class="py-3 px-3.5 text-right w-32">Valor</th>
+              <th id="thSubtotalCol" class="hidden py-3 px-3.5 text-right w-32 bg-neutral-100/70 dark:bg-neutral-950 text-neutral-700 dark:text-neutral-300 border-l border-neutral-200 dark:border-neutral-800">Subtotal</th>
+              <th class="py-3 pl-2 pr-4 text-right w-24">Ações</th>
             </tr>
           </thead>
           <tbody id="timelineTableBody" class="divide-y divide-neutral-100 dark:divide-neutral-800/70 text-xs">
@@ -262,7 +271,7 @@
         </table>
       </div>
 
-      <!-- Lista Mobile -->
+      <!-- Lista Mobile (1 Checkbox por Linha) -->
       <div id="timelineMobileList" class="md:hidden space-y-2">
       </div>
     </section>
@@ -276,7 +285,7 @@
           <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Cartões de Crédito</h2>
           <p class="text-xs text-neutral-500 dark:text-neutral-400">Limites, datas de fechamento e vencimento, faturas e estornos.</p>
         </div>
-        <button onclick="openCardModal()" class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-semibold text-xs transition cursor-pointer">
+        <button onclick="openCardModal()" class="px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-semibold text-xs transition cursor-pointer">
           + Novo Cartão
         </button>
       </div>
@@ -300,7 +309,7 @@
             <option value="linked">Vinculados</option>
             <option value="unlinked">Sem vínculo</option>
           </select>
-          <label class="px-3.5 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-semibold text-xs transition cursor-pointer inline-flex items-center gap-1.5">
+          <label class="px-3.5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-semibold text-xs transition cursor-pointer inline-flex items-center gap-1.5">
             <span>Enviar PDF</span>
             <input type="file" accept="application/pdf,.pdf" multiple class="hidden" onchange="handleDirectPdfUpload(event)" />
           </label>
@@ -312,77 +321,7 @@
     </section>
 
     <!-- ===================================================================== -->
-    <!-- ABA 4 — RELATÓRIOS ANALÍTICOS                                         -->
-    <!-- ===================================================================== -->
-    <section id="view-reports" class="hidden space-y-4">
-      <div class="bg-white dark:bg-neutral-900 p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Relatórios Analíticos</h2>
-          <p class="text-xs text-neutral-500 dark:text-neutral-400">Indicadores sobre movimentações reais (lançamentos contábeis de ajuste são desconsiderados).</p>
-        </div>
-        <span class="px-2.5 py-1 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-[11px] font-medium">Fluxo Real</span>
-      </div>
-
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div class="bg-white dark:bg-neutral-900 p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Taxa de Poupança</span>
-          <p id="repSavingsRate" class="text-xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1">0,0%</p>
-          <p id="repSavingsDesc" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Sobra sobre receitas reais</p>
-        </div>
-
-        <div class="bg-white dark:bg-neutral-900 p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Peso dos Cartões</span>
-          <p id="repCardShare" class="text-xl font-bold text-neutral-900 dark:text-neutral-100 tabular-nums mt-1">0,0%</p>
-          <p id="repCardShareDesc" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Faturas sobre despesas</p>
-        </div>
-
-        <div class="bg-white dark:bg-neutral-900 p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Maior Categoria</span>
-          <p id="repTopCategory" class="text-base font-bold text-rose-700 dark:text-rose-400 truncate mt-1">—</p>
-          <p id="repTopCategoryVal" class="text-[11px] text-neutral-400 dark:text-neutral-500 tabular-nums mt-0.5">R$ 0,00</p>
-        </div>
-
-        <div class="bg-white dark:bg-neutral-900 p-4 rounded-xl border border-neutral-200/90 dark:border-neutral-800">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Maior Fatura</span>
-          <p id="repTopCard" class="text-base font-bold text-neutral-900 dark:text-neutral-100 truncate mt-1">—</p>
-          <p id="repTopCardVal" class="text-[11px] text-neutral-400 dark:text-neutral-500 tabular-nums mt-0.5">R$ 0,00</p>
-        </div>
-      </div>
-
-      <div class="bg-white dark:bg-neutral-900 p-5 rounded-xl border border-neutral-200/90 dark:border-neutral-800">
-        <div class="mb-4">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">Evolução Mensal: Receitas × Despesas × Resultado Líquido</h3>
-          <p class="text-[11px] text-neutral-400 dark:text-neutral-500">Histórico comparativo dos períodos registrados</p>
-        </div>
-        <div class="h-72">
-          <canvas id="repEvolutionChart"></canvas>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white dark:bg-neutral-900 p-5 rounded-xl border border-neutral-200/90 dark:border-neutral-800 flex flex-col">
-          <div class="flex items-center justify-between mb-3">
-            <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">Despesas por Categoria</h3>
-              <p class="text-[11px] text-neutral-400 dark:text-neutral-500">Participação percentual no período</p>
-            </div>
-            <span id="repTotalCatBadge" class="text-xs font-bold text-rose-700 dark:text-rose-400 tabular-nums">R$ 0,00</span>
-          </div>
-          <div id="repCategoryRanking" class="space-y-3 flex-1 overflow-y-auto max-h-72 pr-1"></div>
-        </div>
-
-        <div class="bg-white dark:bg-neutral-900 p-5 rounded-xl border border-neutral-200/90 dark:border-neutral-800">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-neutral-700 dark:text-neutral-300 mb-0.5">Distribuição por Meio de Pagamento</h3>
-          <p class="text-[11px] text-neutral-400 dark:text-neutral-500 mb-4">Peso de cada conta e cartão nas despesas</p>
-          <div class="h-64">
-            <canvas id="repPaymentChart"></canvas>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================================================================== -->
-    <!-- ABA 5 — CATEGORIAS & DADOS                                            -->
+    <!-- ABA 4 — CATEGORIAS & DADOS                                            -->
     <!-- ===================================================================== -->
     <section id="view-settings" class="hidden space-y-4">
       <div class="bg-white dark:bg-neutral-900 p-5 rounded-xl border border-neutral-200/90 dark:border-neutral-800 space-y-4">
@@ -405,7 +344,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
           <div>
             <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Categorias</h2>
-            <p class="text-xs text-neutral-500 dark:text-neutral-400">Classificações usadas na linha do tempo e relatórios.</p>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">Classificações usadas na linha do tempo e filtros.</p>
           </div>
           <form onsubmit="addCategory(event)" class="flex flex-wrap items-center gap-2">
             <input type="text" id="newCatNameInput" required placeholder="Nova categoria..." class="px-3 py-1.5 text-xs border border-neutral-200 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none" />
@@ -476,116 +415,130 @@
   </main>
 
   <!-- ======================================================================= -->
-  <!-- MODAL: NOVO / EDITAR LANÇAMENTO                                         -->
+  <!-- MODAL REFINADO: NOVO / EDITAR LANÇAMENTO                                -->
   <!-- ======================================================================= -->
-  <div id="entryModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white dark:bg-neutral-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto border border-neutral-200 dark:border-neutral-800">
-      <div class="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
-        <h3 id="entryModalTitle" class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Novo Lançamento</h3>
-        <button onclick="closeEntryModal()" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-sm cursor-pointer">✕</button>
+  <div id="entryModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-neutral-900 rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col border border-neutral-200 dark:border-neutral-800">
+      <div class="px-6 py-4 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
+        <div>
+          <h3 id="entryModalTitle" class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Novo Lançamento</h3>
+          <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Preencha os dados da movimentação ou fatura</p>
+        </div>
+        <button onclick="closeEntryModal()" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 flex items-center justify-center text-xs cursor-pointer">✕</button>
       </div>
 
-      <form onsubmit="saveEntry(event)" class="space-y-3.5 text-xs">
+      <form onsubmit="saveEntry(event)" class="p-6 overflow-y-auto space-y-4 text-xs">
         <input type="hidden" id="editEntryId" />
 
-        <div class="grid grid-cols-2 gap-1.5 bg-neutral-100 dark:bg-neutral-950 p-1 rounded-xl border border-neutral-200 dark:border-neutral-800">
-          <button type="button" id="btnTypeExpense" onclick="setEntryType('expense')" class="py-1.5 rounded-lg font-semibold text-xs bg-rose-600 text-white transition cursor-pointer">
-            Despesa (−)
-          </button>
-          <button type="button" id="btnTypeIncome" onclick="setEntryType('income')" class="py-1.5 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer">
-            Receita / Estorno (+)
-          </button>
-        </div>
-        <input type="hidden" id="entryTypeInput" value="expense" />
-
-        <div class="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
-          <label class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Valor (R$)</label>
-          <input type="number" step="0.01" min="0.01" id="entryAmountInput" required placeholder="0,00" class="w-full text-2xl font-bold text-neutral-900 dark:text-neutral-100 bg-transparent focus:outline-none tabular-nums" />
-        </div>
-
-        <div>
-          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Descrição <span class="text-neutral-400 font-normal">(opcional)</span></label>
-          <input type="text" id="entryTitleInput" placeholder="Ex: Supermercado, Salário, Aluguel..." class="w-full px-3 py-2 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:border-neutral-400" />
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 items-end">
-          <div>
-            <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Data</label>
-            <input type="date" id="entryDateInput" onchange="onManualDateChange()" required class="w-full h-9 px-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none" />
+        <!-- Tipo + Valor em bloco estruturado -->
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+          <div class="sm:col-span-5 bg-neutral-100 dark:bg-neutral-950 p-1 rounded-xl border border-neutral-200 dark:border-neutral-800 flex flex-col justify-center gap-1">
+            <button type="button" id="btnTypeExpense" onclick="setEntryType('expense')" class="w-full py-2 px-3 rounded-lg font-semibold text-xs bg-rose-600 text-white transition cursor-pointer text-left flex items-center justify-between">
+              <span>Despesa</span>
+              <span class="opacity-85">−</span>
+            </button>
+            <button type="button" id="btnTypeIncome" onclick="setEntryType('income')" class="w-full py-2 px-3 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer text-left flex items-center justify-between">
+              <span>Receita / Estorno</span>
+              <span class="opacity-85">+</span>
+            </button>
           </div>
-          <div>
-            <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Categoria</label>
-            <select id="entryCategoryInput" class="w-full h-9 px-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none"></select>
+          <input type="hidden" id="entryTypeInput" value="expense" />
+
+          <div class="sm:col-span-7 px-4 py-3 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 flex flex-col justify-center">
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Valor em Reais (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="entryAmountInput" required placeholder="0,00" class="w-full text-2xl font-bold text-neutral-900 dark:text-neutral-100 bg-transparent focus:outline-none tabular-nums" />
           </div>
         </div>
 
+        <!-- Descrição -->
         <div>
-          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Conta, Cartão de Crédito ou Ajuste</label>
-          <select id="entryAccountInput" onchange="onAccountSelectionChange()" class="w-full h-9 px-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none"></select>
-          <p id="cardDueDateNotice" class="hidden text-[11px] text-neutral-700 dark:text-neutral-300 mt-1.5 bg-neutral-100 dark:bg-neutral-800/80 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700">
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Descrição <span class="text-neutral-400 font-normal">(opcional)</span></label>
+          <input type="text" id="entryTitleInput" placeholder="Ex: Supermercado, Salário, Aluguel..." class="w-full px-3.5 py-2.5 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-400 dark:focus:border-neutral-500" />
+        </div>
+
+        <!-- Data e Categoria -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Data</label>
+            <input type="date" id="entryDateInput" onchange="onManualDateChange()" required class="w-full h-10 px-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Categoria</label>
+            <select id="entryCategoryInput" class="w-full h-10 px-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none"></select>
+          </div>
+        </div>
+
+        <!-- Conta / Cartão -->
+        <div>
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Conta, Cartão de Crédito ou Ajuste</label>
+          <select id="entryAccountInput" onchange="onAccountSelectionChange()" class="w-full h-10 px-3 border border-neutral-200 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none"></select>
+          <p id="cardDueDateNotice" class="hidden text-[11px] text-neutral-700 dark:text-neutral-300 mt-1.5 bg-neutral-100 dark:bg-neutral-800/80 px-3 py-2 rounded-lg border border-neutral-200 dark:border-neutral-700">
             Data ajustada para o vencimento da fatura do cartão.
           </p>
-          <p id="accountingAdjustNotice" class="hidden text-[11px] text-amber-800 dark:text-amber-300 mt-1.5 bg-amber-50 dark:bg-amber-950/50 px-3 py-1.5 rounded-lg border border-amber-200 dark:border-amber-800">
-            Ajuste contábil: altera o saldo na linha do tempo, sem entrar nos relatórios de fluxo real.
+          <p id="accountingAdjustNotice" class="hidden text-[11px] text-amber-800 dark:text-amber-300 mt-1.5 bg-amber-50 dark:bg-amber-950/50 px-3 py-2 rounded-lg border border-amber-200 dark:border-amber-800">
+            Ajuste contábil: altera o saldo na linha do tempo sem impactar categorias comuns.
           </p>
         </div>
 
-        <div id="scheduleBlock" class="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200/80 dark:border-neutral-800 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-semibold text-neutral-700 dark:text-neutral-300">Frequência:</span>
-            <select id="scheduleModeSelect" onchange="onScheduleModeChange()" class="px-2.5 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 font-medium text-xs text-neutral-900 dark:text-neutral-100">
-              <option value="single">Único</option>
+        <!-- Frequência / Parcelamento -->
+        <div id="scheduleBlock" class="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-semibold text-neutral-700 dark:text-neutral-300">Frequência</span>
+            <select id="scheduleModeSelect" onchange="onScheduleModeChange()" class="px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 font-medium text-xs text-neutral-900 dark:text-neutral-100">
+              <option value="single">Lançamento único</option>
               <option value="recurring">Repetir mensalmente (fixo)</option>
               <option value="installment" id="optInstallmentMode">Parcelado (2x a 48x)</option>
             </select>
           </div>
 
-          <div id="recurringWrapper" class="hidden pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-1.5">
+          <div id="recurringWrapper" class="hidden pt-2.5 border-t border-neutral-200 dark:border-neutral-800 space-y-1.5">
             <div class="flex items-center justify-between gap-3">
-              <label class="text-neutral-700 dark:text-neutral-300 font-medium">Quantidade de meses:</label>
-              <input type="number" id="recurringMonthsInput" min="2" max="60" value="12" class="w-20 px-2.5 py-1 border border-neutral-200 dark:border-neutral-700 rounded-lg font-semibold text-center bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100" />
+              <label class="text-neutral-700 dark:text-neutral-300 font-medium">Quantidade de meses</label>
+              <input type="number" id="recurringMonthsInput" min="2" max="60" value="12" class="w-20 px-2.5 py-1.5 border border-neutral-200 dark:border-neutral-700 rounded-lg font-semibold text-center bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100" />
             </div>
             <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Repete o valor integral todo mês sem numeração de parcela.</p>
           </div>
 
-          <div id="installmentCountWrapper" class="hidden pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-1.5">
+          <div id="installmentCountWrapper" class="hidden pt-2.5 border-t border-neutral-200 dark:border-neutral-800 space-y-1.5">
             <div class="flex items-center justify-between gap-3">
-              <label class="text-neutral-700 dark:text-neutral-300 font-medium">Número de parcelas:</label>
-              <input type="number" id="installmentCountInput" min="2" max="48" value="2" class="w-20 px-2.5 py-1 border border-neutral-200 dark:border-neutral-700 rounded-lg font-semibold text-center bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100" />
+              <label class="text-neutral-700 dark:text-neutral-300 font-medium">Número de parcelas</label>
+              <input type="number" id="installmentCountInput" min="2" max="48" value="2" class="w-20 px-2.5 py-1.5 border border-neutral-200 dark:border-neutral-700 rounded-lg font-semibold text-center bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100" />
             </div>
             <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Adiciona (1/N), (2/N)... ao título de cada parcela.</p>
           </div>
         </div>
 
+        <!-- Escopo para Série -->
         <div id="seriesEditScopeBlock" class="hidden p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2">
           <p class="font-semibold text-amber-950 dark:text-amber-200">Lançamento recorrente ou parcelado:</p>
           <div class="flex flex-col sm:flex-row gap-2">
-            <label class="flex-1 flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-neutral-900 border border-amber-200/80 dark:border-amber-800/60 cursor-pointer">
+            <label class="flex-1 flex items-center gap-2 p-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-amber-200/80 dark:border-amber-800/60 cursor-pointer">
               <input type="radio" name="seriesEditScope" id="scopeSingle" value="single" checked class="accent-neutral-900 dark:accent-white" />
               <span class="font-medium text-neutral-900 dark:text-neutral-100">Somente este</span>
             </label>
-            <label class="flex-1 flex items-center gap-2 p-2 rounded-lg bg-white dark:bg-neutral-900 border border-amber-200/80 dark:border-amber-800/60 cursor-pointer">
+            <label class="flex-1 flex items-center gap-2 p-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-amber-200/80 dark:border-amber-800/60 cursor-pointer">
               <input type="radio" name="seriesEditScope" id="scopeFuture" value="future" class="accent-neutral-900 dark:accent-white" />
               <span class="font-medium text-neutral-900 dark:text-neutral-100">Este e os próximos</span>
             </label>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 items-center">
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 cursor-pointer">
+        <!-- Status + Comprovante PDF -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-neutral-950 cursor-pointer select-none">
             <input type="checkbox" id="entryPaidInput" class="w-4 h-4 rounded accent-emerald-600" />
-            <span class="font-medium text-neutral-700 dark:text-neutral-300">Pago / recebido</span>
+            <span class="font-medium text-neutral-800 dark:text-neutral-200">Marcar como pago / recebido</span>
           </label>
 
-          <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 text-neutral-600 dark:text-neutral-300 font-medium cursor-pointer truncate">
-            <span id="modalPdfLabel" class="truncate">Anexar PDF</span>
+          <label class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-500 bg-neutral-50/60 dark:bg-neutral-950/60 text-neutral-700 dark:text-neutral-300 font-medium cursor-pointer truncate">
+            <span id="modalPdfLabel" class="truncate">Anexar comprovante PDF</span>
             <input type="file" id="modalPdfInput" accept="application/pdf,.pdf" onchange="onModalPdfChosen(this)" class="hidden" />
           </label>
         </div>
 
         <div class="flex justify-end gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
           <button type="button" onclick="closeEntryModal()" class="px-4 py-2 rounded-xl border border-neutral-200 dark:border-neutral-700 font-semibold text-neutral-700 dark:text-neutral-300 cursor-pointer">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-semibold cursor-pointer">Salvar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-semibold cursor-pointer">Salvar Lançamento</button>
         </div>
       </form>
     </div>
@@ -601,7 +554,7 @@
         <span class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Detalhes do Lançamento</span>
         <h3 id="drawerTitle" class="text-sm font-bold mt-0.5 truncate">Lançamento</h3>
       </div>
-      <button onclick="closeEntryDrawer()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 cursor-pointer text-xs">✕</button>
+      <button onclick="closeEntryDrawer()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 cursor-pointer text-xs">✕</button>
     </div>
 
     <div class="p-5 flex-1 overflow-y-auto space-y-4 text-xs">
@@ -747,7 +700,7 @@
   <div id="driveModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
     <div class="bg-white dark:bg-neutral-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-neutral-200 dark:border-neutral-800">
       <div class="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
-        <h3 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Google Drive</h3>
+        <h3 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Configurar Google Drive</h3>
         <button onclick="closeDriveModal()" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-sm cursor-pointer">✕</button>
       </div>
       <div class="space-y-3 text-xs text-neutral-600 dark:text-neutral-400">
@@ -1038,10 +991,7 @@
       const btn = document.getElementById('themeToggleBtn');
       if (btn) {
         btn.innerHTML = isDark ? SUN_SVG : MOON_SVG;
-        btn.title = isDark ? 'Tema claro' : 'Tema escuro';
-      }
-      if (typeof currentTab !== 'undefined' && currentTab === 'reports') {
-        renderReports();
+        btn.title = isDark ? 'Mudar para tema claro' : 'Mudar para tema escuro';
       }
     }
 
@@ -1049,6 +999,22 @@
       const isCurrentlyDark = document.documentElement.classList.contains('dark');
       applyThemeMode(isCurrentlyDark ? 'light' : 'dark');
     }
+
+    function toggleDriveMenu(ev) {
+      ev.stopPropagation();
+      document.getElementById('driveDropdownMenu').classList.toggle('hidden');
+    }
+
+    function closeDriveMenu() {
+      document.getElementById('driveDropdownMenu').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (ev) => {
+      const wrap = document.getElementById('driveMenuWrapper');
+      if (wrap && !wrap.contains(ev.target)) {
+        closeDriveMenu();
+      }
+    });
 
     function appleToDate(sec) {
       if (typeof sec !== 'number' || isNaN(sec)) return new Date();
@@ -1311,8 +1277,6 @@
     let activeDrawerEntryId = null;
     let manualDateTouched = false;
     let modalPendingPdf = null;
-    let chartEvolutionInst = null;
-    let chartPaymentInst = null;
     let googleAccessToken = null;
     let tokenClient = null;
     let isDriveBusy = false;
@@ -1389,7 +1353,7 @@
 
       sel.innerHTML = sorted.map(ym => {
         const [y, m] = ym.split('-');
-        return `<option value="${ym}" ${ym === selectedMonthKey ? 'selected' : ''}>${names[parseInt(m, 10) - 1]}/${y}</option>`;
+        return `<option value="${ym}" ${ym === selectedMonthKey ? 'selected' : ''}>${names[parseInt(m, 10) - 1]} / ${y}</option>`;
       }).join('');
 
       if (selectedMonthKey === 'all') {
@@ -1398,8 +1362,8 @@
 
       const btnAll = document.getElementById('btnAllMonths');
       btnAll.className = selectedMonthKey === 'all'
-        ? 'px-2 py-1 rounded-md bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-[11px] font-semibold transition cursor-pointer'
-        : 'px-2 py-1 rounded-md hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-[11px] font-medium text-neutral-600 dark:text-neutral-400 transition cursor-pointer';
+        ? 'px-2.5 py-1.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold transition cursor-pointer'
+        : 'px-2.5 py-1.5 rounded-lg hover:bg-neutral-200/80 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-600 dark:text-neutral-400 transition cursor-pointer';
     }
 
     function onMonthSelect(val) {
@@ -1435,12 +1399,12 @@
 
     function switchTab(tab) {
       currentTab = tab;
-      ['timeline', 'cards', 'receipts', 'reports', 'settings'].forEach(t => {
+      ['timeline', 'cards', 'receipts', 'settings'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tabBtn-${t}`);
         btn.className = t === tab
-          ? 'main-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 transition cursor-pointer whitespace-nowrap'
-          : 'main-tab-btn px-2.5 py-1 rounded-lg text-[11px] font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap';
+          ? 'main-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 transition cursor-pointer whitespace-nowrap'
+          : 'main-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap';
       });
       renderAll();
     }
@@ -1496,6 +1460,11 @@
         document.getElementById('entryAccountInput').value = prevEntryAcc;
       }
 
+      const bulkAccSel = document.getElementById('bulkAccountSelect');
+      if (bulkAccSel) {
+        bulkAccSel.innerHTML = `<option value="">Mover conta/cartão...</option>` + accounts.map(buildOpt).join('');
+      }
+
       const cats = [...new Set(['Sem categoria', ...(data.productCategories || [])])];
       const catOpts = cats.map(c => `<option value="${c}">${c}</option>`).join('');
       const prevFilterCat = document.getElementById('filterCategory').value;
@@ -1508,6 +1477,11 @@
       document.getElementById('entryCategoryInput').innerHTML = catOpts;
       if (prevEntryCat && Array.from(document.getElementById('entryCategoryInput').options).some(o => o.value === prevEntryCat)) {
         document.getElementById('entryCategoryInput').value = prevEntryCat;
+      }
+
+      const bulkCatSel = document.getElementById('bulkCategorySelect');
+      if (bulkCatSel) {
+        bulkCatSel.innerHTML = `<option value="">Mudar categoria...</option>` + catOpts;
       }
     }
 
@@ -1642,7 +1616,6 @@
       if (currentTab === 'timeline') renderTimeline(rows);
       if (currentTab === 'cards') renderCards();
       if (currentTab === 'receipts') renderReceipts();
-      if (currentTab === 'reports') renderReports();
       if (currentTab === 'settings') renderSettings();
     }
 
@@ -1683,6 +1656,17 @@
       document.getElementById('kpiPaidSub').textContent = `Pago: ${formatBRL(paid)}`;
     }
 
+    function syncSelectAllState(rows) {
+      const selectableIds = rows.filter(r => r.kind === 'entry').map(r => r.id);
+      const allSelected = selectableIds.length > 0 && selectableIds.every(id => selectedIds.has(id));
+      const desktopCb = document.getElementById('selectAllCheckbox');
+      const mobileCb = document.getElementById('selectAllMobileCheckbox');
+      const mobileCount = document.getElementById('mobileRowsCount');
+      if (desktopCb) desktopCb.checked = allSelected;
+      if (mobileCb) mobileCb.checked = allSelected;
+      if (mobileCount) mobileCount.textContent = `${selectableIds.length} item(ns)`;
+    }
+
     function renderTimeline(rows) {
       const tbody = document.getElementById('timelineTableBody');
       const mobileList = document.getElementById('timelineMobileList');
@@ -1690,6 +1674,7 @@
 
       document.getElementById('thSubtotalCol').classList.toggle('hidden', !showSub);
       const colSpan = showSub ? 8 : 7;
+      syncSelectAllState(rows);
 
       if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-10 text-center text-neutral-400 dark:text-neutral-500">Nenhum lançamento encontrado no período.</td></tr>`;
@@ -1703,24 +1688,26 @@
         const dateStr = r.dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 
         const subCell = showSub
-          ? `<td class="py-2.5 px-3.5 text-right font-semibold tabular-nums whitespace-nowrap bg-neutral-50/80 dark:bg-neutral-950/60 border-l border-neutral-200/80 dark:border-neutral-800 ${r.runningSubtotal >= 0 ? 'text-neutral-800 dark:text-neutral-200' : 'text-rose-700 dark:text-rose-400'}">
+          ? `<td class="py-3 px-3.5 text-right font-semibold tabular-nums whitespace-nowrap bg-neutral-50/80 dark:bg-neutral-950/60 border-l border-neutral-200/80 dark:border-neutral-800 ${r.runningSubtotal >= 0 ? 'text-neutral-800 dark:text-neutral-200' : 'text-rose-700 dark:text-rose-400'}">
                ${formatBRL(r.runningSubtotal)}
              </td>`
           : '';
 
+        const statusBadge = isCarry
+          ? `<span class="text-[10px] font-mono text-neutral-400">Auto</span>`
+          : `<button type="button" onclick="event.stopPropagation(); toggleEntryPaid('${r.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer transition ${
+              r.isPaid
+                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/70'
+                : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/70'
+            }" title="Alternar pago / pendente">${r.isPaid ? 'Pago' : 'Pendente'}</button>`;
+
         return `
-          <tr onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition ${!isCarry ? 'cursor-pointer' : 'bg-neutral-50/90 dark:bg-neutral-950/50'} ${r.isPaid && !isCarry ? 'opacity-65' : ''}">
-            <td onclick="event.stopPropagation()" class="py-2.5 pl-3.5 pr-1.5 text-center">
-              ${isCarry ? '' : `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)" class="w-3.5 h-3.5 rounded accent-neutral-900 dark:accent-white cursor-pointer" />`}
+          <tr onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition ${!isCarry ? 'cursor-pointer' : 'bg-neutral-50/90 dark:bg-neutral-950/50'} ${isChecked ? 'bg-neutral-100/80 dark:bg-neutral-800/60' : ''} ${r.isPaid && !isCarry ? 'opacity-75' : ''}">
+            <td onclick="event.stopPropagation()" class="py-3 pl-4 pr-2 text-center">
+              ${isCarry ? '' : `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)" class="w-4 h-4 rounded accent-neutral-900 dark:accent-white cursor-pointer" />`}
             </td>
-            <td onclick="event.stopPropagation()" class="py-2.5 px-1.5 text-center">
-              ${isCarry
-                ? `<span class="text-[10px] font-mono text-neutral-400">—</span>`
-                : `<input type="checkbox" ${r.isPaid ? 'checked' : ''} onchange="toggleEntryPaid('${r.id}')" class="w-3.5 h-3.5 rounded accent-emerald-600 cursor-pointer" title="${r.isPaid ? 'Pago' : 'Pendente'}" />`
-              }
-            </td>
-            <td class="py-2.5 px-3 tabular-nums font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap">${dateStr}</td>
-            <td class="py-2.5 px-3">
+            <td class="py-3 px-2.5 tabular-nums font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap">${dateStr}</td>
+            <td class="py-3 px-3">
               <div class="font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5 flex-wrap">
                 ${r.isFake ? `<span class="px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-[10px] font-semibold">Ajuste</span>` : ''}
                 ${r.isRecurring ? `<span class="px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-[10px] font-semibold">Fixo</span>` : ''}
@@ -1729,15 +1716,16 @@
               </div>
               <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">${r.accountDisplay}</div>
             </td>
-            <td class="py-2.5 px-3 whitespace-nowrap">
+            <td class="py-3 px-3 whitespace-nowrap">
               <span class="px-2 py-0.5 rounded-md text-[11px] font-medium bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">${r.category}</span>
             </td>
-            <td class="py-2.5 px-3.5 text-right font-semibold tabular-nums whitespace-nowrap ${r.income ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">
+            <td class="py-3 px-3 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3 px-3.5 text-right font-semibold tabular-nums whitespace-nowrap ${r.income ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">
               ${r.income ? '+' : '−'} ${formatBRL(r.amount)}
             </td>
             ${subCell}
-            <td onclick="event.stopPropagation()" class="py-2.5 pl-2 pr-3.5 text-right whitespace-nowrap space-x-1 text-[11px]">
-              ${isCarry ? `<span class="text-[10px] text-neutral-400">Auto</span>` : `
+            <td onclick="event.stopPropagation()" class="py-3 pl-2 pr-4 text-right whitespace-nowrap space-x-1 text-[11px]">
+              ${isCarry ? `<span class="text-[10px] text-neutral-400">—</span>` : `
                 <button onclick="openEntryModal('${r.id}')" class="px-1.5 py-0.5 rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 cursor-pointer">Editar</button>
                 <button onclick="deleteSingleEntry('${r.id}')" class="px-1.5 py-0.5 rounded hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 cursor-pointer">Excluir</button>
               `}
@@ -1752,16 +1740,15 @@
         const dateStr = r.dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
         return `
           <div onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="bg-white dark:bg-neutral-900 p-3 rounded-xl border border-neutral-200/90 dark:border-neutral-800 flex items-center justify-between gap-3">
-            <div class="flex items-start gap-2.5 min-w-0">
-              ${isCarry ? `<span class="text-[10px] font-mono text-neutral-400 pt-0.5">01</span>` : `
-                <div onclick="event.stopPropagation()" class="flex flex-col items-center gap-1 shrink-0 pt-0.5">
-                  <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)" class="w-3.5 h-3.5 rounded accent-neutral-900 dark:accent-white" title="Lote" />
-                  <input type="checkbox" ${r.isPaid ? 'checked' : ''} onchange="toggleEntryPaid('${r.id}')" class="w-3.5 h-3.5 rounded accent-emerald-600" title="Pago" />
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${isCarry ? `<span class="text-[10px] font-mono text-neutral-400 w-4 text-center">01</span>` : `
+                <div onclick="event.stopPropagation()" class="shrink-0">
+                  <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)" class="w-4 h-4 rounded accent-neutral-900 dark:accent-white cursor-pointer" />
                 </div>
               `}
               <div class="min-w-0">
                 <p class="font-semibold text-xs text-neutral-900 dark:text-neutral-100 truncate">${r.title}${r.receiptId ? ' · PDF' : ''}</p>
-                <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">${dateStr} · ${r.accountDisplay}</p>
+                <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">${dateStr} · ${r.accountDisplay} · ${isCarry ? 'Auto' : (r.isPaid ? 'Pago' : 'Pendente')}</p>
               </div>
             </div>
             <div class="text-right shrink-0">
@@ -1779,6 +1766,7 @@
       if (checked) selectedIds.add(id);
       else selectedIds.delete(id);
       updateBulkBar();
+      syncSelectAllState(buildTimelineRows());
     }
 
     function toggleSelectAll(checked) {
@@ -1792,14 +1780,25 @@
     function clearSelection() {
       selectedIds.clear();
       const selAll = document.getElementById('selectAllCheckbox');
+      const selAllMob = document.getElementById('selectAllMobileCheckbox');
       if (selAll) selAll.checked = false;
+      if (selAllMob) selAllMob.checked = false;
       updateBulkBar();
+      if (currentTab === 'timeline') renderTimeline(buildTimelineRows());
     }
 
     function updateBulkBar() {
       const bar = document.getElementById('bulkActionBar');
-      document.getElementById('bulkSelectedCount').textContent = selectedIds.size;
-      bar.classList.toggle('hidden', selectedIds.size === 0);
+      const totalRows = buildTimelineRows().filter(r => r.kind === 'entry').length;
+      const count = selectedIds.size;
+      document.getElementById('bulkSelectedCount').textContent = count;
+      const lbl = document.getElementById('bulkSelectedLabel');
+      if (lbl) {
+        lbl.textContent = (totalRows > 0 && count === totalRows)
+          ? 'todos selecionados — escolha o que fazer:'
+          : 'selecionado(s) — escolha o que fazer:';
+      }
+      bar.classList.toggle('hidden', count === 0);
     }
 
     function bulkUpdatePaid(isPaid) {
@@ -1811,6 +1810,34 @@
       clearSelection();
       renderAll();
       showToast(isPaid ? 'Itens marcados como pagos.' : 'Itens marcados como pendentes.');
+    }
+
+    function bulkChangeCategory(newCat) {
+      const data = getData();
+      data.entries.forEach(e => {
+        if (selectedIds.has(e.id) && !isAccountingAdjustment(e)) {
+          e.reportCategory = newCat;
+        }
+      });
+      saveDB();
+      clearSelection();
+      renderAll();
+      showToast(`Categoria alterada para "${newCat}".`);
+    }
+
+    function bulkChangeAccount(newAcc) {
+      const data = getData();
+      const isCard = Boolean(getCardByName(newAcc));
+      data.entries.forEach(e => {
+        if (selectedIds.has(e.id)) {
+          e.launchTypeName = newAcc;
+          e.category = isCard ? newAcc : '';
+        }
+      });
+      saveDB();
+      clearSelection();
+      renderAll();
+      showToast(`Movidos para "${newAcc}".`);
     }
 
     function confirmBulkDelete() {
@@ -1858,13 +1885,13 @@
       const modeSel = document.getElementById('scheduleModeSelect');
 
       if (type === 'expense') {
-        btnExp.className = 'py-1.5 rounded-lg font-semibold text-xs bg-rose-600 text-white transition cursor-pointer';
-        btnInc.className = 'py-1.5 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer';
+        btnExp.className = 'w-full py-2 px-3 rounded-lg font-semibold text-xs bg-rose-600 text-white transition cursor-pointer text-left flex items-center justify-between';
+        btnInc.className = 'w-full py-2 px-3 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer text-left flex items-center justify-between';
         optInst.classList.remove('hidden');
         optInst.disabled = false;
       } else {
-        btnInc.className = 'py-1.5 rounded-lg font-semibold text-xs bg-emerald-700 text-white transition cursor-pointer';
-        btnExp.className = 'py-1.5 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer';
+        btnInc.className = 'w-full py-2 px-3 rounded-lg font-semibold text-xs bg-emerald-700 text-white transition cursor-pointer text-left flex items-center justify-between';
+        btnExp.className = 'w-full py-2 px-3 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer text-left flex items-center justify-between';
         if (modeSel.value === 'installment') {
           modeSel.value = 'single';
         }
@@ -1919,7 +1946,7 @@
       const modal = document.getElementById('entryModal');
       manualDateTouched = false;
       modalPendingPdf = null;
-      document.getElementById('modalPdfLabel').textContent = 'Anexar PDF';
+      document.getElementById('modalPdfLabel').textContent = 'Anexar comprovante PDF';
       document.getElementById('editEntryId').value = id || '';
       const scheduleBlock = document.getElementById('scheduleBlock');
       const seriesBlock = document.getElementById('seriesEditScopeBlock');
@@ -2630,163 +2657,6 @@
       document.getElementById('pdfViewerModal').classList.remove('flex');
     }
 
-    function renderReports() {
-      const data = getData();
-      const isDark = document.documentElement.classList.contains('dark');
-      const realEntries = (data.entries || []).filter(e => !isAccountingAdjustment(e));
-      const periodEntries = realEntries.filter(e => selectedMonthKey === 'all' || getLocalYM(appleToDate(e.date)) === selectedMonthKey);
-
-      let inc = 0, exp = 0, cardExp = 0;
-      const byCat = {};
-      const byPay = {};
-      const cardTotals = {};
-
-      periodEntries.forEach(e => {
-        const val = Number(e.amount) || 0;
-        const cardName = getEntryCardName(e);
-        if (e.income) {
-          if (cardName) {
-            exp -= val;
-            cardExp -= val;
-            const cLabel = formatCardLabel(cardName);
-            byPay[cLabel] = (byPay[cLabel] || 0) - val;
-            cardTotals[cardName] = (cardTotals[cardName] || 0) - val;
-            const c = e.reportCategory || 'Outros';
-            byCat[c] = (byCat[c] || 0) - val;
-          } else {
-            inc += val;
-          }
-        } else {
-          exp += val;
-          if (cardName) {
-            cardExp += val;
-            const cLabel = formatCardLabel(cardName);
-            byPay[cLabel] = (byPay[cLabel] || 0) + val;
-            cardTotals[cardName] = (cardTotals[cardName] || 0) + val;
-          } else {
-            const aLabel = e.launchTypeName || 'Conta Corrente';
-            byPay[aLabel] = (byPay[aLabel] || 0) + val;
-          }
-          const c = e.reportCategory || 'Outros';
-          byCat[c] = (byCat[c] || 0) + val;
-        }
-      });
-
-      exp = Math.max(0, exp);
-      cardExp = Math.max(0, cardExp);
-
-      const savRate = inc > 0 ? (((inc - exp) / inc) * 100) : 0;
-      const cardShare = exp > 0 ? ((cardExp / exp) * 100) : 0;
-      const sortedCats = Object.entries(byCat).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-      const sortedCards = Object.entries(cardTotals).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-
-      const savEl = document.getElementById('repSavingsRate');
-      savEl.textContent = `${savRate.toFixed(1)}%`;
-      savEl.className = `text-xl font-bold tabular-nums mt-1 ${savRate >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`;
-      document.getElementById('repSavingsDesc').textContent = `Saldo real: ${formatBRL(inc - exp)}`;
-
-      document.getElementById('repCardShare').textContent = `${cardShare.toFixed(1)}%`;
-      document.getElementById('repCardShareDesc').textContent = `${formatBRL(cardExp)} em faturas`;
-
-      document.getElementById('repTopCategory').textContent = sortedCats[0] ? sortedCats[0][0] : '—';
-      document.getElementById('repTopCategoryVal').textContent = sortedCats[0] ? formatBRL(sortedCats[0][1]) : 'R$ 0,00';
-
-      document.getElementById('repTopCard').textContent = sortedCards[0] ? formatCardLabel(sortedCards[0][0]) : '—';
-      document.getElementById('repTopCardVal').textContent = sortedCards[0] ? formatBRL(sortedCards[0][1]) : 'R$ 0,00';
-
-      document.getElementById('repTotalCatBadge').textContent = formatBRL(exp);
-      const rankEl = document.getElementById('repCategoryRanking');
-      rankEl.innerHTML = sortedCats.length
-        ? sortedCats.map(([cat, val], idx) => {
-            const pct = exp > 0 ? ((val / exp) * 100) : 0;
-            return `
-              <div>
-                <div class="flex items-center justify-between text-xs mb-1">
-                  <span class="font-semibold text-neutral-800 dark:text-neutral-200">${idx + 1}. ${cat}</span>
-                  <span class="tabular-nums font-semibold text-neutral-900 dark:text-neutral-100">${formatBRL(val)} <span class="font-normal text-neutral-400">(${pct.toFixed(1)}%)</span></span>
-                </div>
-                <div class="w-full h-1.5 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
-                  <div class="h-full ${idx === 0 ? (isDark ? 'bg-neutral-200' : 'bg-neutral-800') : 'bg-emerald-600'} rounded-full" style="width: ${Math.min(100, pct)}%"></div>
-                </div>
-              </div>
-            `;
-          }).join('')
-        : `<p class="text-xs text-neutral-400 py-8 text-center">Sem despesas reais no período.</p>`;
-
-      const textColor = isDark ? '#d4d4d4' : '#525252';
-      const gridColor = isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.06)';
-
-      const sortedPay = Object.entries(byPay).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-      if (chartPaymentInst) chartPaymentInst.destroy();
-      chartPaymentInst = new Chart(document.getElementById('repPaymentChart'), {
-        type: 'doughnut',
-        data: {
-          labels: sortedPay.map(x => x[0]),
-          datasets: [{
-            data: sortedPay.map(x => x[1]),
-            backgroundColor: isDark
-              ? ['#e5e5e5', '#10b981', '#f59e0b', '#a3a3a3', '#34d399', '#737373', '#525252']
-              : ['#262626', '#059669', '#d97706', '#525252', '#10b981', '#737373', '#a3a3a3'],
-            borderWidth: 2,
-            borderColor: isDark ? '#171717' : '#ffffff'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          cutout: '64%',
-          plugins: { legend: { position: 'right', labels: { color: textColor, font: { size: 11 } } } }
-        }
-      });
-
-      const mMap = new Map();
-      realEntries.forEach(e => {
-        const ym = getLocalYM(appleToDate(e.date));
-        if (!mMap.has(ym)) mMap.set(ym, { inc: 0, exp: 0 });
-        const b = mMap.get(ym);
-        const val = Number(e.amount) || 0;
-        if (e.income) {
-          if (getEntryCardName(e)) b.exp -= val;
-          else b.inc += val;
-        } else {
-          b.exp += val;
-        }
-      });
-
-      const mKeys = Array.from(mMap.keys()).sort().slice(-8);
-      const mNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-      const labels = mKeys.map(ym => {
-        const [y, m] = ym.split('-');
-        return `${mNames[parseInt(m, 10) - 1]}/${y.slice(-2)}`;
-      });
-      const incArr = mKeys.map(k => Math.max(0, mMap.get(k).inc));
-      const expArr = mKeys.map(k => Math.max(0, mMap.get(k).exp));
-      const netArr = mKeys.map((_, i) => Number((incArr[i] - expArr[i]).toFixed(2)));
-
-      if (chartEvolutionInst) chartEvolutionInst.destroy();
-      chartEvolutionInst = new Chart(document.getElementById('repEvolutionChart'), {
-        type: 'bar',
-        data: {
-          labels,
-          datasets: [
-            { type: 'line', label: 'Resultado Líquido', data: netArr, borderColor: isDark ? '#f5f5f5' : '#171717', backgroundColor: isDark ? '#f5f5f5' : '#171717', borderWidth: 2, tension: 0.3 },
-            { label: 'Receitas Reais', data: incArr, backgroundColor: '#10b981', borderRadius: 5 },
-            { label: 'Despesas Reais', data: expArr, backgroundColor: '#e11d48', borderRadius: 5 }
-          ]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { labels: { color: textColor } } },
-          scales: {
-            x: { ticks: { color: textColor }, grid: { color: gridColor } },
-            y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }
-          }
-        }
-      });
-    }
-
     function renderSettings() {
       const data = getData();
       const cardNames = new Set((data.creditCards || []).map(c => c.name));
@@ -3141,9 +3011,10 @@
     }
 
     function setDriveConnectedUI(connected) {
-      document.getElementById('headerSyncSub').textContent = connected
-        ? `• Google conectado • ${drivePrefs.fileName}`
-        : '• Gestão Pessoal & Cartões';
+      const btn = document.getElementById('driveMenuBtn');
+      if (btn) {
+        btn.title = connected ? `Google Drive conectado (${drivePrefs.fileName})` : 'Google Drive';
+      }
     }
 
     function ensureGoogleToken(afterAuthCallback) {
@@ -3206,7 +3077,6 @@
         return { unauthorized: false, file: files[0] };
       }
 
-      // Prioriza correspondência exata com o nome configurado; se não houver, pega o JSON mais recente do app
       const exactMatch = files.find(f => f.name === preferredName);
       const knownMatch = files.find(f => f.name === 'mapa_financeiro_db.json' || f.name.startsWith('mapa_financeiro_'));
       return { unauthorized: false, file: exactMatch || knownMatch || files[0] };
