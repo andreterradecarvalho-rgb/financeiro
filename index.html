@@ -3,120 +3,99 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Terra Financial Manager — André Terra</title>
+  <title>Mapa Financeiro — André Terra</title>
+  <link id="faviconLink" rel="icon" type="image/png" href="" />
+  <script>
+    tailwind = {
+      config: {
+        darkMode: 'class'
+      }
+    };
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --banri-blue: #004A8F;
-      --banri-blue-dark: #003366;
-      --banri-blue-light: #EBF3FA;
-      --banri-green: #00994D;
-      --banri-green-dark: #007A3D;
-      --banri-gold: #FDB913;
-      --bg-ice: #F4F7FA;
-    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-ice);
-      color: #0F172A;
     }
     .tabular-nums { font-variant-numeric: tabular-nums; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+    ::-webkit-scrollbar-thumb { background: #9ca3af; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
     .drawer-panel { transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-[#F4F7FA] text-slate-900 selection:bg-[#EBF3FA] selection:text-[#003366]">
+<body class="min-h-screen flex flex-col bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100 transition-colors duration-200 selection:bg-neutral-300 selection:text-neutral-950 dark:selection:bg-neutral-800 dark:selection:text-white">
 
   <!-- ======================================================================= -->
   <!-- 1. CABEÇALHO EM EVIDÊNCIA                                               -->
   <!-- ======================================================================= -->
-  <header class="bg-[#004A8F] text-white border-b-4 border-[#00994D] sticky top-0 z-30 shadow-md">
+  <header class="bg-neutral-200/95 dark:bg-neutral-900/95 backdrop-blur-xs text-neutral-900 dark:text-neutral-100 border-b border-neutral-300 dark:border-neutral-800 sticky top-0 z-30 shadow-2xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      
-      <!-- Identidade TFM & André Terra -->
+
+      <!-- Identidade Mapa Financeiro -->
       <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl bg-[#003366] border-2 border-[#FDB913] flex items-center justify-center font-extrabold text-sm text-[#FDB913] tracking-tighter shrink-0 shadow-xs">
-          TFM
-        </div>
+        <img id="appLogoImg" alt="Mapa Financeiro" class="w-11 h-11 rounded-2xl border border-neutral-400/60 dark:border-neutral-700 object-cover shrink-0 shadow-xs bg-neutral-900" />
         <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Terra Financial Manager</h1>
-            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-[#FDB913] text-[#003366] text-[10px] font-extrabold">André Terra</span>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight truncate">Mapa Financeiro</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-full bg-neutral-300 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-[10px] font-bold">André Terra</span>
           </div>
-          <p id="headerSyncSub" class="text-[11px] text-blue-200 truncate">Gestão Financeira Pessoal & Cartões</p>
+          <div class="flex items-center gap-2 flex-wrap text-[11px] text-neutral-600 dark:text-neutral-400">
+            <span id="dbDateBadge" class="font-medium text-neutral-500 dark:text-neutral-400 tabular-nums">Banco de dados de --/--/----</span>
+            <span id="headerSyncSub" class="hidden md:inline truncate text-neutral-500 dark:text-neutral-500">• Gestão Financeira Pessoal & Cartões</span>
+          </div>
         </div>
       </div>
 
       <!-- Navegação Central de Mês em Destaque -->
-      <div class="flex items-center gap-1 bg-[#003366]/85 border border-white/15 px-2 py-1 rounded-xl order-3 lg:order-2 w-full lg:w-auto justify-center">
-        <button onclick="changeMonth(-1)" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/15 text-blue-100 transition cursor-pointer" title="Mês anterior">
+      <div class="flex items-center gap-1 bg-neutral-300/80 dark:bg-neutral-950 border border-neutral-400/50 dark:border-neutral-800 px-2 py-1 rounded-xl order-3 lg:order-2 w-full lg:w-auto justify-center">
+        <button onclick="changeMonth(-1)" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-neutral-400/40 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition cursor-pointer" title="Mês anterior">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
         </button>
-        <select id="monthSelector" onchange="onMonthSelect(this.value)" class="bg-transparent text-white font-bold text-xs sm:text-sm px-2 py-1 focus:outline-none cursor-pointer [&>option]:text-slate-900">
+        <select id="monthSelector" onchange="onMonthSelect(this.value)" class="bg-transparent text-neutral-900 dark:text-neutral-100 font-bold text-xs sm:text-sm px-2 py-1 focus:outline-none cursor-pointer [&>option]:bg-neutral-100 [&>option]:text-neutral-900 dark:[&>option]:bg-neutral-900 dark:[&>option]:text-neutral-100">
         </select>
-        <button onclick="changeMonth(1)" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-white/15 text-blue-100 transition cursor-pointer" title="Próximo mês">
+        <button onclick="changeMonth(1)" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-neutral-400/40 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition cursor-pointer" title="Próximo mês">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
         </button>
-        <div class="h-4 w-px bg-white/15 mx-1"></div>
-        <button onclick="goToToday()" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-[11px] font-bold text-white transition cursor-pointer">
+        <div class="h-4 w-px bg-neutral-400/50 dark:bg-neutral-800 mx-1"></div>
+        <button onclick="goToToday()" class="px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-white dark:hover:bg-neutral-700 text-[11px] font-bold text-neutral-900 dark:text-neutral-100 transition cursor-pointer">
           Hoje
         </button>
-        <button onclick="selectAllMonths()" id="btnAllMonths" class="px-2.5 py-1 rounded-lg hover:bg-white/15 text-[11px] font-semibold text-blue-200 hover:text-white transition cursor-pointer">
+        <button onclick="selectAllMonths()" id="btnAllMonths" class="px-2.5 py-1 rounded-lg hover:bg-neutral-400/40 dark:hover:bg-neutral-800 text-[11px] font-semibold text-neutral-700 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer">
           Todos
         </button>
       </div>
 
-      <!-- Ações Principais: + Novo, Baixar Dados, Enviar Dados, Dados/Config -->
+      <!-- Ações Principais: + Novo, Baixar do Drive, Enviar ao Drive, Drive, Tema -->
       <div class="flex flex-wrap items-center gap-2 order-2 lg:order-3">
-        <button onclick="openEntryModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold text-xs shadow-sm transition cursor-pointer">
+        <button onclick="openEntryModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-bold text-xs shadow-2xs transition cursor-pointer">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
           <span>+ Novo</span>
         </button>
 
-        <button onclick="manualPullFromDrive()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-blue-50 text-[#003366] font-bold text-xs shadow-xs transition cursor-pointer" title="Baixar dados do Google Drive para este navegador">
+        <button onclick="manualPullFromDrive()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-100 hover:bg-white dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-900 dark:text-neutral-100 border border-neutral-300 dark:border-neutral-700 font-bold text-xs shadow-2xs transition cursor-pointer" title="Baixar dados do Google Drive para este navegador">
           <span>⬇️</span>
-          <span>Baixar Dados</span>
+          <span>Baixar do Drive</span>
         </button>
 
-        <button onclick="manualPushToDrive()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#FDB913] hover:bg-amber-400 text-[#003366] font-extrabold text-xs shadow-xs transition cursor-pointer" title="Enviar dados deste navegador para o Google Drive">
+        <button onclick="manualPushToDrive()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-950 dark:bg-neutral-200 dark:hover:bg-white text-white dark:text-neutral-950 font-extrabold text-xs shadow-2xs transition cursor-pointer" title="Enviar dados deste navegador para o Google Drive">
           <span>⬆️</span>
-          <span>Enviar Dados</span>
+          <span>Enviar ao Drive</span>
         </button>
 
-        <!-- Dropdown Importar / Exportar / Config Drive -->
-        <div class="relative" id="ioDropdownWrapper">
-          <button onclick="toggleIoDropdown()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#003366]/80 hover:bg-[#003366] border border-white/20 text-white font-semibold text-xs transition cursor-pointer" title="Backup local e configurações do Drive">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
-            <span class="hidden sm:inline">Backup</span>
-          </button>
-          <div id="ioDropdownMenu" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-40 text-xs text-slate-700">
-            <label class="flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EBF3FA] cursor-pointer font-semibold">
-              <span>📥</span>
-              <span>Importar JSON / CSV</span>
-              <input type="file" accept=".json,.csv,application/json,text/csv" class="hidden" onchange="handleImportFile(event); closeIoDropdown();" />
-            </label>
-            <button onclick="exportJsonBackup(); closeIoDropdown();" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EBF3FA] font-semibold cursor-pointer">
-              <span>📤</span>
-              <span>Exportar Backup JSON</span>
-            </button>
-            <button onclick="exportCsvMonth(); closeIoDropdown();" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EBF3FA] font-semibold cursor-pointer">
-              <span>📊</span>
-              <span>Exportar Planilha CSV</span>
-            </button>
-            <div class="border-t border-slate-100 my-1"></div>
-            <button onclick="openDriveModal(); closeIoDropdown();" class="w-full text-left flex items-center gap-2.5 px-4 py-2.5 hover:bg-[#EBF3FA] font-semibold text-[#004A8F] cursor-pointer">
-              <span>☁️</span>
-              <span>Configurar Google Drive</span>
-            </button>
-          </div>
-        </div>
+        <button onclick="openDriveModal()" class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-neutral-300/80 hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-neutral-400/50 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 font-semibold text-xs transition cursor-pointer" title="Configurações do Google Drive">
+          <span>☁️</span>
+          <span class="hidden sm:inline">Drive</span>
+        </button>
+
+        <button onclick="toggleThemeMode()" id="themeToggleBtn" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-neutral-300/80 hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700 border border-neutral-400/50 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 text-sm transition cursor-pointer" title="Alternar entre tema claro (cinza) e escuro (preto)">
+          🌙
+        </button>
       </div>
     </div>
   </header>
@@ -128,60 +107,60 @@
 
     <!-- 2. 4 KPIs DO PERÍODO -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 border-l-4 border-l-[#00994D] shadow-2xs">
-        <p class="text-xs font-semibold text-slate-500">Receitas</p>
-        <p id="kpiIncome" class="text-lg sm:text-2xl font-extrabold text-[#00994D] tabular-nums mt-1">R$ 0,00</p>
-        <p id="kpiIncomeSub" class="text-[11px] text-slate-400 mt-0.5">0 entrada(s)</p>
+      <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 border-l-4 border-l-emerald-600 dark:border-l-emerald-500 shadow-2xs">
+        <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Receitas</p>
+        <p id="kpiIncome" class="text-lg sm:text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1">R$ 0,00</p>
+        <p id="kpiIncomeSub" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">0 entrada(s)</p>
       </div>
 
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 border-l-4 border-l-rose-600 shadow-2xs">
-        <p class="text-xs font-semibold text-slate-500">Despesas e Faturas</p>
-        <p id="kpiExpense" class="text-lg sm:text-2xl font-extrabold text-rose-600 tabular-nums mt-1">R$ 0,00</p>
-        <p id="kpiExpenseSub" class="text-[11px] text-slate-400 mt-0.5">0 saída(s)</p>
+      <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 border-l-4 border-l-rose-600 dark:border-l-rose-500 shadow-2xs">
+        <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Despesas e Faturas</p>
+        <p id="kpiExpense" class="text-lg sm:text-2xl font-extrabold text-rose-700 dark:text-rose-400 tabular-nums mt-1">R$ 0,00</p>
+        <p id="kpiExpenseSub" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">0 saída(s)</p>
       </div>
 
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 border-l-4 border-l-[#004A8F] shadow-2xs">
-        <p class="text-xs font-semibold text-slate-500">Saldo Previsto</p>
-        <p id="kpiBalance" class="text-lg sm:text-2xl font-extrabold text-[#004A8F] tabular-nums mt-1">R$ 0,00</p>
-        <p id="kpiBalanceSub" class="text-[11px] text-slate-400 mt-0.5">Receitas − Despesas</p>
+      <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 border-l-4 border-l-neutral-800 dark:border-l-neutral-200 shadow-2xs">
+        <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Saldo Previsto</p>
+        <p id="kpiBalance" class="text-lg sm:text-2xl font-extrabold text-neutral-900 dark:text-neutral-100 tabular-nums mt-1">R$ 0,00</p>
+        <p id="kpiBalanceSub" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Receitas − Despesas</p>
       </div>
 
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 border-l-4 border-l-[#FDB913] shadow-2xs">
-        <p class="text-xs font-semibold text-slate-500">A Pagar</p>
-        <p id="kpiToPay" class="text-lg sm:text-2xl font-extrabold text-amber-600 tabular-nums mt-1">R$ 0,00</p>
-        <p id="kpiPaidSub" class="text-[11px] text-slate-400 mt-0.5">Já pago: R$ 0,00</p>
+      <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 border-l-4 border-l-amber-500 shadow-2xs">
+        <p class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">A Pagar</p>
+        <p id="kpiToPay" class="text-lg sm:text-2xl font-extrabold text-amber-700 dark:text-amber-400 tabular-nums mt-1">R$ 0,00</p>
+        <p id="kpiPaidSub" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Já pago: R$ 0,00</p>
       </div>
     </section>
 
     <!-- NAVEGAÇÃO POR 5 ABAS + 3. CONTROLES RÁPIDOS -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <nav class="bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-2xs inline-flex flex-wrap items-center gap-1">
-        <button onclick="switchTab('timeline')" id="tabBtn-timeline" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#004A8F] text-white shadow-2xs transition cursor-pointer">
+      <nav class="bg-white dark:bg-neutral-900 p-1.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs inline-flex flex-wrap items-center gap-1">
+        <button onclick="switchTab('timeline')" id="tabBtn-timeline" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 shadow-2xs transition cursor-pointer">
           📋 Linha do Tempo
         </button>
-        <button onclick="switchTab('cards')" id="tabBtn-cards" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        <button onclick="switchTab('cards')" id="tabBtn-cards" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer">
           💳 Cartões
         </button>
-        <button onclick="switchTab('receipts')" id="tabBtn-receipts" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        <button onclick="switchTab('receipts')" id="tabBtn-receipts" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer">
           📎 Comprovantes
         </button>
-        <button onclick="switchTab('reports')" id="tabBtn-reports" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        <button onclick="switchTab('reports')" id="tabBtn-reports" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer">
           📊 Relatórios
         </button>
-        <button onclick="switchTab('settings')" id="tabBtn-settings" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer">
+        <button onclick="switchTab('settings')" id="tabBtn-settings" class="main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer">
           ⚙️ Categorias & Dados
         </button>
       </nav>
 
       <!-- Toggles Rápidos: Saldo do mês anterior & Coluna Subtotal -->
       <div class="flex flex-wrap items-center gap-2">
-        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#004A8F]/25 bg-white hover:bg-[#EBF3FA]/50 text-xs font-bold text-[#003366] cursor-pointer select-none shadow-2xs transition" title="Transporta o fechamento líquido dos meses anteriores para o dia 01">
-          <input type="checkbox" id="toggleCarryForward" onchange="onToggleSetting('carryForward', this.checked)" class="w-4 h-4 rounded accent-[#004A8F] cursor-pointer" />
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800/80 text-xs font-bold text-neutral-800 dark:text-neutral-200 cursor-pointer select-none shadow-2xs transition" title="Transporta o fechamento líquido dos meses anteriores para o dia 01">
+          <input type="checkbox" id="toggleCarryForward" onchange="onToggleSetting('carryForward', this.checked)" class="w-4 h-4 rounded accent-neutral-900 dark:accent-white cursor-pointer" />
           <span>Saldo do mês anterior</span>
         </label>
 
-        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-[#00994D]/30 bg-white hover:bg-emerald-50/60 text-xs font-bold text-[#007A3D] cursor-pointer select-none shadow-2xs transition" title="Exibe a coluna separada Subtotal acumulando cada linha">
-          <input type="checkbox" id="toggleShowSubtotal" onchange="onToggleSetting('showSubtotal', this.checked)" class="w-4 h-4 rounded accent-[#00994D] cursor-pointer" />
+        <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-800 bg-white dark:bg-neutral-900 hover:bg-neutral-50 dark:hover:bg-neutral-800/80 text-xs font-bold text-neutral-800 dark:text-neutral-200 cursor-pointer select-none shadow-2xs transition" title="Exibe a coluna separada Subtotal acumulando cada linha">
+          <input type="checkbox" id="toggleShowSubtotal" onchange="onToggleSetting('showSubtotal', this.checked)" class="w-4 h-4 rounded accent-neutral-900 dark:accent-white cursor-pointer" />
           <span>Exibir coluna Subtotal</span>
         </label>
       </div>
@@ -191,20 +170,20 @@
     <!-- 4. ABA 1 — LINHA DO TEMPO (LANÇAMENTOS)                               -->
     <!-- ===================================================================== -->
     <section id="view-timeline" class="space-y-4">
-      
-      <!-- Filtros e Ordenação -->
-      <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-        <input type="text" id="filterSearch" oninput="renderAll()" placeholder="🔍 Buscar descrição, cartão, origem..." class="px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#004A8F]" />
 
-        <select id="filterAccount" onchange="renderAll()" class="px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#004A8F]">
+      <!-- Filtros e Ordenação -->
+      <div class="bg-white dark:bg-neutral-900 p-3.5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+        <input type="text" id="filterSearch" oninput="renderAll()" placeholder="🔍 Buscar descrição, cartão, origem..." class="px-3.5 py-2 text-xs border border-neutral-300 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300" />
+
+        <select id="filterAccount" onchange="renderAll()" class="px-3 py-2 text-xs border border-neutral-300 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300">
           <option value="all">Todas as contas e cartões</option>
         </select>
 
-        <select id="filterCategory" onchange="renderAll()" class="px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#004A8F]">
+        <select id="filterCategory" onchange="renderAll()" class="px-3 py-2 text-xs border border-neutral-300 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300">
           <option value="all">Todas as categorias</option>
         </select>
 
-        <select id="filterStatus" onchange="renderAll()" class="px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#004A8F]">
+        <select id="filterStatus" onchange="renderAll()" class="px-3 py-2 text-xs border border-neutral-300 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300">
           <option value="all">Todos os status</option>
           <option value="pending">A pagar (em aberto)</option>
           <option value="paid">Pagos</option>
@@ -212,7 +191,7 @@
           <option value="expense">Despesas</option>
         </select>
 
-        <select id="sortSelector" onchange="onSortChange(this.value)" class="px-3 py-2 text-xs font-bold text-[#004A8F] border border-[#004A8F]/30 rounded-xl bg-[#EBF3FA]/50 focus:outline-none focus:ring-2 focus:ring-[#004A8F]">
+        <select id="sortSelector" onchange="onSortChange(this.value)" class="px-3 py-2 text-xs font-bold text-neutral-900 dark:text-neutral-100 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-neutral-100 dark:bg-neutral-800 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300">
           <option value="date:asc">Ordenar: Data (Mais antiga ↑)</option>
           <option value="date:desc">Ordenar: Data (Mais recente ↓)</option>
           <option value="amount:desc">Ordenar: Valor (Maior → Menor ↓)</option>
@@ -223,16 +202,16 @@
       </div>
 
       <!-- Barra de Ações em Lote (Seleção Múltipla) -->
-      <div id="bulkActionBar" class="hidden bg-[#003366] text-white px-4 py-3 rounded-2xl shadow-md flex flex-wrap items-center justify-between gap-3">
+      <div id="bulkActionBar" class="hidden bg-neutral-900 dark:bg-neutral-800 text-white px-4 py-3 rounded-2xl shadow-md border border-neutral-700 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2 text-xs font-bold">
-          <span id="bulkSelectedCount" class="px-2.5 py-0.5 rounded-full bg-[#FDB913] text-[#003366] font-extrabold">0</span>
-          <span>item(ns) selecionado(s)</span>
+          <span id="bulkSelectedCount" class="px-2.5 py-0.5 rounded-full bg-white text-neutral-950 font-extrabold">0</span>
+          <span>item(ns) selecionado(s) para ação em lote</span>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
-          <button onclick="bulkUpdatePaid(true)" class="px-3 py-1.5 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold transition cursor-pointer">
+          <button onclick="bulkUpdatePaid(true)" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition cursor-pointer">
             ✓ Marcar como Pago
           </button>
-          <button onclick="bulkUpdatePaid(false)" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold transition cursor-pointer">
+          <button onclick="bulkUpdatePaid(false)" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold transition cursor-pointer">
             ⏳ Marcar como Pendente
           </button>
           <button onclick="confirmBulkDelete()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold transition cursor-pointer">
@@ -245,23 +224,31 @@
       </div>
 
       <!-- Tabela Desktop -->
-      <div class="hidden md:block bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+      <div class="hidden md:block bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs overflow-hidden">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-[#EBF3FA]/80 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-[#003366]">
-              <th class="py-3 pl-4 pr-2 w-10 text-center">
-                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded accent-[#004A8F] cursor-pointer" title="Selecionar todos" />
+            <tr class="bg-neutral-100 dark:bg-neutral-800/80 border-b border-neutral-200 dark:border-neutral-800 text-[11px] font-extrabold uppercase tracking-wider text-neutral-700 dark:text-neutral-300">
+              <th class="py-3 pl-4 pr-2 w-14 text-center" title="Marcar linhas para ações em lote">
+                <div class="flex flex-col items-center gap-0.5">
+                  <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded accent-neutral-900 dark:accent-white cursor-pointer" title="Selecionar todos para ação em lote" />
+                  <span class="text-[9px] font-semibold normal-case tracking-normal text-neutral-500 dark:text-neutral-400">Lote</span>
+                </div>
               </th>
-              <th class="py-3 px-2 w-16 text-center">Pago</th>
+              <th class="py-3 px-2 w-14 text-center" title="Marcar lançamento individual como pago/recebido">
+                <div class="flex flex-col items-center gap-0.5">
+                  <span>✓</span>
+                  <span class="text-[9px] font-semibold normal-case tracking-normal text-neutral-500 dark:text-neutral-400">Pago</span>
+                </div>
+              </th>
               <th class="py-3 px-3 w-24">Data</th>
               <th class="py-3 px-3">Descrição & Origem / Destino</th>
               <th class="py-3 px-3 w-36">Categoria</th>
               <th class="py-3 px-4 text-right w-36">Valor</th>
-              <th id="thSubtotalCol" class="hidden py-3 px-4 text-right w-36 bg-emerald-50/90 text-[#007A3D] border-l border-emerald-100">Subtotal</th>
+              <th id="thSubtotalCol" class="hidden py-3 px-4 text-right w-36 bg-neutral-200/60 dark:bg-neutral-950/80 text-neutral-900 dark:text-neutral-200 border-l border-neutral-200 dark:border-neutral-800">Subtotal</th>
               <th class="py-3 pl-3 pr-4 text-right w-28">Ações</th>
             </tr>
           </thead>
-          <tbody id="timelineTableBody" class="divide-y divide-slate-100 text-xs">
+          <tbody id="timelineTableBody" class="divide-y divide-neutral-100 dark:divide-neutral-800/80 text-xs">
           </tbody>
         </table>
       </div>
@@ -275,12 +262,12 @@
     <!-- 6. ABA 2 — CARTÕES DE CRÉDITO                                         -->
     <!-- ===================================================================== -->
     <section id="view-cards" class="hidden space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
         <div>
-          <h2 class="text-base font-extrabold text-[#003366]">Cartões de Crédito</h2>
-          <p class="text-xs text-slate-500">Gerencie apelidos, limites, datas de fechamento e vencimento, faturas e estornos.</p>
+          <h2 class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">Cartões de Crédito</h2>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">Gerencie apelidos, limites, datas de fechamento e vencimento, faturas e estornos.</p>
         </div>
-        <button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold text-xs shadow-2xs transition cursor-pointer">
+        <button onclick="openCardModal()" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-bold text-xs shadow-2xs transition cursor-pointer">
           + Novo Cartão
         </button>
       </div>
@@ -293,18 +280,18 @@
     <!-- 7. ABA 3 — COMPROVANTES (GOOGLE DRIVE)                                -->
     <!-- ===================================================================== -->
     <section id="view-receipts" class="hidden space-y-4">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-base font-extrabold text-[#003366]">Comprovantes PDF (Google Drive)</h2>
-          <p id="driveFolderLabel" class="text-xs text-slate-500 font-mono mt-0.5">📁 Meu Drive / Terra Financial Manager / Comprovantes</p>
+          <h2 class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">Comprovantes PDF (Google Drive)</h2>
+          <p id="driveFolderLabel" class="text-xs text-neutral-500 dark:text-neutral-400 font-mono mt-0.5">📁 Meu Drive / Mapa Financeiro / Comprovantes</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <select id="receiptFilterSelect" onchange="renderReceipts()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-slate-50">
+          <select id="receiptFilterSelect" onchange="renderReceipts()" class="px-3 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-xs font-semibold bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100">
             <option value="all">Todos os PDFs</option>
             <option value="linked">Vinculados a lançamentos</option>
             <option value="unlinked">Pendentes de vínculo</option>
           </select>
-          <label class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold text-xs transition cursor-pointer inline-flex items-center gap-2 shadow-2xs">
+          <label class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-bold text-xs transition cursor-pointer inline-flex items-center gap-2 shadow-2xs">
             <span>📤 Upload PDF</span>
             <input type="file" accept="application/pdf,.pdf" multiple class="hidden" onchange="handleDirectPdfUpload(event)" />
           </label>
@@ -319,46 +306,46 @@
     <!-- 8. ABA 4 — RELATÓRIOS ANALÍTICOS                                      -->
     <!-- ===================================================================== -->
     <section id="view-reports" class="hidden space-y-5">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+      <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-base font-extrabold text-[#003366]">Relatórios Analíticos & Fluxo Real</h2>
-          <p class="text-xs text-slate-500">Indicadores calculados sobre movimentações reais (lançamentos contábeis de ajuste são ignorados).</p>
+          <h2 class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">Relatórios Analíticos & Fluxo Real</h2>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">Indicadores calculados sobre movimentações reais (lançamentos contábeis de ajuste são ignorados).</p>
         </div>
-        <span class="px-3 py-1 rounded-full bg-[#EBF3FA] text-[#004A8F] text-xs font-bold">Análise Consolidada</span>
+        <span class="px-3 py-1 rounded-full bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-xs font-bold">Análise Consolidada</span>
       </div>
 
       <!-- 4 Indicadores Executivos -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-          <span class="text-xs font-semibold text-slate-500">Taxa de Poupança</span>
-          <p id="repSavingsRate" class="text-xl font-extrabold text-[#00994D] tabular-nums mt-1">0,0%</p>
-          <p id="repSavingsDesc" class="text-[11px] text-slate-400 mt-0.5">Sobra sobre receitas reais</p>
+        <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
+          <span class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Taxa de Poupança</span>
+          <p id="repSavingsRate" class="text-xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1">0,0%</p>
+          <p id="repSavingsDesc" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Sobra sobre receitas reais</p>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-          <span class="text-xs font-semibold text-slate-500">Comprometimento Cartões</span>
-          <p id="repCardShare" class="text-xl font-extrabold text-[#004A8F] tabular-nums mt-1">0,0%</p>
-          <p id="repCardShareDesc" class="text-[11px] text-slate-400 mt-0.5">Faturas sobre despesas totais</p>
+        <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
+          <span class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Comprometimento Cartões</span>
+          <p id="repCardShare" class="text-xl font-extrabold text-neutral-900 dark:text-neutral-100 tabular-nums mt-1">0,0%</p>
+          <p id="repCardShareDesc" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Faturas sobre despesas totais</p>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-          <span class="text-xs font-semibold text-slate-500">Maior Categoria de Gasto</span>
-          <p id="repTopCategory" class="text-base sm:text-lg font-extrabold text-rose-600 truncate mt-1">—</p>
-          <p id="repTopCategoryVal" class="text-[11px] text-slate-400 tabular-nums mt-0.5">R$ 0,00</p>
+        <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
+          <span class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Maior Categoria de Gasto</span>
+          <p id="repTopCategory" class="text-base sm:text-lg font-extrabold text-rose-700 dark:text-rose-400 truncate mt-1">—</p>
+          <p id="repTopCategoryVal" class="text-[11px] text-neutral-400 dark:text-neutral-500 tabular-nums mt-0.5">R$ 0,00</p>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs">
-          <span class="text-xs font-semibold text-slate-500">Maior Fatura de Cartão</span>
-          <p id="repTopCard" class="text-base sm:text-lg font-extrabold text-[#003366] truncate mt-1">—</p>
-          <p id="repTopCardVal" class="text-[11px] text-slate-400 tabular-nums mt-0.5">R$ 0,00</p>
+        <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
+          <span class="text-xs font-semibold text-neutral-500 dark:text-neutral-400">Maior Fatura de Cartão</span>
+          <p id="repTopCard" class="text-base sm:text-lg font-extrabold text-neutral-900 dark:text-neutral-100 truncate mt-1">—</p>
+          <p id="repTopCardVal" class="text-[11px] text-neutral-400 dark:text-neutral-500 tabular-nums mt-0.5">R$ 0,00</p>
         </div>
       </div>
 
       <!-- Gráfico de Evolução Mensal -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
+      <div class="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
         <div class="mb-4">
-          <h3 class="text-sm font-extrabold text-[#003366]">Evolução Mensal: Receitas Reais × Despesas Reais × Resultado Líquido</h3>
-          <p class="text-xs text-slate-400">Histórico comparativo dos meses registrados</p>
+          <h3 class="text-sm font-extrabold text-neutral-900 dark:text-neutral-100">Evolução Mensal: Receitas Reais × Despesas Reais × Resultado Líquido</h3>
+          <p class="text-xs text-neutral-400 dark:text-neutral-500">Histórico comparativo dos meses registrados</p>
         </div>
         <div class="h-72">
           <canvas id="repEvolutionChart"></canvas>
@@ -367,20 +354,20 @@
 
       <!-- Ranking de Categorias + Distribuição por Cartão/Meio -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col">
+        <div class="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs flex flex-col">
           <div class="flex items-center justify-between mb-3">
             <div>
-              <h3 class="text-sm font-extrabold text-[#003366]">Ranking de Despesas por Categoria</h3>
-              <p class="text-xs text-slate-400">Participação percentual no período</p>
+              <h3 class="text-sm font-extrabold text-neutral-900 dark:text-neutral-100">Ranking de Despesas por Categoria</h3>
+              <p class="text-xs text-neutral-400 dark:text-neutral-500">Participação percentual no período</p>
             </div>
-            <span id="repTotalCatBadge" class="text-xs font-extrabold text-rose-600 tabular-nums">R$ 0,00</span>
+            <span id="repTotalCatBadge" class="text-xs font-extrabold text-rose-700 dark:text-rose-400 tabular-nums">R$ 0,00</span>
           </div>
           <div id="repCategoryRanking" class="space-y-3 flex-1 overflow-y-auto max-h-72 pr-1"></div>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs">
-          <h3 class="text-sm font-extrabold text-[#003366] mb-1">Distribuição por Cartão e Meio de Pagamento</h3>
-          <p class="text-xs text-slate-400 mb-4">Peso de cada cartão e conta nas despesas</p>
+        <div class="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs">
+          <h3 class="text-sm font-extrabold text-neutral-900 dark:text-neutral-100 mb-1">Distribuição por Cartão e Meio de Pagamento</h3>
+          <p class="text-xs text-neutral-400 dark:text-neutral-500 mb-4">Peso de cada cartão e conta nas despesas</p>
           <div class="h-64">
             <canvas id="repPaymentChart"></canvas>
           </div>
@@ -392,16 +379,33 @@
     <!-- 9. ABA 5 — CATEGORIAS & DADOS                                         -->
     <!-- ===================================================================== -->
     <section id="view-settings" class="hidden space-y-5">
-      <!-- Gestão de Categorias -->
-      <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+      <!-- Gestão de Contas, Cartões e Ajustes -->
+      <div class="bg-white dark:bg-neutral-900 p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
           <div>
-            <h2 class="text-base font-extrabold text-[#003366]">Categorias de Lançamento</h2>
-            <p class="text-xs text-slate-500">Crie ou remova categorias utilizadas nos lançamentos e relatórios.</p>
+            <h2 class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">Contas, Cartões e Ajustes</h2>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">Adicione, renomeie ou remova as opções disponíveis em <em>Conta, Cartão de Crédito ou Ajuste</em>.</p>
+          </div>
+          <form onsubmit="addAccountOption(event)" class="flex flex-wrap items-center gap-2">
+            <input type="text" id="newAccountNameInput" required placeholder="Nova conta ou origem (ex: Carteira, Investimentos)..." class="px-3.5 py-2 text-xs border border-neutral-300 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-bold text-xs cursor-pointer">
+              + Adicionar Opção
+            </button>
+          </form>
+        </div>
+        <div id="accountsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <!-- Gestão de Categorias -->
+      <div class="bg-white dark:bg-neutral-900 p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+          <div>
+            <h2 class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">Categorias de Lançamento</h2>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">Crie ou remova categorias utilizadas nos lançamentos e relatórios.</p>
           </div>
           <form onsubmit="addCategory(event)" class="flex flex-wrap items-center gap-2">
-            <input type="text" id="newCatNameInput" required placeholder="Nome da nova categoria..." class="px-3.5 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#004A8F]" />
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold text-xs cursor-pointer">
+            <input type="text" id="newCatNameInput" required placeholder="Nome da nova categoria..." class="px-3.5 py-2 text-xs border border-neutral-300 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs cursor-pointer">
               + Adicionar Categoria
             </button>
           </form>
@@ -409,53 +413,58 @@
         <div id="categoriesList" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- Backup, Importação & Limpeza Segura de Dados -->
-      <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-2xs space-y-4">
+      <!-- Banco de Dados Local (Exportar / Importar) & Manutenção -->
+      <div class="bg-white dark:bg-neutral-900 p-6 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs space-y-4">
         <div>
-          <h2 class="text-base font-extrabold text-[#003366]">Backup & Manutenção de Dados</h2>
-          <p class="text-xs text-slate-500">Importe ou exporte arquivos JSON (compatível com CapivaraControladoraProfiles) ou limpe dados.</p>
+          <h2 class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">Banco de Dados Local (Exportar / Importar)</h2>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">Salve uma cópia local completa do banco de dados em JSON, restaure um arquivo ou exporte planilha CSV.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between space-y-3">
+          <div class="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 flex flex-col justify-between space-y-3">
             <div>
-              <h3 class="text-xs font-extrabold text-slate-900">Exportar Backup JSON</h3>
-              <p class="text-[11px] text-slate-500 mt-1">Salva todos os lançamentos, cartões, categorias e comprovantes.</p>
+              <h3 class="text-xs font-extrabold text-neutral-900 dark:text-neutral-100">Exportar Banco Local (JSON)</h3>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Baixa o banco completo (lançamentos, cartões, categorias e comprovantes).</p>
             </div>
-            <button onclick="exportJsonBackup()" class="w-full py-2 px-3 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold text-xs cursor-pointer">
-              📤 Baixar JSON
+            <button onclick="exportJsonBackup()" class="w-full py-2.5 px-3 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-bold text-xs cursor-pointer shadow-2xs">
+              📤 Exportar JSON
             </button>
           </div>
 
-          <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between space-y-3">
+          <div class="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 flex flex-col justify-between space-y-3">
             <div>
-              <h3 class="text-xs font-extrabold text-slate-900">Importar Backup JSON</h3>
-              <p class="text-[11px] text-slate-500 mt-1">Carrega um arquivo JSON de backup do sistema ou Capivara.</p>
+              <h3 class="text-xs font-extrabold text-neutral-900 dark:text-neutral-100">Importar Banco Local (JSON)</h3>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Carrega e substitui o banco local a partir de um arquivo JSON.</p>
             </div>
-            <label class="w-full py-2 px-3 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold text-xs text-center cursor-pointer block">
-              📥 Carregar JSON
+            <label class="w-full py-2.5 px-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs text-center cursor-pointer block shadow-2xs">
+              📥 Importar JSON
               <input type="file" accept=".json,application/json" class="hidden" onchange="handleImportFile(event)" />
             </label>
           </div>
 
-          <div class="p-4 rounded-2xl border border-amber-200 bg-amber-50/50 flex flex-col justify-between space-y-3">
+          <div class="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 flex flex-col justify-between space-y-3">
             <div>
-              <h3 class="text-xs font-extrabold text-amber-900">Limpar Dados de Exemplo</h3>
-              <p class="text-[11px] text-amber-800/80 mt-1">Remove apenas os lançamentos demonstrativos iniciais.</p>
+              <h3 class="text-xs font-extrabold text-neutral-900 dark:text-neutral-100">Exportar Planilha (CSV)</h3>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Exporta os lançamentos do mês selecionado para Excel/Planilhas.</p>
             </div>
-            <button onclick="clearDemoData()" class="w-full py-2 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs cursor-pointer">
-              🧹 Limpar Exemplos
+            <button onclick="exportCsvMonth()" class="w-full py-2.5 px-3 rounded-xl bg-neutral-700 hover:bg-neutral-800 text-white font-bold text-xs cursor-pointer">
+              📊 Exportar CSV
             </button>
           </div>
 
-          <div class="p-4 rounded-2xl border border-rose-200 bg-rose-50/60 flex flex-col justify-between space-y-3">
+          <div class="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 flex flex-col justify-between space-y-3">
             <div>
-              <h3 class="text-xs font-extrabold text-rose-900">Limpar Todos os Dados</h3>
-              <p class="text-[11px] text-rose-800/80 mt-1">Exige 3 confirmações seguidas e digitar <strong>EXCLUIR</strong>.</p>
+              <h3 class="text-xs font-extrabold text-neutral-900 dark:text-neutral-100">Exemplos & Zerar Base</h3>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Remova dados demonstrativos ou zere a base com 3 confirmações.</p>
             </div>
-            <button onclick="startTripleDeleteFlow()" class="w-full py-2 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer">
-              ⚠️ Zerar Tudo
-            </button>
+            <div class="flex gap-2">
+              <button onclick="clearDemoData()" class="flex-1 py-2 px-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] cursor-pointer">
+                🧹 Exemplos
+              </button>
+              <button onclick="startTripleDeleteFlow()" class="flex-1 py-2 px-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-[11px] cursor-pointer">
+                ⚠️ Zerar
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -466,114 +475,127 @@
   <!-- ======================================================================= -->
   <!-- 5. MODAL "NOVO / EDITAR LANÇAMENTO"                                      -->
   <!-- ======================================================================= -->
-  <div id="entryModal" class="fixed inset-0 bg-[#003366]/55 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto border-t-4 border-[#00994D]">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="entryModalTitle" class="text-base font-extrabold text-[#003366]">Novo Lançamento</h3>
-        <button onclick="closeEntryModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+  <div id="entryModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-neutral-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto border border-neutral-200 dark:border-neutral-800">
+      <div class="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
+        <h3 id="entryModalTitle" class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">Novo Lançamento</h3>
+        <button onclick="closeEntryModal()" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-lg cursor-pointer">✕</button>
       </div>
 
       <form onsubmit="saveEntry(event)" class="space-y-4 text-xs">
         <input type="hidden" id="editEntryId" />
 
         <!-- Tipo: Despesa (-) vs Receita / Estorno (+) -->
-        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+        <div class="grid grid-cols-2 gap-2 bg-neutral-100 dark:bg-neutral-950 p-1 rounded-xl border border-neutral-200 dark:border-neutral-800">
           <button type="button" id="btnTypeExpense" onclick="setEntryType('expense')" class="py-2 rounded-lg font-bold text-xs bg-rose-600 text-white shadow-2xs transition cursor-pointer">
             📉 Despesa (-)
           </button>
-          <button type="button" id="btnTypeIncome" onclick="setEntryType('income')" class="py-2 rounded-lg font-bold text-xs text-slate-600 hover:text-slate-900 transition cursor-pointer">
+          <button type="button" id="btnTypeIncome" onclick="setEntryType('income')" class="py-2 rounded-lg font-bold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer">
             📈 Receita / Estorno (+)
           </button>
         </div>
         <input type="hidden" id="entryTypeInput" value="expense" />
 
         <!-- Valor -->
-        <div class="p-3.5 rounded-2xl bg-[#EBF3FA]/50 border border-[#004A8F]/20">
-          <label class="block text-[11px] font-bold uppercase tracking-wider text-[#003366] mb-1">Valor (R$)</label>
-          <input type="number" step="0.01" min="0.01" id="entryAmountInput" required placeholder="0,00" class="w-full text-2xl font-extrabold text-slate-900 bg-transparent focus:outline-none tabular-nums" />
+        <div class="p-3.5 rounded-2xl bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800">
+          <label class="block text-[11px] font-bold uppercase tracking-wider text-neutral-600 dark:text-neutral-400 mb-1">Valor (R$)</label>
+          <input type="number" step="0.01" min="0.01" id="entryAmountInput" required placeholder="0,00" class="w-full text-2xl font-extrabold text-neutral-900 dark:text-neutral-100 bg-transparent focus:outline-none tabular-nums" />
         </div>
 
         <!-- Descrição OPCIONAL -->
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Descrição <span class="text-slate-400 font-normal">(opcional — preenche com Conta/Categoria se vazio)</span></label>
-          <input type="text" id="entryTitleInput" placeholder="Opcional (ex: Supermercado, Salário, Aluguel...)" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#004A8F]" />
+          <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Descrição <span class="text-neutral-400 font-normal">(opcional — preenche com Conta/Categoria se vazio)</span></label>
+          <input type="text" id="entryTitleInput" placeholder="Opcional (ex: Supermercado, Salário, Aluguel...)" class="w-full px-3.5 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300" />
         </div>
 
         <!-- Data e Categoria Alinhados Lado a Lado -->
         <div class="grid grid-cols-2 gap-3 items-end">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Data</label>
-            <input type="date" id="entryDateInput" onchange="onManualDateChange()" required class="w-full h-10 px-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#004A8F]" />
+            <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Data</label>
+            <input type="date" id="entryDateInput" onchange="onManualDateChange()" required class="w-full h-10 px-3 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300" />
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Categoria</label>
-            <select id="entryCategoryInput" class="w-full h-10 px-3 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#004A8F]"></select>
+            <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Categoria</label>
+            <select id="entryCategoryInput" class="w-full h-10 px-3 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300"></select>
           </div>
         </div>
 
         <!-- Conta / Cartão / Lançamento Contábil -->
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Conta, Cartão de Crédito ou Ajuste</label>
-          <select id="entryAccountInput" onchange="onAccountSelectionChange()" class="w-full h-10 px-3 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-[#004A8F]">
+          <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Conta, Cartão de Crédito ou Ajuste</label>
+          <select id="entryAccountInput" onchange="onAccountSelectionChange()" class="w-full h-10 px-3 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300">
           </select>
-          <p id="cardDueDateNotice" class="hidden text-[11px] text-[#003366] font-semibold mt-1.5 bg-[#EBF3FA] px-3 py-1.5 rounded-lg border border-[#004A8F]/20">
+          <p id="cardDueDateNotice" class="hidden text-[11px] text-neutral-800 dark:text-neutral-200 font-semibold mt-1.5 bg-neutral-100 dark:bg-neutral-800 px-3 py-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700">
             💳 Cartão selecionado: data ajustada automaticamente para o vencimento da fatura (você pode alterá-la acima).
           </p>
-          <p id="accountingAdjustNotice" class="hidden text-[11px] text-amber-800 font-semibold mt-1.5 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+          <p id="accountingAdjustNotice" class="hidden text-[11px] text-amber-800 dark:text-amber-300 font-semibold mt-1.5 bg-amber-50 dark:bg-amber-950/50 px-3 py-1.5 rounded-lg border border-amber-200 dark:border-amber-800">
             ⚙️ Lançamento Contábil (Ajuste Fake): ajusta o saldo na linha do tempo, mas é ignorado nos relatórios de gastos/receitas reais.
           </p>
         </div>
 
-        <!-- Frequência / Repetição vs Parcelamento (Sem confundir) -->
-        <div id="scheduleBlock" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <!-- Frequência / Repetição vs Parcelamento -->
+        <div id="scheduleBlock" class="p-3.5 rounded-xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-slate-700">Frequência deste lançamento:</span>
-            <select id="scheduleModeSelect" onchange="onScheduleModeChange()" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-xs text-[#003366]">
+            <span class="font-bold text-neutral-700 dark:text-neutral-300">Frequência deste lançamento:</span>
+            <select id="scheduleModeSelect" onchange="onScheduleModeChange()" class="px-3 py-1.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-neutral-900 font-bold text-xs text-neutral-900 dark:text-neutral-100">
               <option value="single">Único (apenas este mês)</option>
               <option value="recurring">🔁 Repetir mensalmente (fixo)</option>
               <option value="installment" id="optInstallmentMode">💳 Compra parcelada (2x a 48x)</option>
             </select>
           </div>
 
-          <!-- Painel de Repetição Mensal (Receita ou Débito Fixo) -->
-          <div id="recurringWrapper" class="hidden pt-2 border-t border-slate-200/80 space-y-1.5">
+          <div id="recurringWrapper" class="hidden pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-1.5">
             <div class="flex items-center justify-between gap-3">
-              <label class="text-slate-700 font-semibold">Repetir por quantos meses no total?</label>
-              <input type="number" id="recurringMonthsInput" min="2" max="60" value="12" class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg font-bold text-center bg-white" />
+              <label class="text-neutral-700 dark:text-neutral-300 font-semibold">Repetir por quantos meses no total?</label>
+              <input type="number" id="recurringMonthsInput" min="2" max="60" value="12" class="w-24 px-3 py-1.5 border border-neutral-300 dark:border-neutral-700 rounded-lg font-bold text-center bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100" />
             </div>
-            <p class="text-[11px] text-[#004A8F] bg-[#EBF3FA]/70 px-2.5 py-1.5 rounded-lg">
+            <p class="text-[11px] text-neutral-700 dark:text-neutral-300 bg-neutral-200/70 dark:bg-neutral-800 px-2.5 py-1.5 rounded-lg">
               🔁 Cria o mesmo lançamento todo mês mantendo o valor integral e o título original (sem numeração de parcela).
             </p>
           </div>
 
-          <!-- Painel de Parcelamento de Compra -->
-          <div id="installmentCountWrapper" class="hidden pt-2 border-t border-slate-200/80 space-y-1.5">
+          <div id="installmentCountWrapper" class="hidden pt-2 border-t border-neutral-200 dark:border-neutral-800 space-y-1.5">
             <div class="flex items-center justify-between gap-3">
-              <label class="text-slate-700 font-semibold">Número de parcelas:</label>
-              <input type="number" id="installmentCountInput" min="2" max="48" value="2" class="w-24 px-3 py-1.5 border border-slate-300 rounded-lg font-bold text-center bg-white" />
+              <label class="text-neutral-700 dark:text-neutral-300 font-semibold">Número de parcelas:</label>
+              <input type="number" id="installmentCountInput" min="2" max="48" value="2" class="w-24 px-3 py-1.5 border border-neutral-300 dark:border-neutral-700 rounded-lg font-bold text-center bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100" />
             </div>
-            <p class="text-[11px] text-slate-500">
+            <p class="text-[11px] text-neutral-500 dark:text-neutral-400">
               💳 Adiciona automaticamente <strong>(1/N)</strong>, <strong>(2/N)</strong>... no título de cada mês.
             </p>
           </div>
         </div>
 
+        <!-- Escopo de edição para lançamentos repetidos / parcelados -->
+        <div id="seriesEditScopeBlock" class="hidden p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 space-y-2">
+          <p class="font-bold text-amber-950 dark:text-amber-200">🔁 Este lançamento faz parte de uma repetição / parcelamento:</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <label class="flex-1 flex items-center gap-2 p-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-amber-200 dark:border-amber-800/70 cursor-pointer">
+              <input type="radio" name="seriesEditScope" id="scopeSingle" value="single" checked class="accent-neutral-900 dark:accent-white" />
+              <span class="font-bold text-neutral-900 dark:text-neutral-100">Editar somente este</span>
+            </label>
+            <label class="flex-1 flex items-center gap-2 p-2.5 rounded-lg bg-white dark:bg-neutral-900 border border-amber-200 dark:border-amber-800/70 cursor-pointer">
+              <input type="radio" name="seriesEditScope" id="scopeFuture" value="future" class="accent-neutral-900 dark:accent-white" />
+              <span class="font-bold text-neutral-900 dark:text-neutral-100">Editar este e os próximos</span>
+            </label>
+          </div>
+        </div>
+
         <!-- Status Pago & Comprovante PDF -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
-          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer">
-            <input type="checkbox" id="entryPaidInput" class="w-4 h-4 rounded accent-[#00994D]" />
-            <span class="font-bold text-slate-700">Já está pago / recebido</span>
+          <label class="flex items-center gap-2 p-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 cursor-pointer">
+            <input type="checkbox" id="entryPaidInput" class="w-4 h-4 rounded accent-emerald-600" />
+            <span class="font-bold text-neutral-700 dark:text-neutral-300">Já está pago / recebido</span>
           </label>
 
-          <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-slate-300 hover:border-[#004A8F] text-slate-600 font-semibold cursor-pointer truncate">
+          <label class="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-neutral-600 text-neutral-600 dark:text-neutral-300 font-semibold cursor-pointer truncate">
             <span id="modalPdfLabel" class="truncate">📎 Anexar PDF</span>
             <input type="file" id="modalPdfInput" accept="application/pdf,.pdf" onchange="onModalPdfChosen(this)" class="hidden" />
           </label>
         </div>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeEntryModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 font-bold text-slate-700 cursor-pointer">Cancelar</button>
-          <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold shadow-xs cursor-pointer">Salvar Lançamento</button>
+        <div class="flex justify-end gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+          <button type="button" onclick="closeEntryModal()" class="px-4 py-2.5 rounded-xl border border-neutral-300 dark:border-neutral-700 font-bold text-neutral-700 dark:text-neutral-300 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-bold shadow-2xs cursor-pointer">Salvar Lançamento</button>
         </div>
       </form>
     </div>
@@ -582,49 +604,49 @@
   <!-- ======================================================================= -->
   <!-- DRAWER DE DETALHES DO LANÇAMENTO (CLIQUE NA LINHA)                      -->
   <!-- ======================================================================= -->
-  <div id="entryDrawerOverlay" onclick="closeEntryDrawer()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs hidden z-40"></div>
-  <aside id="entryDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white shadow-2xl border-l border-slate-200 z-50 drawer-panel translate-x-full flex flex-col">
-    <div class="p-5 bg-[#004A8F] text-white border-b-4 border-[#00994D] flex items-center justify-between">
+  <div id="entryDrawerOverlay" onclick="closeEntryDrawer()" class="fixed inset-0 bg-black/50 backdrop-blur-xs hidden z-40"></div>
+  <aside id="entryDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-neutral-900 shadow-2xl border-l border-neutral-200 dark:border-neutral-800 z-50 drawer-panel translate-x-full flex flex-col">
+    <div class="p-5 bg-neutral-900 dark:bg-neutral-950 text-white border-b border-neutral-800 flex items-center justify-between">
       <div class="min-w-0 pr-2">
-        <span class="text-[11px] uppercase tracking-wider text-blue-200 font-bold">Detalhes do Lançamento</span>
+        <span class="text-[11px] uppercase tracking-wider text-neutral-400 font-bold">Detalhes do Lançamento</span>
         <h3 id="drawerTitle" class="text-base font-extrabold mt-0.5 truncate">Lançamento</h3>
       </div>
-      <button onclick="closeEntryDrawer()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center shrink-0 cursor-pointer">✕</button>
+      <button onclick="closeEntryDrawer()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 cursor-pointer">✕</button>
     </div>
 
     <div class="p-5 flex-1 overflow-y-auto space-y-5 text-xs">
-      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+      <div class="p-4 rounded-2xl bg-neutral-50 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 flex items-center justify-between">
         <div>
-          <span class="text-slate-400 block">Valor do Lançamento</span>
+          <span class="text-neutral-400 block">Valor do Lançamento</span>
           <strong id="drawerAmount" class="text-2xl font-extrabold tabular-nums">R$ 0,00</strong>
         </div>
         <button id="drawerTogglePaidBtn" class="px-3.5 py-2 rounded-xl font-bold text-xs cursor-pointer"></button>
       </div>
 
-      <div class="grid grid-cols-2 gap-3 bg-white p-4 rounded-2xl border border-slate-200/80">
+      <div class="grid grid-cols-2 gap-3 bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800">
         <div>
-          <span class="text-slate-400 block">Data</span>
-          <strong id="drawerDate" class="text-slate-800 font-bold">--/--/----</strong>
+          <span class="text-neutral-400 block">Data</span>
+          <strong id="drawerDate" class="text-neutral-800 dark:text-neutral-200 font-bold">--/--/----</strong>
         </div>
         <div>
-          <span class="text-slate-400 block">Categoria</span>
-          <strong id="drawerCategory" class="text-slate-800 font-bold">—</strong>
+          <span class="text-neutral-400 block">Categoria</span>
+          <strong id="drawerCategory" class="text-neutral-800 dark:text-neutral-200 font-bold">—</strong>
         </div>
-        <div class="col-span-2 pt-2 border-t border-slate-100">
-          <span class="text-slate-400 block">Origem / Destino</span>
-          <strong id="drawerAccount" class="text-[#004A8F] font-bold">—</strong>
+        <div class="col-span-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+          <span class="text-neutral-400 block">Origem / Destino</span>
+          <strong id="drawerAccount" class="text-neutral-900 dark:text-neutral-100 font-bold">—</strong>
         </div>
       </div>
 
       <div>
-        <label class="block font-bold text-slate-700 mb-1.5">Notas e Observações</label>
-        <textarea id="drawerNotesInput" rows="3" oninput="saveDrawerNotes()" placeholder="Adicione anotações detalhadas..." class="w-full p-3 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#004A8F]"></textarea>
+        <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1.5">Notas e Observações</label>
+        <textarea id="drawerNotesInput" rows="3" oninput="saveDrawerNotes()" placeholder="Adicione anotações detalhadas..." class="w-full p-3 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-800 dark:focus:ring-neutral-300"></textarea>
       </div>
 
-      <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 space-y-3">
+      <div class="p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 space-y-3">
         <div class="flex items-center justify-between">
-          <span class="font-bold text-slate-800">Comprovante PDF (Google Drive)</span>
-          <label class="text-[#004A8F] font-bold hover:underline cursor-pointer">
+          <span class="font-bold text-neutral-800 dark:text-neutral-200">Comprovante PDF (Google Drive)</span>
+          <label class="text-neutral-900 dark:text-neutral-200 font-bold hover:underline cursor-pointer">
             + Anexar / Trocar PDF
             <input type="file" accept="application/pdf,.pdf" onchange="attachPdfToDrawer(event)" class="hidden" />
           </label>
@@ -633,52 +655,52 @@
       </div>
     </div>
 
-    <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
-      <button id="drawerDeleteBtn" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs cursor-pointer">🗑️ Excluir</button>
-      <button id="drawerEditBtn" class="px-5 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold text-xs cursor-pointer">✏️ Editar</button>
+    <div class="p-4 border-t border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 flex items-center justify-between gap-2">
+      <button id="drawerDeleteBtn" class="px-4 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-400 font-bold text-xs cursor-pointer">🗑️ Excluir</button>
+      <button id="drawerEditBtn" class="px-5 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-bold text-xs cursor-pointer">✏️ Editar</button>
     </div>
   </aside>
 
   <!-- ======================================================================= -->
   <!-- MODAL: EDITAR / CRIAR CARTÃO DE CRÉDITO                                 -->
   <!-- ======================================================================= -->
-  <div id="cardModal" class="fixed inset-0 bg-[#003366]/55 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border-t-4 border-[#004A8F]">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 id="cardModalTitle" class="text-base font-extrabold text-[#003366]">Cartão de Crédito</h3>
-        <button onclick="closeCardModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+  <div id="cardModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-neutral-900 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-neutral-200 dark:border-neutral-800">
+      <div class="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
+        <h3 id="cardModalTitle" class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">Cartão de Crédito</h3>
+        <button onclick="closeCardModal()" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-lg cursor-pointer">✕</button>
       </div>
       <form onsubmit="saveCardForm(event)" class="space-y-3 text-xs">
         <input type="hidden" id="editCardId" />
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Nome Oficial do Cartão</label>
-          <input type="text" id="cardNameInput" required placeholder="Ex: Nubank, Itaú Black, Banrisul..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
+          <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Nome Oficial do Cartão</label>
+          <input type="text" id="cardNameInput" required placeholder="Ex: Nubank, Itaú Black, Banrisul..." class="w-full px-3.5 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100" />
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Apelido do Cartão <span class="text-slate-400 font-normal">(opcional)</span></label>
-          <input type="text" id="cardAliasInput" placeholder="Ex: Black Principal, Cartão Mercado..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
+          <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Apelido do Cartão <span class="text-neutral-400 font-normal">(opcional)</span></label>
+          <input type="text" id="cardAliasInput" placeholder="Ex: Black Principal, Cartão Mercado..." class="w-full px-3.5 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100" />
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Limite Total (R$)</label>
-          <input type="number" step="0.01" min="0" id="cardLimitInput" required value="5000" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold" />
+          <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Limite Total (R$)</label>
+          <input type="number" step="0.01" min="0" id="cardLimitInput" required value="5000" class="w-full px-3.5 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-bold" />
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Dia de Fechamento</label>
-            <input type="number" min="1" max="31" id="cardClosingInput" required value="25" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
+            <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Dia de Fechamento</label>
+            <input type="number" min="1" max="31" id="cardClosingInput" required value="25" class="w-full px-3.5 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100" />
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Dia de Vencimento</label>
-            <input type="number" min="1" max="31" id="cardDueInput" required value="5" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
+            <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Dia de Vencimento</label>
+            <input type="number" min="1" max="31" id="cardDueInput" required value="5" class="w-full px-3.5 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100" />
           </div>
         </div>
-        <div class="flex items-center justify-between pt-3 border-t border-slate-100">
-          <button type="button" id="btnDeleteCard" onclick="deleteCurrentCard()" class="hidden px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 font-bold cursor-pointer">
+        <div class="flex items-center justify-between pt-3 border-t border-neutral-100 dark:border-neutral-800">
+          <button type="button" id="btnDeleteCard" onclick="deleteCurrentCard()" class="hidden px-3 py-2 rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 font-bold cursor-pointer">
             Excluir Cartão
           </button>
           <div class="flex gap-2 ml-auto">
-            <button type="button" onclick="closeCardModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold cursor-pointer">Cancelar</button>
-            <button type="submit" class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold cursor-pointer">Salvar Cartão</button>
+            <button type="button" onclick="closeCardModal()" class="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 font-bold cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-bold cursor-pointer">Salvar Cartão</button>
           </div>
         </div>
       </form>
@@ -688,42 +710,42 @@
   <!-- ======================================================================= -->
   <!-- MODAL: AJUSTAR FATURA DO CARTÃO (SOMAR OU ESTORNO)                      -->
   <!-- ======================================================================= -->
-  <div id="cardAdjustModal" class="fixed inset-0 bg-[#003366]/55 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border-t-4 border-[#004A8F]">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+  <div id="cardAdjustModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-neutral-900 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-neutral-200 dark:border-neutral-800">
+      <div class="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
         <div>
-          <h3 class="text-base font-extrabold text-[#003366]">Ajustar Fatura do Cartão</h3>
-          <p id="cardAdjustSub" class="text-xs text-[#004A8F] font-semibold mt-0.5">Cartão</p>
+          <h3 class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">Ajustar Fatura do Cartão</h3>
+          <p id="cardAdjustSub" class="text-xs text-neutral-500 dark:text-neutral-400 font-semibold mt-0.5">Cartão</p>
         </div>
-        <button onclick="closeCardAdjustModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+        <button onclick="closeCardAdjustModal()" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-lg cursor-pointer">✕</button>
       </div>
 
       <form onsubmit="submitCardAdjust(event)" class="space-y-3 text-xs">
         <input type="hidden" id="adjustCardName" />
         <input type="hidden" id="adjustCardMode" value="add" />
 
-        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
-          <button type="button" id="btnAdjustAdd" onclick="setAdjustMode('add')" class="py-2 rounded-lg font-bold text-xs bg-[#004A8F] text-white cursor-pointer">
+        <div class="grid grid-cols-2 gap-2 bg-neutral-100 dark:bg-neutral-950 p-1 rounded-xl">
+          <button type="button" id="btnAdjustAdd" onclick="setAdjustMode('add')" class="py-2 rounded-lg font-bold text-xs bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 cursor-pointer">
             ➕ Somar à Fatura
           </button>
-          <button type="button" id="btnAdjustRefund" onclick="setAdjustMode('refund')" class="py-2 rounded-lg font-bold text-xs text-slate-600 cursor-pointer">
+          <button type="button" id="btnAdjustRefund" onclick="setAdjustMode('refund')" class="py-2 rounded-lg font-bold text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer">
             ➖ Descontar Estorno
           </button>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Valor (R$)</label>
-          <input type="number" step="0.01" min="0.01" id="adjustCardAmount" required placeholder="0,00" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-bold" />
+          <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Valor (R$)</label>
+          <input type="number" step="0.01" min="0.01" id="adjustCardAmount" required placeholder="0,00" class="w-full px-3.5 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-bold" />
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Descrição</label>
-          <input type="text" id="adjustCardDesc" required class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl" />
+          <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Descrição</label>
+          <input type="text" id="adjustCardDesc" required class="w-full px-3.5 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100" />
         </div>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-          <button type="button" onclick="closeCardAdjustModal()" class="px-4 py-2 rounded-xl border border-slate-300 font-bold cursor-pointer">Cancelar</button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold cursor-pointer">Confirmar Ajuste</button>
+        <div class="flex justify-end gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+          <button type="button" onclick="closeCardAdjustModal()" class="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 font-bold cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer">Confirmar Ajuste</button>
         </div>
       </form>
     </div>
@@ -732,43 +754,43 @@
   <!-- ======================================================================= -->
   <!-- MODAL: GOOGLE DRIVE SYNC                                                -->
   <!-- ======================================================================= -->
-  <div id="driveModal" class="fixed inset-0 bg-[#003366]/55 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border-t-4 border-[#004A8F]">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-extrabold text-[#003366]">☁️ Google Drive (Controle Manual)</h3>
-        <button onclick="closeDriveModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+  <div id="driveModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-neutral-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border border-neutral-200 dark:border-neutral-800">
+      <div class="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
+        <h3 class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">☁️ Google Drive — Mapa Financeiro</h3>
+        <button onclick="closeDriveModal()" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-lg cursor-pointer">✕</button>
       </div>
-      <div class="space-y-3 text-xs text-slate-600">
-        <p>Sem envio automático em segundo plano: use <strong>Baixar Dados</strong> ao abrir outro navegador e <strong>Enviar Dados</strong> apenas quando quiser salvar na nuvem. O token fica válido por <strong>1 hora</strong> neste navegador.</p>
+      <div class="space-y-3 text-xs text-neutral-600 dark:text-neutral-400">
+        <p>Use <strong>Baixar do Drive</strong> ao abrir outro navegador e <strong>Enviar ao Drive</strong> apenas quando quiser salvar na nuvem. A sessão fica preservada por <strong>1 hora</strong> neste navegador.</p>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Google OAuth 2.0 Client ID</label>
-          <input type="text" id="driveClientIdInput" oninput="saveDrivePrefs()" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-[11px]" />
+          <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Google OAuth 2.0 Client ID</label>
+          <input type="text" id="driveClientIdInput" oninput="saveDrivePrefs()" class="w-full px-3.5 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-mono text-[11px]" />
         </div>
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Arquivo no Google Drive</label>
-          <input type="text" id="driveFileNameInput" oninput="saveDrivePrefs()" value="terra_financial_manager_db.json" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-[11px]" />
+          <label class="block font-bold text-neutral-700 dark:text-neutral-300 mb-1">Arquivo no Google Drive</label>
+          <input type="text" id="driveFileNameInput" oninput="saveDrivePrefs()" value="mapa_financeiro_db.json" class="w-full px-3.5 py-2.5 border border-neutral-300 dark:border-neutral-700 rounded-xl bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-mono text-[11px]" />
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-2">
-          <button onclick="closeDriveModal(); manualPullFromDrive();" class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold cursor-pointer">⬇️ Baixar Dados</button>
-          <button onclick="closeDriveModal(); manualPushToDrive();" class="px-4 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold cursor-pointer">⬆️ Enviar Dados</button>
+          <button onclick="closeDriveModal(); manualPullFromDrive();" class="px-4 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 dark:bg-white dark:hover:bg-neutral-200 text-white dark:text-neutral-950 font-bold cursor-pointer">⬇️ Baixar do Drive</button>
+          <button onclick="closeDriveModal(); manualPushToDrive();" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold cursor-pointer">⬆️ Enviar ao Drive</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- ======================================================================= -->
-  <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO (SEM WINDOW.CONFIRM)                   -->
+  <!-- MODAL DE CONFIRMAÇÃO CUSTOMIZADO                                       -->
   <!-- ======================================================================= -->
-  <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border-t-4 border-rose-600">
-      <h3 id="confirmModalTitle" class="text-base font-extrabold text-slate-900">Confirmar Ação</h3>
-      <p id="confirmModalMessage" class="text-xs text-slate-600 leading-relaxed"></p>
+  <div id="confirmModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-neutral-900 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border border-neutral-200 dark:border-neutral-800">
+      <h3 id="confirmModalTitle" class="text-base font-extrabold text-neutral-900 dark:text-neutral-100">Confirmar Ação</h3>
+      <p id="confirmModalMessage" class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed"></p>
       <div id="confirmKeywordBox" class="hidden space-y-1.5">
-        <label class="block text-xs font-bold text-rose-700">Digite <code class="bg-rose-50 px-1.5 py-0.5 rounded border border-rose-200">EXCLUIR</code> para confirmar:</label>
-        <input type="text" id="confirmKeywordInput" placeholder="EXCLUIR" class="w-full px-3.5 py-2 text-xs border border-rose-300 rounded-xl font-mono uppercase" />
+        <label class="block text-xs font-bold text-rose-700 dark:text-rose-400">Digite <code class="bg-rose-50 dark:bg-rose-950/60 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-800">EXCLUIR</code> para confirmar:</label>
+        <input type="text" id="confirmKeywordInput" placeholder="EXCLUIR" class="w-full px-3.5 py-2 text-xs border border-rose-300 dark:border-rose-800 rounded-xl bg-white dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 font-mono uppercase" />
       </div>
       <div class="flex justify-end gap-2 pt-2">
-        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 cursor-pointer">Cancelar</button>
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border border-neutral-300 dark:border-neutral-700 text-xs font-bold text-neutral-700 dark:text-neutral-300 cursor-pointer">Cancelar</button>
         <button id="confirmModalActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">Confirmar</button>
       </div>
     </div>
@@ -777,30 +799,226 @@
   <!-- ======================================================================= -->
   <!-- MODAL VISUALIZADOR DE PDF                                               -->
   <!-- ======================================================================= -->
-  <div id="pdfViewerModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="px-5 py-3.5 bg-[#004A8F] text-white flex items-center justify-between">
+  <div id="pdfViewerModal" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white dark:bg-neutral-900 rounded-2xl max-w-3xl w-full h-[85vh] flex flex-col overflow-hidden shadow-2xl border border-neutral-200 dark:border-neutral-800">
+      <div class="px-5 py-3.5 bg-neutral-900 text-white flex items-center justify-between">
         <div>
           <h3 id="pdfViewerTitle" class="text-sm font-extrabold">Comprovante.pdf</h3>
-          <p id="pdfViewerMeta" class="text-[11px] text-blue-200">Google Drive • Documento PDF</p>
+          <p id="pdfViewerMeta" class="text-[11px] text-neutral-400">Google Drive • Documento PDF</p>
         </div>
-        <button onclick="closePdfViewer()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center cursor-pointer">✕</button>
+        <button onclick="closePdfViewer()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer">✕</button>
       </div>
-      <div id="pdfViewerBody" class="flex-1 bg-slate-100 flex items-center justify-center p-4 overflow-auto"></div>
+      <div id="pdfViewerBody" class="flex-1 bg-neutral-100 dark:bg-neutral-950 flex items-center justify-center p-4 overflow-auto"></div>
     </div>
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-[#003366] text-white text-xs font-bold px-5 py-3 rounded-2xl shadow-xl border border-[#FDB913]/60 opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-xs font-bold px-5 py-3 rounded-2xl shadow-xl border border-neutral-700 dark:border-neutral-300 opacity-0 pointer-events-none transition-opacity duration-200 z-50">
   </div>
 
   <script>
+    // Ícone do Mapa Financeiro baseado na imagem enviada
+    function createMapaFinanceiroIconDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+
+      const rRect = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      };
+
+      const bgGrad = ctx.createLinearGradient(0, 0, 256, 256);
+      bgGrad.addColorStop(0, '#0B4F8A');
+      bgGrad.addColorStop(0.55, '#0F769E');
+      bgGrad.addColorStop(1, '#189E8E');
+      rRect(6, 6, 244, 244, 54);
+      ctx.fillStyle = bgGrad;
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 2.5;
+      for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        ctx.arc(230, 26, 28 + i * 16, Math.PI * 0.45, Math.PI * 1.15);
+        ctx.stroke();
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(28, 170);
+      ctx.lineTo(146, 98);
+      ctx.lineTo(228, 146);
+      ctx.lineTo(110, 226);
+      ctx.closePath();
+      ctx.fillStyle = '#F8FAFC';
+      ctx.fill();
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#E2E8F0';
+      ctx.stroke();
+
+      ctx.fillStyle = '#A7F3D0';
+      ctx.beginPath();
+      ctx.moveTo(38, 168);
+      ctx.lineTo(114, 122);
+      ctx.lineTo(132, 166);
+      ctx.lineTo(84, 198);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#FDE68A';
+      ctx.beginPath();
+      ctx.moveTo(114, 122);
+      ctx.lineTo(146, 104);
+      ctx.lineTo(190, 132);
+      ctx.lineTo(132, 166);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(44, 176);
+      ctx.quadraticCurveTo(116, 152, 198, 112);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FDB913';
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.moveTo(44, 176);
+      ctx.quadraticCurveTo(116, 152, 198, 112);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#22C55E';
+      ctx.beginPath();
+      ctx.moveTo(62, 196);
+      ctx.quadraticCurveTo(138, 172, 186, 98);
+      ctx.lineTo(170, 92);
+      ctx.lineTo(214, 72);
+      ctx.lineTo(214, 118);
+      ctx.lineTo(198, 108);
+      ctx.quadraticCurveTo(148, 184, 70, 208);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#DCFCE7';
+      ctx.stroke();
+
+      ctx.fillStyle = '#38BDF8';
+      ctx.fillRect(128, 166, 8, 14);
+      ctx.fillStyle = '#4ADE80';
+      ctx.fillRect(140, 158, 8, 22);
+      ctx.fillStyle = '#FBBF24';
+      ctx.fillRect(152, 150, 8, 30);
+
+      ctx.fillStyle = '#FDBA74';
+      ctx.beginPath();
+      ctx.ellipse(166, 192, 16, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FB923C';
+      ctx.beginPath();
+      ctx.arc(180, 189, 7, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#E0F2FE';
+      ctx.beginPath();
+      ctx.arc(198, 162, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = '#0284C7';
+      ctx.stroke();
+      ctx.fillStyle = '#EF4444';
+      ctx.beginPath();
+      ctx.moveTo(198, 151);
+      ctx.lineTo(203, 162);
+      ctx.lineTo(193, 162);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.moveTo(198, 173);
+      ctx.lineTo(203, 162);
+      ctx.lineTo(193, 162);
+      ctx.closePath();
+      ctx.fill();
+
+      const drawCoin = (cx, cy) => {
+        ctx.fillStyle = '#FBBF24';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, 13, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#B45309';
+        ctx.stroke();
+      };
+      drawCoin(66, 128);
+      drawCoin(66, 122);
+      drawCoin(174, 96);
+      drawCoin(174, 90);
+      drawCoin(112, 198);
+      ctx.restore();
+
+      const pinGrad = ctx.createLinearGradient(75, 25, 135, 135);
+      pinGrad.addColorStop(0, '#FDE047');
+      pinGrad.addColorStop(0.5, '#F59E0B');
+      pinGrad.addColorStop(1, '#B45309');
+      ctx.fillStyle = pinGrad;
+      ctx.beginPath();
+      ctx.arc(104, 72, 34, Math.PI * 0.85, Math.PI * 2.15);
+      ctx.lineTo(104, 138);
+      ctx.closePath();
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#FEF08A';
+      ctx.stroke();
+
+      ctx.fillStyle = '#78350F';
+      ctx.font = '800 38px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('$', 104, 74);
+
+      return c.toDataURL('image/png');
+    }
+
     const APPLE_EPOCH_OFFSET = 978307200;
-    const STORAGE_KEY = 'terra_financial_manager_v1';
-    const DRIVE_KEY = 'terra_financial_drive_v1';
-    const TOKEN_CACHE_KEY = 'terra_financial_gtoken_v1';
+    const STORAGE_KEY = 'mapa_financeiro_db_v1';
+    const DRIVE_KEY = 'mapa_financeiro_drive_v1';
+    const TOKEN_CACHE_KEY = 'mapa_financeiro_gtoken_v1';
+    const THEME_KEY = 'mapa_financeiro_theme_v1';
     const DEFAULT_CLIENT_ID = '658179598980-2ef303d9ng03i2k3ukjbp9l0fk8td4cd.apps.googleusercontent.com';
     const USER_HINT_EMAIL = 'andreterradecarvalho@gmail.com';
+
+    function applyThemeMode(mode) {
+      const isDark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        btn.textContent = isDark ? '☀️' : '🌙';
+        btn.title = isDark ? 'Mudar para tema claro (cinza)' : 'Mudar para tema escuro (preto)';
+      }
+      if (currentTab === 'reports') {
+        renderReports();
+      }
+    }
+
+    function toggleThemeMode() {
+      const current = localStorage.getItem(THEME_KEY) || 'light';
+      applyThemeMode(current === 'dark' ? 'light' : 'dark');
+    }
 
     function appleToDate(sec) {
       if (typeof sec !== 'number' || isNaN(sec)) return new Date();
@@ -817,6 +1035,27 @@
 
     function formatInputDate(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDDMMYYYY(d) {
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function parseIsoDateFlexible(val) {
+      if (!val) return null;
+      if (typeof val === 'number') {
+        const dt = new Date(val);
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+      if (typeof val === 'string') {
+        const m = val.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) {
+          return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+        }
+        const dt = new Date(val);
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+      return null;
     }
 
     function formatBRL(val) {
@@ -844,6 +1083,7 @@
       return {
         format: "CapivaraControladoraProfiles",
         formatVersion: 1,
+        dbUpdatedAt: now.toISOString(),
         profiles: [
           {
             profile: { id: "A1D74B36-CA0A-42D3-BE18-4BFD57A61E7F", name: "André Terra" },
@@ -958,14 +1198,48 @@
       };
     }
 
+    function getDbDate(containerObj) {
+      if (!containerObj) return null;
+      const direct = parseIsoDateFlexible(containerObj.dbUpdatedAt || containerObj.updatedAt || containerObj.exportedAt || containerObj.savedAt);
+      if (direct) return direct;
+
+      const entries = containerObj?.profiles?.[0]?.data?.entries;
+      if (Array.isArray(entries) && entries.length) {
+        let maxSec = -Infinity;
+        entries.forEach(e => {
+          if (typeof e.date === 'number' && !isNaN(e.date) && e.date > maxSec) {
+            maxSec = e.date;
+          }
+        });
+        if (maxSec > -Infinity) return appleToDate(maxSec);
+      }
+      return null;
+    }
+
+    function updateDbDateHeader() {
+      const dt = getDbDate(db);
+      const badge = document.getElementById('dbDateBadge');
+      if (badge) {
+        badge.textContent = dt
+          ? `Banco de dados de ${formatDDMMYYYY(dt)}`
+          : 'Banco de dados de --/--/----';
+      }
+    }
+
     function loadDB() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('terra_financial_manager_v1');
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed?.profiles?.[0]?.data) {
             if (!Array.isArray(parsed.profiles[0].data.receipts)) {
               parsed.profiles[0].data.receipts = [];
+            }
+            if (!Array.isArray(parsed.profiles[0].data.launchTypes)) {
+              parsed.profiles[0].data.launchTypes = [];
+            }
+            if (!parsed.dbUpdatedAt) {
+              parsed.dbUpdatedAt = new Date().toISOString();
             }
             return parsed;
           }
@@ -976,14 +1250,14 @@
 
     function loadDrivePrefs() {
       try {
-        const raw = localStorage.getItem(DRIVE_KEY);
+        const raw = localStorage.getItem(DRIVE_KEY) || localStorage.getItem('terra_financial_drive_v1');
         const parsed = raw ? JSON.parse(raw) : {};
         return {
           clientId: (parsed.clientId && parsed.clientId.trim()) ? parsed.clientId.trim() : DEFAULT_CLIENT_ID,
-          fileName: (parsed.fileName && parsed.fileName.trim()) ? parsed.fileName.trim() : 'terra_financial_manager_db.json'
+          fileName: (parsed.fileName && parsed.fileName.trim()) ? parsed.fileName.trim() : 'mapa_financeiro_db.json'
         };
       } catch (e) {
-        return { clientId: DEFAULT_CLIENT_ID, fileName: 'terra_financial_manager_db.json' };
+        return { clientId: DEFAULT_CLIENT_ID, fileName: 'mapa_financeiro_db.json' };
       }
     }
 
@@ -1009,8 +1283,12 @@
       return db.profiles[0].data;
     }
 
-    function saveDB() {
+    function saveDB(touchDate = true) {
+      if (touchDate) {
+        db.dbUpdatedAt = new Date().toISOString();
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      updateDbDateHeader();
     }
 
     function showToast(msg) {
@@ -1022,7 +1300,7 @@
     }
 
     // =========================================================================
-    // AUXILIARES DE CARTÃO & REGRAS CONTÁBEIS
+    // AUXILIARES DE CARTÃO, CONTAS & REGRAS CONTÁBEIS
     // =========================================================================
     function getCardByName(name) {
       return (getData().creditCards || []).find(c => c.name === name);
@@ -1088,8 +1366,8 @@
 
       const btnAll = document.getElementById('btnAllMonths');
       btnAll.className = selectedMonthKey === 'all'
-        ? 'px-2.5 py-1 rounded-lg bg-[#FDB913] text-[#003366] text-[11px] font-extrabold transition cursor-pointer'
-        : 'px-2.5 py-1 rounded-lg hover:bg-white/15 text-[11px] font-semibold text-blue-200 hover:text-white transition cursor-pointer';
+        ? 'px-2.5 py-1 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-[11px] font-extrabold transition cursor-pointer'
+        : 'px-2.5 py-1 rounded-lg hover:bg-neutral-400/40 dark:hover:bg-neutral-800 text-[11px] font-semibold text-neutral-700 dark:text-neutral-400 hover:text-neutral-950 dark:hover:text-white transition cursor-pointer';
     }
 
     function onMonthSelect(val) {
@@ -1129,8 +1407,8 @@
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
         const btn = document.getElementById(`tabBtn-${t}`);
         btn.className = t === tab
-          ? 'main-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#004A8F] text-white shadow-2xs transition cursor-pointer'
-          : 'main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition cursor-pointer';
+          ? 'main-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 shadow-2xs transition cursor-pointer'
+          : 'main-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer';
       });
       renderAll();
     }
@@ -1139,7 +1417,7 @@
       const data = getData();
       if (!data.settings) data.settings = {};
       data.settings[key] = checked;
-      saveDB();
+      saveDB(false);
       renderAll();
       if (key === 'carryForward') {
         showToast(checked ? 'Saldo do mês anterior habilitado no dia 01.' : 'Saldo do mês anterior desabilitado.');
@@ -1156,30 +1434,52 @@
     // =========================================================================
     // DROPDOWNS & CÁLCULO DA LINHA DO TEMPO (COM CARRY-FORWARD & SUBTOTAL)
     // =========================================================================
+    function getAllAccountOptions() {
+      const data = getData();
+      const baseDefaults = ['Conta Corrente', 'Pix', 'Salário', 'Aluguel', 'Lançamento Contábil'];
+      const fromTypes = (data.launchTypes || []).map(lt => lt.name).filter(Boolean);
+      const fromCards = (data.creditCards || []).map(c => c.name).filter(Boolean);
+      return [...new Set([...fromTypes, ...baseDefaults, ...fromCards])];
+    }
+
     function populateDropdowns() {
       const data = getData();
       const cardNames = new Set((data.creditCards || []).map(c => c.name));
-      const accounts = [...new Set([
-        'Conta Corrente', 'Pix', 'Salário', 'Aluguel', 'Lançamento Contábil',
-        ...(data.launchTypes || []).map(lt => lt.name),
-        ...(data.creditCards || []).map(c => c.name)
-      ])];
+      const accounts = getAllAccountOptions();
 
       const buildOpt = (name) => {
-        const label = cardNames.has(name) ? `💳 ${formatCardLabel(name)}` : (name === 'Lançamento Contábil' ? '⚙️ Lançamento Contábil (Ajuste)' : name);
+        const label = cardNames.has(name)
+          ? `💳 ${formatCardLabel(name)}`
+          : (name === 'Lançamento Contábil' ? '⚙️ Lançamento Contábil (Ajuste)' : name);
         return `<option value="${name}">${label}</option>`;
       };
 
+      const prevFilterAcc = document.getElementById('filterAccount').value;
       document.getElementById('filterAccount').innerHTML =
         `<option value="all">Todas as contas e cartões</option>` + accounts.map(buildOpt).join('');
+      if (prevFilterAcc && Array.from(document.getElementById('filterAccount').options).some(o => o.value === prevFilterAcc)) {
+        document.getElementById('filterAccount').value = prevFilterAcc;
+      }
 
-      document.getElementById('entryAccountInput').innerHTML =
-        accounts.map(buildOpt).join('');
+      const prevEntryAcc = document.getElementById('entryAccountInput').value;
+      document.getElementById('entryAccountInput').innerHTML = accounts.map(buildOpt).join('');
+      if (prevEntryAcc && Array.from(document.getElementById('entryAccountInput').options).some(o => o.value === prevEntryAcc)) {
+        document.getElementById('entryAccountInput').value = prevEntryAcc;
+      }
 
       const cats = [...new Set(['Sem categoria', ...(data.productCategories || [])])];
       const catOpts = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      const prevFilterCat = document.getElementById('filterCategory').value;
       document.getElementById('filterCategory').innerHTML = `<option value="all">Todas as categorias</option>` + catOpts;
+      if (prevFilterCat && Array.from(document.getElementById('filterCategory').options).some(o => o.value === prevFilterCat)) {
+        document.getElementById('filterCategory').value = prevFilterCat;
+      }
+
+      const prevEntryCat = document.getElementById('entryCategoryInput').value;
       document.getElementById('entryCategoryInput').innerHTML = catOpts;
+      if (prevEntryCat && Array.from(document.getElementById('entryCategoryInput').options).some(o => o.value === prevEntryCat)) {
+        document.getElementById('entryCategoryInput').value = prevEntryCat;
+      }
     }
 
     function computeCarryForwardItem() {
@@ -1258,6 +1558,7 @@
           isPaid: Boolean(e.isPaid),
           isFake,
           isRecurring: Boolean(e.isRecurring),
+          hasSeries: Boolean(e.seriesGroupId),
           receiptId: e.receiptId || null
         });
       });
@@ -1303,6 +1604,7 @@
 
     function renderAll() {
       const data = getData();
+      updateDbDateHeader();
       document.getElementById('toggleCarryForward').checked = Boolean(data.settings?.carryForward);
       document.getElementById('toggleShowSubtotal').checked = Boolean(data.settings?.showSubtotal);
 
@@ -1345,7 +1647,7 @@
 
       const balEl = document.getElementById('kpiBalance');
       balEl.textContent = formatBRL(bal);
-      balEl.className = `text-lg sm:text-2xl font-extrabold tabular-nums mt-1 ${bal >= 0 ? 'text-[#004A8F]' : 'text-rose-600'}`;
+      balEl.className = `text-lg sm:text-2xl font-extrabold tabular-nums mt-1 ${bal >= 0 ? 'text-neutral-900 dark:text-neutral-100' : 'text-rose-700 dark:text-rose-400'}`;
       document.getElementById('kpiBalanceSub').textContent = carryVal !== 0 ? `Inclui saldo ant. (${formatBRL(carryVal)})` : 'Receitas − Despesas';
 
       document.getElementById('kpiToPay').textContent = formatBRL(toPay);
@@ -1361,8 +1663,8 @@
       const colSpan = showSub ? 8 : 7;
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-12 text-center text-slate-400">Nenhum lançamento encontrado neste período.</td></tr>`;
-        mobileList.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Nenhum lançamento encontrado neste período.</div>`;
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-12 text-center text-neutral-400 dark:text-neutral-500">Nenhum lançamento encontrado neste período.</td></tr>`;
+        mobileList.innerHTML = `<div class="bg-white dark:bg-neutral-900 p-8 rounded-2xl border border-neutral-200 dark:border-neutral-800 text-center text-xs text-neutral-400">Nenhum lançamento encontrado neste período.</div>`;
         return;
       }
 
@@ -1372,44 +1674,44 @@
         const dateStr = r.dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 
         const subCell = showSub
-          ? `<td class="py-3 px-4 text-right font-extrabold tabular-nums whitespace-nowrap bg-emerald-50/40 border-l border-emerald-100/70 ${r.runningSubtotal >= 0 ? 'text-[#003366]' : 'text-rose-700'}">
+          ? `<td class="py-3 px-4 text-right font-extrabold tabular-nums whitespace-nowrap bg-neutral-100/70 dark:bg-neutral-950/70 border-l border-neutral-200 dark:border-neutral-800 ${r.runningSubtotal >= 0 ? 'text-neutral-900 dark:text-neutral-100' : 'text-rose-700 dark:text-rose-400'}">
                ${formatBRL(r.runningSubtotal)}
              </td>`
           : '';
 
         return `
-          <tr onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="hover:bg-[#EBF3FA]/50 transition ${!isCarry ? 'cursor-pointer' : 'bg-amber-50/60'} ${r.isPaid && !isCarry ? 'opacity-70' : ''}">
+          <tr onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="hover:bg-neutral-100/80 dark:hover:bg-neutral-800/60 transition ${!isCarry ? 'cursor-pointer' : 'bg-amber-50/60 dark:bg-amber-950/20'} ${r.isPaid && !isCarry ? 'opacity-70' : ''}">
             <td onclick="event.stopPropagation()" class="py-3 pl-4 pr-2 text-center">
-              ${isCarry ? '' : `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)" class="w-4 h-4 rounded accent-[#004A8F] cursor-pointer" />`}
+              ${isCarry ? '' : `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)" class="w-4 h-4 rounded accent-neutral-900 dark:accent-white cursor-pointer" title="Selecionar para ação em lote" />`}
             </td>
             <td onclick="event.stopPropagation()" class="py-3 px-2 text-center">
               ${isCarry
                 ? `<span title="Saldo Transportado">📌</span>`
-                : `<input type="checkbox" ${r.isPaid ? 'checked' : ''} onchange="toggleEntryPaid('${r.id}')" class="w-4 h-4 rounded accent-[#00994D] cursor-pointer" title="Marcar como pago" />`
+                : `<input type="checkbox" ${r.isPaid ? 'checked' : ''} onchange="toggleEntryPaid('${r.id}')" class="w-4 h-4 rounded accent-emerald-600 cursor-pointer" title="${r.isPaid ? 'Pago (clique para marcar pendente)' : 'Pendente (clique para marcar pago)'}" />`
               }
             </td>
-            <td class="py-3 px-3 tabular-nums font-bold text-slate-600 whitespace-nowrap">${dateStr}</td>
+            <td class="py-3 px-3 tabular-nums font-bold text-neutral-600 dark:text-neutral-400 whitespace-nowrap">${dateStr}</td>
             <td class="py-3 px-3">
-              <div class="font-bold text-slate-900 flex items-center gap-1.5">
-                ${r.isFake ? `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-extrabold">AJUSTE</span>` : ''}
-                ${r.isRecurring ? `<span class="px-1.5 py-0.5 rounded bg-[#EBF3FA] text-[#004A8F] text-[10px] font-extrabold" title="Repetição mensal fixa">🔁 FIXO</span>` : ''}
+              <div class="font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5 flex-wrap">
+                ${r.isFake ? `<span class="px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 text-[10px] font-extrabold">AJUSTE</span>` : ''}
+                ${r.isRecurring ? `<span class="px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200 text-[10px] font-extrabold" title="Repetição mensal fixa">🔁 FIXO</span>` : ''}
                 <span>${r.title}</span>
-                ${r.receiptId ? `<span class="text-[#00994D]" title="Comprovante PDF anexado">📎</span>` : ''}
+                ${r.receiptId ? `<span class="text-emerald-600 dark:text-emerald-400" title="Comprovante PDF anexado">📎</span>` : ''}
               </div>
-              <div class="text-[11px] text-slate-500 mt-0.5">${r.accountDisplay}</div>
+              <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">${r.accountDisplay}</div>
             </td>
             <td class="py-3 px-3 whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold ${r.isFake ? 'bg-slate-200 text-slate-700' : 'bg-[#E6F5ED] text-[#007A3D]'}">${r.category}</span>
+              <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold ${r.isFake ? 'bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300' : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-200'}">${r.category}</span>
             </td>
-            <td class="py-3 px-4 text-right font-extrabold tabular-nums whitespace-nowrap ${r.income ? 'text-[#00994D]' : 'text-rose-600'}">
+            <td class="py-3 px-4 text-right font-extrabold tabular-nums whitespace-nowrap ${r.income ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">
               ${r.income ? '+' : '-'} ${formatBRL(r.amount)}
             </td>
             ${subCell}
             <td onclick="event.stopPropagation()" class="py-3 pl-3 pr-4 text-right whitespace-nowrap space-x-1">
-              ${isCarry ? `<span class="text-[10px] text-slate-400 font-semibold">Automático</span>` : `
-                <button onclick="openEntryDrawer('${r.id}')" class="p-1 text-slate-400 hover:text-[#00994D]" title="Anexar / Ver PDF">📎</button>
-                <button onclick="openEntryModal('${r.id}')" class="p-1 text-slate-400 hover:text-[#004A8F]" title="Editar">✏️</button>
-                <button onclick="deleteSingleEntry('${r.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Excluir">🗑️</button>
+              ${isCarry ? `<span class="text-[10px] text-neutral-400 font-semibold">Automático</span>` : `
+                <button onclick="openEntryDrawer('${r.id}')" class="p-1 text-neutral-400 hover:text-neutral-800 dark:hover:text-white cursor-pointer" title="Anexar / Ver PDF">📎</button>
+                <button onclick="openEntryModal('${r.id}')" class="p-1 text-neutral-400 hover:text-neutral-800 dark:hover:text-white cursor-pointer" title="Editar">✏️</button>
+                <button onclick="deleteSingleEntry('${r.id}')" class="p-1 text-neutral-400 hover:text-rose-600 cursor-pointer" title="Excluir">🗑️</button>
               `}
             </td>
           </tr>
@@ -1418,21 +1720,33 @@
 
       mobileList.innerHTML = rows.map(r => {
         const isCarry = r.kind === 'carry_forward';
+        const isChecked = selectedIds.has(r.id);
         const dateStr = r.dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
         return `
-          <div onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="bg-white p-3.5 rounded-2xl border ${isCarry ? 'border-amber-300 bg-amber-50/40' : 'border-slate-200/80'} shadow-2xs flex items-center justify-between gap-3">
+          <div onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="bg-white dark:bg-neutral-900 p-3.5 rounded-2xl border ${isCarry ? 'border-amber-300 dark:border-amber-800 bg-amber-50/40 dark:bg-amber-950/20' : 'border-neutral-200 dark:border-neutral-800'} shadow-2xs flex items-center justify-between gap-3">
             <div class="flex items-start gap-2.5 min-w-0">
-              ${isCarry ? `<span class="mt-0.5">📌</span>` : `<input onclick="event.stopPropagation()" type="checkbox" ${r.isPaid ? 'checked' : ''} onchange="toggleEntryPaid('${r.id}')" class="w-4 h-4 mt-0.5 rounded accent-[#00994D] shrink-0" />`}
+              ${isCarry ? `<span class="mt-0.5">📌</span>` : `
+                <div onclick="event.stopPropagation()" class="flex flex-col items-center gap-1.5 shrink-0 pt-0.5">
+                  <label class="flex items-center gap-1 text-[10px] text-neutral-500 cursor-pointer" title="Selecionar para ação em lote">
+                    <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)" class="w-3.5 h-3.5 rounded accent-neutral-900 dark:accent-white" />
+                    <span>Lote</span>
+                  </label>
+                  <label class="flex items-center gap-1 text-[10px] text-emerald-700 dark:text-emerald-400 font-semibold cursor-pointer" title="Marcar como pago">
+                    <input type="checkbox" ${r.isPaid ? 'checked' : ''} onchange="toggleEntryPaid('${r.id}')" class="w-3.5 h-3.5 rounded accent-emerald-600" />
+                    <span>Pago</span>
+                  </label>
+                </div>
+              `}
               <div class="min-w-0">
-                <p class="font-bold text-xs text-slate-900 truncate">${r.isRecurring ? '🔁 ' : ''}${r.title} ${r.receiptId ? '📎' : ''}</p>
-                <p class="text-[11px] text-slate-500 mt-0.5">${dateStr} • ${r.accountDisplay}</p>
+                <p class="font-bold text-xs text-neutral-900 dark:text-neutral-100 truncate">${r.isRecurring ? '🔁 ' : ''}${r.title} ${r.receiptId ? '📎' : ''}</p>
+                <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">${dateStr} • ${r.accountDisplay}</p>
               </div>
             </div>
             <div class="text-right shrink-0">
-              <p class="font-extrabold text-xs tabular-nums ${r.income ? 'text-[#00994D]' : 'text-rose-600'}">
+              <p class="font-extrabold text-xs tabular-nums ${r.income ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">
                 ${r.income ? '+' : '-'} ${formatBRL(r.amount)}
               </p>
-              ${showSub ? `<p class="text-[10px] font-bold tabular-nums mt-0.5 ${r.runningSubtotal >= 0 ? 'text-[#003366]' : 'text-rose-700'}">Subtotal: ${formatBRL(r.runningSubtotal)}</p>` : ''}
+              ${showSub ? `<p class="text-[10px] font-bold tabular-nums mt-0.5 ${r.runningSubtotal >= 0 ? 'text-neutral-700 dark:text-neutral-300' : 'text-rose-700 dark:text-rose-400'}">Subtotal: ${formatBRL(r.runningSubtotal)}</p>` : ''}
             </div>
           </div>
         `;
@@ -1498,7 +1812,7 @@
     }
 
     // =========================================================================
-    // CRUD LANÇAMENTOS & MODAL NOVO LANÇAMENTO (RECORRÊNCIA VS PARCELAMENTO)
+    // CRUD LANÇAMENTOS & MODAL NOVO LANÇAMENTO (RECORRÊNCIA, PARCELAMENTO & SÉRIE)
     // =========================================================================
     function toggleEntryPaid(id) {
       const item = getData().entries.find(e => e.id === id);
@@ -1529,12 +1843,12 @@
 
       if (type === 'expense') {
         btnExp.className = 'py-2 rounded-lg font-bold text-xs bg-rose-600 text-white shadow-2xs transition cursor-pointer';
-        btnInc.className = 'py-2 rounded-lg font-bold text-xs text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btnInc.className = 'py-2 rounded-lg font-bold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer';
         optInst.classList.remove('hidden');
         optInst.disabled = false;
       } else {
-        btnInc.className = 'py-2 rounded-lg font-bold text-xs bg-[#00994D] text-white shadow-2xs transition cursor-pointer';
-        btnExp.className = 'py-2 rounded-lg font-bold text-xs text-slate-600 hover:text-slate-900 transition cursor-pointer';
+        btnInc.className = 'py-2 rounded-lg font-bold text-xs bg-emerald-700 text-white shadow-2xs transition cursor-pointer';
+        btnExp.className = 'py-2 rounded-lg font-bold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer';
         if (modeSel.value === 'installment') {
           modeSel.value = 'single';
         }
@@ -1592,6 +1906,7 @@
       document.getElementById('modalPdfLabel').textContent = '📎 Anexar PDF';
       document.getElementById('editEntryId').value = id || '';
       const scheduleBlock = document.getElementById('scheduleBlock');
+      const seriesBlock = document.getElementById('seriesEditScopeBlock');
 
       if (id) {
         const e = getData().entries.find(x => x.id === id);
@@ -1605,6 +1920,13 @@
         document.getElementById('entryAccountInput').value = getEntryCardName(e) || e.launchTypeName || 'Conta Corrente';
         document.getElementById('entryPaidInput').checked = Boolean(e.isPaid);
         scheduleBlock.classList.add('hidden');
+
+        if (e.seriesGroupId) {
+          seriesBlock.classList.remove('hidden');
+          document.getElementById('scopeSingle').checked = true;
+        } else {
+          seriesBlock.classList.add('hidden');
+        }
       } else {
         document.getElementById('entryModalTitle').textContent = 'Novo Lançamento';
         document.getElementById('scheduleModeSelect').value = 'single';
@@ -1617,6 +1939,7 @@
         document.getElementById('recurringMonthsInput').value = 12;
         document.getElementById('installmentCountInput').value = 2;
         scheduleBlock.classList.remove('hidden');
+        seriesBlock.classList.add('hidden');
         onScheduleModeChange();
       }
 
@@ -1669,18 +1992,52 @@
       if (id) {
         const idx = data.entries.findIndex(x => x.id === id);
         if (idx >= 0) {
+          const original = data.entries[idx];
+          const oldDate = appleToDate(original.date);
+          const dateDiffMs = baseDate.getTime() - oldDate.getTime();
+          const editFuture = original.seriesGroupId && document.getElementById('scopeFuture')?.checked;
+
           data.entries[idx] = {
-            ...data.entries[idx],
+            ...original,
             income, amount, title,
             launchTypeName: account,
             category: isCard ? account : '',
             reportCategory: category,
             date: dateToApple(baseDate),
             isPaid,
-            receiptId: attachedReceiptId || data.entries[idx].receiptId
+            receiptId: attachedReceiptId || original.receiptId
           };
+
+          if (editFuture) {
+            let updatedCount = 1;
+            data.entries.forEach((item, i) => {
+              if (i === idx) return;
+              if (item.seriesGroupId === original.seriesGroupId && item.date >= original.date) {
+                const shiftedDate = new Date(appleToDate(item.date).getTime() + dateDiffMs);
+                const hasParcelSuffix = /\(\d+\/\d+\)$/.test(item.title || '');
+                const parcelMatch = (item.title || '').match(/(\(\d+\/\d+\))$/);
+                const nextTitle = (!rawTitle && hasParcelSuffix && parcelMatch)
+                  ? `${title} ${parcelMatch[1]}`
+                  : title;
+
+                data.entries[i] = {
+                  ...item,
+                  income,
+                  amount,
+                  title: nextTitle,
+                  launchTypeName: account,
+                  category: isCard ? account : '',
+                  reportCategory: category,
+                  date: dateToApple(shiftedDate)
+                };
+                updatedCount++;
+              }
+            });
+            showToast(`${updatedCount} lançamento(s) da série atualizados!`);
+          } else {
+            showToast('Lançamento atualizado com sucesso!');
+          }
         }
-        showToast('Lançamento atualizado com sucesso!');
       } else {
         const scheduleMode = document.getElementById('scheduleModeSelect').value;
         const isRecurring = scheduleMode === 'recurring';
@@ -1750,13 +2107,13 @@
       document.getElementById('drawerTitle').textContent = e.title || accDisplay;
       const amtEl = document.getElementById('drawerAmount');
       amtEl.textContent = `${e.income ? '+' : '-'} ${formatBRL(e.amount)}`;
-      amtEl.className = `text-2xl font-extrabold tabular-nums ${e.income ? 'text-[#00994D]' : 'text-rose-600'}`;
+      amtEl.className = `text-2xl font-extrabold tabular-nums ${e.income ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`;
 
       const statusBtn = document.getElementById('drawerTogglePaidBtn');
       statusBtn.textContent = e.isPaid ? '✓ Pago' : '⏳ A Pagar';
       statusBtn.className = e.isPaid
-        ? 'px-3.5 py-2 rounded-xl font-bold text-xs bg-[#00994D] text-white cursor-pointer'
-        : 'px-3.5 py-2 rounded-xl font-bold text-xs bg-amber-500 text-white cursor-pointer';
+        ? 'px-3.5 py-2 rounded-xl font-bold text-xs bg-emerald-700 text-white cursor-pointer'
+        : 'px-3.5 py-2 rounded-xl font-bold text-xs bg-amber-600 text-white cursor-pointer';
       statusBtn.onclick = () => {
         toggleEntryPaid(id);
         openEntryDrawer(id);
@@ -1771,16 +2128,16 @@
       const rec = (getData().receipts || []).find(r => r.id === e.receiptId || r.linkedEntryId === id);
       if (rec) {
         recBox.innerHTML = `
-          <div class="flex items-center justify-between bg-white p-3 rounded-xl border border-emerald-200">
+          <div class="flex items-center justify-between bg-white dark:bg-neutral-900 p-3 rounded-xl border border-neutral-200 dark:border-neutral-800">
             <div class="min-w-0">
-              <p class="font-bold text-slate-800 truncate">📄 ${rec.name}</p>
-              <p class="text-[10px] text-slate-400">${rec.size} • Salvo no Drive</p>
+              <p class="font-bold text-neutral-800 dark:text-neutral-200 truncate">📄 ${rec.name}</p>
+              <p class="text-[10px] text-neutral-400">${rec.size} • Salvo no Drive</p>
             </div>
-            <button onclick="openPdfViewer('${rec.id}')" class="px-3 py-1.5 rounded-lg bg-[#004A8F] text-white font-bold text-[11px] cursor-pointer">Abrir</button>
+            <button onclick="openPdfViewer('${rec.id}')" class="px-3 py-1.5 rounded-lg bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 font-bold text-[11px] cursor-pointer">Abrir</button>
           </div>
         `;
       } else {
-        recBox.innerHTML = `<p class="text-[11px] text-slate-400">Nenhum comprovante PDF vinculado a este lançamento.</p>`;
+        recBox.innerHTML = `<p class="text-[11px] text-neutral-400">Nenhum comprovante PDF vinculado a este lançamento.</p>`;
       }
 
       document.getElementById('drawerDeleteBtn').onclick = () => deleteSingleEntry(id);
@@ -1858,37 +2215,37 @@
         const hasAlias = card.alias && card.alias.trim();
 
         return `
-          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 border-t-4 border-t-[#004A8F] shadow-2xs flex flex-col justify-between space-y-4">
+          <div class="bg-white dark:bg-neutral-900 p-5 rounded-2xl border border-neutral-200 dark:border-neutral-800 border-t-4 border-t-neutral-800 dark:border-t-neutral-200 shadow-2xs flex flex-col justify-between space-y-4">
             <div>
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <h3 class="font-extrabold text-[#003366] text-sm truncate">💳 ${hasAlias ? card.alias.trim() : card.name}</h3>
-                  ${hasAlias ? `<span class="inline-block text-[10px] font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full mt-0.5">${card.name}</span>` : ''}
-                  <p class="text-[11px] text-slate-400 mt-1">Fecha dia ${card.closingDay} • Vence dia ${card.dueDay}</p>
+                  <h3 class="font-extrabold text-neutral-900 dark:text-neutral-100 text-sm truncate">💳 ${hasAlias ? card.alias.trim() : card.name}</h3>
+                  ${hasAlias ? `<span class="inline-block text-[10px] font-semibold bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 px-2 py-0.5 rounded-full mt-0.5">${card.name}</span>` : ''}
+                  <p class="text-[11px] text-neutral-400 mt-1">Fecha dia ${card.closingDay} • Vence dia ${card.dueDay}</p>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                  <button onclick="openCardModal('${card.id}')" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs cursor-pointer" title="Editar cartão">✏️</button>
-                  <button onclick="openCardAdjustModal('${card.name}')" class="px-2.5 py-1.5 rounded-xl bg-[#EBF3FA] hover:bg-[#004A8F] text-[#004A8F] hover:text-white font-bold text-xs transition cursor-pointer">
+                  <button onclick="openCardModal('${card.id}')" class="p-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-200 dark:hover:bg-neutral-700 text-neutral-700 dark:text-neutral-200 text-xs cursor-pointer" title="Editar cartão">✏️</button>
+                  <button onclick="openCardAdjustModal('${card.name}')" class="px-2.5 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-900 dark:hover:bg-white text-neutral-900 dark:text-neutral-100 hover:text-white dark:hover:text-neutral-950 font-bold text-xs transition cursor-pointer">
                     Ajustar
                   </button>
                 </div>
               </div>
 
               <div class="mt-4">
-                <span class="text-[11px] text-slate-400">Fatura líquida no período</span>
-                <p class="text-2xl font-extrabold text-[#003366] tabular-nums">${formatBRL(netInvoice)}</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">${cardEntries.length} lançamento(s)</p>
+                <span class="text-[11px] text-neutral-400">Fatura líquida no período</span>
+                <p class="text-2xl font-extrabold text-neutral-900 dark:text-neutral-100 tabular-nums">${formatBRL(netInvoice)}</p>
+                <p class="text-[11px] text-neutral-400 mt-0.5">${cardEntries.length} lançamento(s)</p>
               </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-100">
-              <div class="flex justify-between text-[11px] text-slate-500 mb-1.5">
+            <div class="pt-3 border-t border-neutral-100 dark:border-neutral-800">
+              <div class="flex justify-between text-[11px] text-neutral-500 dark:text-neutral-400 mb-1.5">
                 <span>${limit > 0 ? `Disponível: ${formatBRL(available)}` : 'Sem limite definido'}</span>
                 ${limit > 0 ? `<span class="font-bold">${pct}% de ${formatBRL(limit)}</span>` : ''}
               </div>
               ${limit > 0 ? `
-                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div class="h-full ${pct > 85 ? 'bg-rose-500' : pct > 60 ? 'bg-[#FDB913]' : 'bg-[#00994D]'}" style="width: ${pct}%"></div>
+                <div class="w-full h-2 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+                  <div class="h-full ${pct > 85 ? 'bg-rose-500' : pct > 60 ? 'bg-amber-500' : 'bg-emerald-600'}" style="width: ${pct}%"></div>
                 </div>
               ` : ''}
             </div>
@@ -1952,10 +2309,17 @@
               if (e.launchTypeName === oldName) e.launchTypeName = name;
               if (e.category === oldName) e.category = name;
             });
+            data.launchTypes.forEach(lt => {
+              if (lt.name === oldName) lt.name = name;
+              if (lt.creditCardName === oldName) lt.creditCardName = name;
+            });
           }
         }
       } else {
         data.creditCards.push({ id: generateUUID(), name, alias, limitAmount, closingDay, dueDay });
+        if (!data.launchTypes.some(lt => lt.name === name)) {
+          data.launchTypes.push({ name, creditCardName: name, isCredit: false });
+        }
       }
 
       saveDB();
@@ -1999,12 +2363,12 @@
       const btnAdd = document.getElementById('btnAdjustAdd');
       const btnRef = document.getElementById('btnAdjustRefund');
       if (mode === 'add') {
-        btnAdd.className = 'py-2 rounded-lg font-bold text-xs bg-[#004A8F] text-white cursor-pointer';
-        btnRef.className = 'py-2 rounded-lg font-bold text-xs text-slate-600 cursor-pointer';
+        btnAdd.className = 'py-2 rounded-lg font-bold text-xs bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 cursor-pointer';
+        btnRef.className = 'py-2 rounded-lg font-bold text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer';
         document.getElementById('adjustCardDesc').value = `Lançamento avulso — ${formatCardLabel(cardName)}`;
       } else {
-        btnRef.className = 'py-2 rounded-lg font-bold text-xs bg-[#00994D] text-white cursor-pointer';
-        btnAdd.className = 'py-2 rounded-lg font-bold text-xs text-slate-600 cursor-pointer';
+        btnRef.className = 'py-2 rounded-lg font-bold text-xs bg-emerald-700 text-white cursor-pointer';
+        btnAdd.className = 'py-2 rounded-lg font-bold text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer';
         document.getElementById('adjustCardDesc').value = `Estorno — ${formatCardLabel(cardName)}`;
       }
     }
@@ -2080,7 +2444,7 @@
       });
 
       if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full bg-white p-10 rounded-2xl border border-slate-200/80 text-center text-xs text-slate-400">Nenhum comprovante PDF neste filtro.</div>`;
+        grid.innerHTML = `<div class="col-span-full bg-white dark:bg-neutral-900 p-10 rounded-2xl border border-neutral-200 dark:border-neutral-800 text-center text-xs text-neutral-400">Nenhum comprovante PDF neste filtro.</div>`;
         return;
       }
 
@@ -2089,30 +2453,30 @@
       grid.innerHTML = list.map(rec => {
         const linkedEntry = (data.entries || []).find(e => e.id === rec.linkedEntryId);
         return `
-          <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-3 text-xs">
+          <div class="bg-white dark:bg-neutral-900 p-4 rounded-2xl border border-neutral-200 dark:border-neutral-800 shadow-2xs flex flex-col justify-between space-y-3 text-xs">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <p class="font-bold text-slate-900 truncate">📄 ${rec.name}</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">${rec.size} • ${rec.uploadedAt}</p>
+                <p class="font-bold text-neutral-900 dark:text-neutral-100 truncate">📄 ${rec.name}</p>
+                <p class="text-[11px] text-neutral-400 mt-0.5">${rec.size} • ${rec.uploadedAt}</p>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${linkedEntry ? 'bg-[#E6F5ED] text-[#007A3D]' : 'bg-amber-50 text-amber-700'}">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${linkedEntry ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'}">
                 ${linkedEntry ? 'Vinculado' : 'Pendente'}
               </span>
             </div>
 
-            <div class="pt-2 border-t border-slate-100">
-              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Vincular a lançamento:</label>
-              <select onchange="linkReceiptToEntry('${rec.id}', this.value)" class="w-full px-2.5 py-1.5 border border-slate-200 rounded-lg bg-slate-50 text-xs">
+            <div class="pt-2 border-t border-neutral-100 dark:border-neutral-800">
+              <label class="block text-[10px] font-bold text-neutral-400 uppercase mb-1">Vincular a lançamento:</label>
+              <select onchange="linkReceiptToEntry('${rec.id}', this.value)" class="w-full px-2.5 py-1.5 border border-neutral-300 dark:border-neutral-700 rounded-lg bg-neutral-50 dark:bg-neutral-950 text-neutral-900 dark:text-neutral-100 text-xs">
                 <option value="">— Sem vínculo —</option>
                 ${monthEntries.map(e => `<option value="${e.id}" ${e.id === rec.linkedEntryId ? 'selected' : ''}>${e.title || e.launchTypeName} (${formatBRL(e.amount)})</option>`).join('')}
               </select>
             </div>
 
             <div class="flex items-center justify-between pt-1">
-              <button onclick="openPdfViewer('${rec.id}')" class="px-3 py-1.5 rounded-lg bg-[#EBF3FA] hover:bg-[#004A8F] text-[#004A8F] hover:text-white font-bold text-[11px] transition cursor-pointer">
+              <button onclick="openPdfViewer('${rec.id}')" class="px-3 py-1.5 rounded-lg bg-neutral-100 dark:bg-neutral-800 hover:bg-neutral-900 dark:hover:bg-white text-neutral-900 dark:text-neutral-100 hover:text-white dark:hover:text-neutral-950 font-bold text-[11px] transition cursor-pointer">
                 Visualizar PDF
               </button>
-              <button onclick="deleteReceipt('${rec.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer" title="Excluir PDF">🗑️</button>
+              <button onclick="deleteReceipt('${rec.id}')" class="p-1.5 text-neutral-400 hover:text-rose-600 cursor-pointer" title="Excluir PDF">🗑️</button>
             </div>
           </div>
         `;
@@ -2152,13 +2516,13 @@
       document.getElementById('pdfViewerMeta').textContent = `Tamanho: ${rec.size} • Enviado em ${rec.uploadedAt}`;
       const body = document.getElementById('pdfViewerBody');
       if (rec.dataUrl) {
-        body.innerHTML = `<iframe src="${rec.dataUrl}" class="w-full h-full rounded-xl border border-slate-200"></iframe>`;
+        body.innerHTML = `<iframe src="${rec.dataUrl}" class="w-full h-full rounded-xl border border-neutral-200 dark:border-neutral-800"></iframe>`;
       } else {
         body.innerHTML = `
-          <div class="text-center space-y-2 p-8 bg-white rounded-2xl border border-slate-200 max-w-md">
+          <div class="text-center space-y-2 p-8 bg-white dark:bg-neutral-900 rounded-2xl border border-neutral-200 dark:border-neutral-800 max-w-md">
             <p class="text-3xl">📄</p>
-            <p class="font-bold text-slate-800 text-sm">${rec.name}</p>
-            <p class="text-xs text-slate-500">Documento demonstrativo salvo na pasta do Google Drive.</p>
+            <p class="font-bold text-neutral-800 dark:text-neutral-200 text-sm">${rec.name}</p>
+            <p class="text-xs text-neutral-500">Documento demonstrativo salvo na pasta do Google Drive.</p>
           </div>
         `;
       }
@@ -2176,6 +2540,7 @@
     // =========================================================================
     function renderReports() {
       const data = getData();
+      const isDark = document.documentElement.classList.contains('dark');
       const realEntries = (data.entries || []).filter(e => !isAccountingAdjustment(e));
       const periodEntries = realEntries.filter(e => selectedMonthKey === 'all' || getLocalYM(appleToDate(e.date)) === selectedMonthKey);
 
@@ -2225,7 +2590,7 @@
 
       const savEl = document.getElementById('repSavingsRate');
       savEl.textContent = `${savRate.toFixed(1)}%`;
-      savEl.className = `text-xl font-extrabold tabular-nums mt-1 ${savRate >= 0 ? 'text-[#00994D]' : 'text-rose-600'}`;
+      savEl.className = `text-xl font-extrabold tabular-nums mt-1 ${savRate >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`;
       document.getElementById('repSavingsDesc').textContent = `Saldo real: ${formatBRL(inc - exp)}`;
 
       document.getElementById('repCardShare').textContent = `${cardShare.toFixed(1)}%`;
@@ -2245,16 +2610,19 @@
             return `
               <div>
                 <div class="flex items-center justify-between text-xs mb-1">
-                  <span class="font-bold text-slate-800">${idx + 1}. ${cat}</span>
-                  <span class="tabular-nums font-extrabold text-slate-900">${formatBRL(val)} <span class="font-normal text-slate-400">(${pct.toFixed(1)}%)</span></span>
+                  <span class="font-bold text-neutral-800 dark:text-neutral-200">${idx + 1}. ${cat}</span>
+                  <span class="tabular-nums font-extrabold text-neutral-900 dark:text-neutral-100">${formatBRL(val)} <span class="font-normal text-neutral-400">(${pct.toFixed(1)}%)</span></span>
                 </div>
-                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                  <div class="h-full ${idx === 0 ? 'bg-[#004A8F]' : 'bg-[#00994D]'} rounded-full" style="width: ${Math.min(100, pct)}%"></div>
+                <div class="w-full h-2 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+                  <div class="h-full ${idx === 0 ? (isDark ? 'bg-neutral-200' : 'bg-neutral-800') : 'bg-emerald-600'} rounded-full" style="width: ${Math.min(100, pct)}%"></div>
                 </div>
               </div>
             `;
           }).join('')
-        : `<p class="text-xs text-slate-400 py-8 text-center">Sem despesas reais neste período.</p>`;
+        : `<p class="text-xs text-neutral-400 py-8 text-center">Sem despesas reais neste período.</p>`;
+
+      const textColor = isDark ? '#d4d4d4' : '#404040';
+      const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
 
       const sortedPay = Object.entries(byPay).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
       if (chartPaymentInst) chartPaymentInst.destroy();
@@ -2264,16 +2632,18 @@
           labels: sortedPay.map(x => x[0]),
           datasets: [{
             data: sortedPay.map(x => x[1]),
-            backgroundColor: ['#004A8F', '#00994D', '#FDB913', '#0072CE', '#10B981', '#003366', '#64748B'],
+            backgroundColor: isDark
+              ? ['#e5e5e5', '#10b981', '#f59e0b', '#a3a3a3', '#34d399', '#737373', '#525252']
+              : ['#262626', '#059669', '#d97706', '#525252', '#10b981', '#737373', '#a3a3a3'],
             borderWidth: 2,
-            borderColor: '#ffffff'
+            borderColor: isDark ? '#171717' : '#ffffff'
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           cutout: '62%',
-          plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } }
+          plugins: { legend: { position: 'right', labels: { color: textColor, font: { size: 11 } } } }
         }
       });
 
@@ -2307,31 +2677,128 @@
         data: {
           labels,
           datasets: [
-            { type: 'line', label: 'Resultado Líquido', data: netArr, borderColor: '#004A8F', backgroundColor: '#004A8F', borderWidth: 2.5, tension: 0.3 },
-            { label: 'Receitas Reais', data: incArr, backgroundColor: '#00994D', borderRadius: 6 },
-            { label: 'Despesas Reais', data: expArr, backgroundColor: '#E11D48', borderRadius: 6 }
+            { type: 'line', label: 'Resultado Líquido', data: netArr, borderColor: isDark ? '#f5f5f5' : '#171717', backgroundColor: isDark ? '#f5f5f5' : '#171717', borderWidth: 2.5, tension: 0.3 },
+            { label: 'Receitas Reais', data: incArr, backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Despesas Reais', data: expArr, backgroundColor: '#e11d48', borderRadius: 6 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           interaction: { mode: 'index', intersect: false },
-          scales: { y: { beginAtZero: true } }
+          plugins: { legend: { labels: { color: textColor } } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+            y: { beginAtZero: true, ticks: { color: textColor }, grid: { color: gridColor } }
+          }
         }
       });
     }
 
     // =========================================================================
-    // 9. CATEGORIAS & MANUTENÇÃO SEGURA DE DADOS (TRIPLA CONFIRMAÇÃO)
+    // 9. CONTAS/AJUSTES, CATEGORIAS & MANUTENÇÃO SEGURA DE DADOS
     // =========================================================================
     function renderSettings() {
-      const cats = getData().productCategories || [];
+      const data = getData();
+      const cardNames = new Set((data.creditCards || []).map(c => c.name));
+      const accounts = getAllAccountOptions();
+
+      document.getElementById('accountsList').innerHTML = accounts.map(acc => {
+        const isCard = cardNames.has(acc);
+        const isProtected = acc === 'Lançamento Contábil';
+        const badge = isCard
+          ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-semibold">Cartão</span>`
+          : (isProtected
+            ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-semibold">Ajuste</span>`
+            : `<span class="text-[10px] px-2 py-0.5 rounded-full bg-neutral-200 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300 font-semibold">Conta/Meio</span>`);
+
+        return `
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-950 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-bold text-neutral-900 dark:text-neutral-100 truncate">${isCard ? `💳 ${formatCardLabel(acc)}` : acc}</span>
+              ${badge}
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="renameAccountOption('${acc.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 cursor-pointer" title="Editar nome">✏️</button>
+              ${!isProtected ? `<button onclick="removeAccountOption('${acc.replace(/'/g, "\\'")}')" class="p-1.5 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 cursor-pointer" title="Remover opção">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const cats = data.productCategories || [];
       document.getElementById('categoriesList').innerHTML = cats.map(c => `
-        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#EBF3FA] text-[#003366] text-xs font-bold">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 text-xs font-bold">
           <span>${c}</span>
-          <button onclick="removeCategory('${c.replace(/'/g, "\\'")}')" class="text-rose-500 hover:text-rose-700 cursor-pointer" title="Remover">✕</button>
+          <button onclick="removeCategory('${c.replace(/'/g, "\\'")}')" class="text-rose-600 dark:text-rose-400 hover:text-rose-800 cursor-pointer" title="Remover">✕</button>
         </span>
       `).join('');
+    }
+
+    function addAccountOption(ev) {
+      ev.preventDefault();
+      const input = document.getElementById('newAccountNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const data = getData();
+      const existing = getAllAccountOptions();
+      if (!existing.includes(name)) {
+        data.launchTypes.push({ name, isCredit: false });
+        saveDB();
+        populateDropdowns();
+        renderSettings();
+        showToast(`Opção "${name}" adicionada!`);
+      } else {
+        showToast('Essa opção já existe.');
+      }
+      input.value = '';
+    }
+
+    function renameAccountOption(oldName) {
+      const nextRaw = prompt(`Novo nome para "${oldName}":`, oldName);
+      if (nextRaw === null) return;
+      const newName = nextRaw.trim();
+      if (!newName || newName === oldName) return;
+
+      const data = getData();
+      const existing = getAllAccountOptions();
+      if (existing.includes(newName)) {
+        showToast('Já existe uma opção com esse nome.');
+        return;
+      }
+
+      data.launchTypes.forEach(lt => {
+        if (lt.name === oldName) lt.name = newName;
+        if (lt.creditCardName === oldName) lt.creditCardName = newName;
+      });
+      if (!data.launchTypes.some(lt => lt.name === newName)) {
+        data.launchTypes.push({ name: newName, isCredit: false });
+      }
+
+      (data.creditCards || []).forEach(c => {
+        if (c.name === oldName) c.name = newName;
+      });
+
+      (data.entries || []).forEach(e => {
+        if (e.launchTypeName === oldName) e.launchTypeName = newName;
+        if (e.category === oldName) e.category = newName;
+      });
+
+      saveDB();
+      populateDropdowns();
+      renderAll();
+      showToast(`"${oldName}" atualizado para "${newName}".`);
+    }
+
+    function removeAccountOption(name) {
+      const data = getData();
+      data.launchTypes = (data.launchTypes || []).filter(lt => lt.name !== name);
+      data.creditCards = (data.creditCards || []).filter(c => c.name !== name);
+      saveDB();
+      populateDropdowns();
+      renderSettings();
+      showToast(`Opção "${name}" removida.`);
     }
 
     function addCategory(ev) {
@@ -2434,26 +2901,59 @@
     }
 
     // =========================================================================
-    // IMPORTAR / EXPORTAR & GOOGLE DRIVE MANUAL (BAIXAR / ENVIAR)
+    // IMPORTAR / EXPORTAR LOCAL & GOOGLE DRIVE MANUAL (BAIXAR / ENVIAR)
     // =========================================================================
-    function toggleIoDropdown() {
-      document.getElementById('ioDropdownMenu').classList.toggle('hidden');
+    function applyImportedDatabase(parsed, toastMsg) {
+      if (!Array.isArray(parsed.profiles[0].data.receipts)) {
+        parsed.profiles[0].data.receipts = [];
+      }
+      if (!Array.isArray(parsed.profiles[0].data.launchTypes)) {
+        parsed.profiles[0].data.launchTypes = [];
+      }
+      if (!parsed.dbUpdatedAt) {
+        const inferred = getDbDate(parsed) || new Date();
+        parsed.dbUpdatedAt = inferred.toISOString();
+      }
+      db = parsed;
+      saveDB(false);
+      initApp();
+      showToast(toastMsg);
     }
-    function closeIoDropdown() {
-      document.getElementById('ioDropdownMenu').classList.add('hidden');
+
+    function checkAndApplyIncomingDatabase(incomingDb, sourceLabel, toastMsg) {
+      const currentDt = getDbDate(db);
+      const incomingDt = getDbDate(incomingDb);
+      const isOlder = Boolean(currentDt && (!incomingDt || incomingDt.getTime() < currentDt.getTime()));
+
+      if (isOlder) {
+        const currentStr = formatDDMMYYYY(currentDt);
+        const incomingStr = incomingDt ? formatDDMMYYYY(incomingDt) : 'data não informada';
+        openCustomConfirm(
+          '⚠️ Banco de Dados Mais Antigo',
+          `O banco de dados de ${sourceLabel} é de ${incomingStr}, que é mais antigo que o banco atual (de ${currentStr}). Deseja substituir mesmo assim?`,
+          false,
+          () => applyImportedDatabase(incomingDb, toastMsg)
+        );
+        return;
+      }
+
+      applyImportedDatabase(incomingDb, toastMsg);
     }
 
     function exportJsonBackup() {
       const now = new Date();
-      const fname = `terra_fin_${formatInputDate(now)}.json`;
-      const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+      const payload = { ...db, dbUpdatedAt: now.toISOString() };
+      db.dbUpdatedAt = payload.dbUpdatedAt;
+      saveDB(false);
+      const fname = `mapa_financeiro_${formatInputDate(now)}.json`;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = fname;
       a.click();
       URL.revokeObjectURL(url);
-      showToast(`Backup exportado: ${fname}`);
+      showToast(`Banco exportado: ${fname}`);
     }
 
     function exportCsvMonth() {
@@ -2471,7 +2971,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `terra_fin_${selectedMonthKey}.csv`;
+      a.download = `mapa_financeiro_${selectedMonthKey}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast('Planilha CSV exportada!');
@@ -2485,13 +2985,14 @@
         try {
           const parsed = JSON.parse(res.target.result);
           if (parsed?.format === 'CapivaraControladoraProfiles' && Array.isArray(parsed.profiles)) {
-            if (!Array.isArray(parsed.profiles[0].data.receipts)) {
-              parsed.profiles[0].data.receipts = [];
+            if (!parsed.dbUpdatedAt && file.lastModified) {
+              parsed.dbUpdatedAt = new Date(file.lastModified).toISOString();
             }
-            db = parsed;
-            saveDB();
-            initApp();
-            showToast(`Banco importado: ${getData().entries.length} lançamentos!`);
+            checkAndApplyIncomingDatabase(
+              parsed,
+              `arquivo local "${file.name}"`,
+              `Banco importado: ${parsed.profiles[0].data.entries.length} lançamentos!`
+            );
           } else {
             showToast('Formato JSON não reconhecido.');
           }
@@ -2505,7 +3006,7 @@
 
     function openDriveModal() {
       document.getElementById('driveClientIdInput').value = drivePrefs.clientId || DEFAULT_CLIENT_ID;
-      document.getElementById('driveFileNameInput').value = drivePrefs.fileName || 'terra_financial_manager_db.json';
+      document.getElementById('driveFileNameInput').value = drivePrefs.fileName || 'mapa_financeiro_db.json';
       document.getElementById('driveModal').classList.remove('hidden');
       document.getElementById('driveModal').classList.add('flex');
     }
@@ -2519,13 +3020,13 @@
       const cidEl = document.getElementById('driveClientIdInput');
       const fnEl = document.getElementById('driveFileNameInput');
       if (cidEl) drivePrefs.clientId = (cidEl.value || '').trim() || DEFAULT_CLIENT_ID;
-      if (fnEl) drivePrefs.fileName = (fnEl.value || '').trim() || 'terra_financial_manager_db.json';
+      if (fnEl) drivePrefs.fileName = (fnEl.value || '').trim() || 'mapa_financeiro_db.json';
       localStorage.setItem(DRIVE_KEY, JSON.stringify(drivePrefs));
     }
 
     function getCachedToken() {
       try {
-        const raw = localStorage.getItem(TOKEN_CACHE_KEY);
+        const raw = localStorage.getItem(TOKEN_CACHE_KEY) || localStorage.getItem('terra_financial_gtoken_v1');
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (parsed.token && parsed.expiresAt && Date.now() < parsed.expiresAt - 60000) {
@@ -2544,8 +3045,8 @@
 
     function setDriveConnectedUI(connected) {
       document.getElementById('headerSyncSub').textContent = connected
-        ? `Sessão Google ativa (1h) • ${drivePrefs.fileName}`
-        : 'Gestão Financeira Pessoal & Cartões';
+        ? `• Sessão Google ativa (1h) • ${drivePrefs.fileName}`
+        : '• Gestão Financeira Pessoal & Cartões';
     }
 
     function ensureGoogleToken(afterAuthCallback) {
@@ -2585,7 +3086,7 @@
     }
 
     async function findDriveFile(token) {
-      const safeName = String(drivePrefs.fileName || 'terra_financial_manager_db.json').replace(/'/g, "\\'");
+      const safeName = String(drivePrefs.fileName || 'mapa_financeiro_db.json').replace(/'/g, "\\'");
       const q = encodeURIComponent(`name='${safeName}' and trashed=false`);
       const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
         headers: { Authorization: `Bearer ${token}` }
@@ -2626,13 +3127,14 @@
           }
           const remote = await res.json();
           if (remote?.format === 'CapivaraControladoraProfiles' && Array.isArray(remote.profiles)) {
-            if (!Array.isArray(remote.profiles[0].data.receipts)) {
-              remote.profiles[0].data.receipts = [];
+            if (!remote.dbUpdatedAt && file.modifiedTime) {
+              remote.dbUpdatedAt = file.modifiedTime;
             }
-            db = remote;
-            saveDB();
-            initApp();
-            showToast('Dados baixados do Google Drive com sucesso!');
+            checkAndApplyIncomingDatabase(
+              remote,
+              'Google Drive',
+              'Dados baixados do Google Drive com sucesso!'
+            );
           } else {
             showToast('Formato do arquivo no Drive inválido.');
           }
@@ -2650,7 +3152,7 @@
         isDriveBusy = true;
         try {
           showToast('Enviando dados para o Google Drive...');
-          saveDB();
+          saveDB(true);
           const existing = await findDriveFile(token);
           if (!googleAccessToken) {
             isDriveBusy = false;
@@ -2658,7 +3160,7 @@
             return;
           }
           const metadata = { name: drivePrefs.fileName, mimeType: 'application/json' };
-          const boundary = '-------tfm_sync_boundary';
+          const boundary = '-------mf_sync_boundary';
           const body =
             `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
             `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(db, null, 2)}\r\n` +
@@ -2690,6 +3192,15 @@
     }
 
     function initApp() {
+      const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+      applyThemeMode(savedTheme);
+
+      const iconUrl = createMapaFinanceiroIconDataUrl();
+      document.getElementById('appLogoImg').src = iconUrl;
+      document.getElementById('faviconLink').href = iconUrl;
+
+      updateDbDateHeader();
+
       const cached = getCachedToken();
       if (cached) {
         googleAccessToken = cached;
