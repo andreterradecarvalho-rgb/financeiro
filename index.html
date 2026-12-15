@@ -109,7 +109,7 @@
         </div>
 
         <!-- Botão Padrão Oficial Google -->
-        <button id="btnGoogleLogin" onclick="triggerGoogleSignIn()" class="h-9 px-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs inline-flex items-center gap-2 text-xs font-semibold transition cursor-pointer" title="Conectar com Google Drive">
+        <button id="btnGoogleLogin" onclick="triggerGoogleSignIn(false)" class="h-9 px-3.5 rounded-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-xs inline-flex items-center gap-2 text-xs font-semibold transition cursor-pointer" title="Conectar com Google Drive">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
@@ -737,7 +737,7 @@
           <input type="text" id="driveFileNameInput" oninput="saveDrivePrefs()" value="terra_financial_db.json" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl font-mono text-[11px]" />
         </div>
         <div class="flex flex-wrap items-center gap-2 pt-2">
-          <button onclick="triggerGoogleSignIn()" class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold cursor-pointer">🔐 Autenticar Google</button>
+          <button onclick="triggerGoogleSignIn(false)" class="px-4 py-2 rounded-xl bg-[#004A8F] hover:bg-[#003366] text-white font-bold cursor-pointer">🔐 Autenticar Google</button>
           <button onclick="pullFromGoogleDrive()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 font-bold text-slate-700 cursor-pointer">⬇️ Baixar do Drive</button>
           <button onclick="pushToGoogleDrive()" class="px-4 py-2 rounded-xl bg-[#00994D] hover:bg-[#007A3D] text-white font-bold cursor-pointer">⬆️ Salvar no Drive</button>
         </div>
@@ -787,6 +787,7 @@
     const APPLE_EPOCH_OFFSET = 978307200;
     const STORAGE_KEY = 'terra_financial_manager_v1';
     const DRIVE_KEY = 'terra_financial_drive_v1';
+    const DEFAULT_CLIENT_ID = '658179598980-2ef303d9ng03i2k3ukjbp9l0fk8td4cd.apps.googleusercontent.com';
 
     function appleToDate(sec) {
       if (typeof sec !== 'number' || isNaN(sec)) return new Date();
@@ -953,9 +954,23 @@
       return buildDefaultDB();
     }
 
+    function loadDrivePrefs() {
+      try {
+        const raw = localStorage.getItem(DRIVE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          clientId: (parsed.clientId && parsed.clientId.trim()) ? parsed.clientId.trim() : DEFAULT_CLIENT_ID,
+          fileName: (parsed.fileName && parsed.fileName.trim()) ? parsed.fileName.trim() : 'terra_financial_db.json'
+        };
+      } catch (e) {
+        return { clientId: DEFAULT_CLIENT_ID, fileName: 'terra_financial_db.json' };
+      }
+    }
+
     let db = loadDB();
-let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"658179598980-2ef303d9ng03i2k3ukjbp9l0fk8td4cd.apps.googleusercontent.com","fileName":"terra_financial_manager_db.json"}');
-    let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"658179598980-2ef303d9ng03i2k3ukjbp9l0fk8td4cd.apps.googleusercontent.com","fileName":"terra_financial_manager_db.json"}');
+    let drivePrefs = loadDrivePrefs();
+    localStorage.setItem(DRIVE_KEY, JSON.stringify(drivePrefs));
+
     let selectedMonthKey = getLocalYM(new Date());
     let currentTab = 'timeline';
     let sortField = 'date';
@@ -968,6 +983,7 @@ let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"658
     let chartPaymentInst = null;
     let googleAccessToken = null;
     let tokenClient = null;
+    let autoSyncStarted = false;
 
     function getData() {
       return db.profiles[0].data;
@@ -1592,7 +1608,6 @@ let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"658
       const account = document.getElementById('entryAccountInput').value;
       const isPaid = document.getElementById('entryPaidInput').checked;
 
-      // Descrição opcional
       const title = rawTitle || (
         account === 'Lançamento Contábil'
           ? 'Ajuste Contábil de Saldo'
@@ -2336,7 +2351,6 @@ let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"658
       );
     }
 
-    // Modal de Confirmação Customizado
     let _confirmCallback = null;
     function openCustomConfirm(title, message, requireKeyword, onConfirm) {
       document.getElementById('confirmModalTitle').textContent = title;
@@ -2366,7 +2380,7 @@ let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"658
     }
 
     // =========================================================================
-    // IMPORTAR / EXPORTAR & GOOGLE DRIVE
+    // IMPORTAR / EXPORTAR & GOOGLE DRIVE (COM BUSCA AUTOMÁTICA AO ABRIR)
     // =========================================================================
     function toggleIoDropdown() {
       document.getElementById('ioDropdownMenu').classList.toggle('hidden');
@@ -2436,7 +2450,7 @@ let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"658
     }
 
     function openDriveModal() {
-      document.getElementById('driveClientIdInput').value = drivePrefs.clientId || '';
+      document.getElementById('driveClientIdInput').value = drivePrefs.clientId || DEFAULT_CLIENT_ID;
       document.getElementById('driveFileNameInput').value = drivePrefs.fileName || 'terra_financial_db.json';
       document.getElementById('driveModal').classList.remove('hidden');
       document.getElementById('driveModal').classList.add('flex');
@@ -2448,65 +2462,110 @@ let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"658
     }
 
     function saveDrivePrefs() {
-      drivePrefs.clientId = document.getElementById('driveClientIdInput').value.trim();
-      drivePrefs.fileName = document.getElementById('driveFileNameInput').value.trim() || 'terra_financial_db.json';
+      const cidEl = document.getElementById('driveClientIdInput');
+      const fnEl = document.getElementById('driveFileNameInput');
+      if (cidEl) drivePrefs.clientId = (cidEl.value || '').trim() || DEFAULT_CLIENT_ID;
+      if (fnEl) drivePrefs.fileName = (fnEl.value || '').trim() || 'terra_financial_db.json';
       localStorage.setItem(DRIVE_KEY, JSON.stringify(drivePrefs));
     }
 
-    function triggerGoogleSignIn() {
+    function setDriveConnectedUI(connected) {
+      document.getElementById('btnGoogleLogin').classList.toggle('hidden', connected);
+      document.getElementById('btnGoogleConnected').classList.toggle('hidden', !connected);
+      document.getElementById('headerSyncSub').textContent = connected
+        ? `Drive: ${drivePrefs.fileName}`
+        : 'Gestão Financeira Pessoal & Cartões';
+    }
+
+    function triggerGoogleSignIn(silent = false, afterAuthCallback = null) {
       saveDrivePrefs();
-      if (!drivePrefs.clientId) {
-        openDriveModal();
-        showToast('Informe seu Google OAuth Client ID para conectar.');
+      const clientId = drivePrefs.clientId || DEFAULT_CLIENT_ID;
+      if (!clientId) {
+        if (!silent) {
+          openDriveModal();
+          showToast('Informe seu Google OAuth Client ID para conectar.');
+        }
         return;
       }
       if (!window.google?.accounts?.oauth2) {
-        showToast('Abra via http://localhost ou HTTPS para autenticar com Google.');
+        if (!silent) showToast('Abra via http://localhost ou HTTPS para autenticar com Google.');
         return;
       }
+
       tokenClient = google.accounts.oauth2.initTokenClient({
-        client_id: drivePrefs.clientId,
+        client_id: clientId,
         scope: 'https://www.googleapis.com/auth/drive.file',
-        callback: (resp) => {
-          if (resp.error) { showToast('Erro Google OAuth.'); return; }
+        prompt: silent ? '' : 'select_account',
+        callback: async (resp) => {
+          if (!resp || resp.error || !resp.access_token) {
+            if (!silent) showToast('Erro ou cancelamento no login Google.');
+            return;
+          }
           googleAccessToken = resp.access_token;
-          document.getElementById('btnGoogleLogin').classList.add('hidden');
-          document.getElementById('btnGoogleConnected').classList.remove('hidden');
-          document.getElementById('headerSyncSub').textContent = `Drive: ${drivePrefs.fileName}`;
-          closeDriveModal();
-          showToast('Conectado ao Google Drive!');
+          setDriveConnectedUI(true);
+          if (!silent) {
+            closeDriveModal();
+            showToast('Conectado ao Google Drive!');
+          }
+          if (typeof afterAuthCallback === 'function') {
+            await afterAuthCallback();
+          }
         }
       });
-      tokenClient.requestAccessToken({ prompt: '' });
+
+      tokenClient.requestAccessToken({ prompt: silent ? '' : 'select_account' });
     }
 
     async function findDriveFile(token) {
-      const q = encodeURIComponent(`name='${drivePrefs.fileName}' and trashed=false`);
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`, {
+      const safeName = String(drivePrefs.fileName || 'terra_financial_db.json').replace(/'/g, "\\'");
+      const q = encodeURIComponent(`name='${safeName}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+      if (!res.ok) return null;
       const json = await res.json();
       return json.files?.[0] || null;
     }
 
-    async function pullFromGoogleDrive() {
-      if (!googleAccessToken) { triggerGoogleSignIn(); return; }
-      const file = await findDriveFile(googleAccessToken);
-      if (!file) { showToast('Arquivo não encontrado no Drive.'); return; }
-      const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
-        headers: { Authorization: `Bearer ${googleAccessToken}` }
-      });
-      const remote = await res.json();
-      if (remote?.format === 'CapivaraControladoraProfiles') {
-        db = remote;
-        saveDB();
-        initApp();
-        showToast('Sincronizado do Google Drive!');
+    async function pullFromGoogleDrive(silent = false) {
+      if (!googleAccessToken) {
+        if (!silent) {
+          triggerGoogleSignIn(false, () => pullFromGoogleDrive(false));
+        }
+        return;
+      }
+      try {
+        const file = await findDriveFile(googleAccessToken);
+        if (!file) {
+          if (!silent) showToast('Arquivo não encontrado no Drive.');
+          return;
+        }
+        const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+          headers: { Authorization: `Bearer ${googleAccessToken}` }
+        });
+        if (!res.ok) return;
+        const remote = await res.json();
+        if (remote?.format === 'CapivaraControladoraProfiles' && Array.isArray(remote.profiles)) {
+          if (!Array.isArray(remote.profiles[0].data.receipts)) {
+            remote.profiles[0].data.receipts = [];
+          }
+          db = remote;
+          saveDB();
+          populateDropdowns();
+          buildMonthSelector();
+          renderAll();
+          showToast('Dados atualizados do Google Drive!');
+        }
+      } catch (err) {
+        if (!silent) showToast('Erro ao baixar dados do Drive.');
       }
     }
 
     async function pushToGoogleDrive() {
-      if (!googleAccessToken) { triggerGoogleSignIn(); return; }
+      if (!googleAccessToken) {
+        triggerGoogleSignIn(false, () => pushToGoogleDrive());
+        return;
+      }
       const existing = await findDriveFile(googleAccessToken);
       const metadata = { name: drivePrefs.fileName, mimeType: 'application/json' };
       const boundary = '-------tfm_sync_boundary';
@@ -2530,6 +2589,22 @@ let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"658
       if (res.ok) showToast('Salvo no Google Drive!');
     }
 
+    function autoSyncFromDriveOnLoad() {
+      if (autoSyncStarted) return;
+      autoSyncStarted = true;
+
+      let attempts = 0;
+      const timer = setInterval(() => {
+        attempts++;
+        if (window.google?.accounts?.oauth2) {
+          clearInterval(timer);
+          triggerGoogleSignIn(true, () => pullFromGoogleDrive(true));
+        } else if (attempts >= 25) {
+          clearInterval(timer);
+        }
+      }, 200);
+    }
+
     function initApp() {
       populateDropdowns();
       buildMonthSelector();
@@ -2537,6 +2612,7 @@ let drivePrefs = JSON.parse(localStorage.getItem(DRIVE_KEY) || '{"clientId":"658
     }
 
     initApp();
+    window.addEventListener('load', autoSyncFromDriveOnLoad);
   </script>
 </body>
 </html>
