@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mapa Financeiro — André Terra</title>
-  <link id="faviconLink" rel="icon" type="image/png" href="" />
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="" />
+  <link id="faviconLink" rel="icon" type="image/jpeg" href="" />
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
   <style type="text/tailwindcss">
     @custom-variant dark (&:where(.dark, .dark *));
@@ -969,179 +970,10 @@
   </div>
 
   <script>
+    const MAPA_FINANCEIRO_ICON_DATA_URL = "data:image/jpeg;base64,__COLE_AQUI_O_BASE64_DO_JPEG__";
+
     function createMapaFinanceiroIconDataUrl() {
-      const c = document.createElement('canvas');
-      c.width = 256;
-      c.height = 256;
-      const ctx = c.getContext('2d');
-
-      const rRect = (x, y, w, h, r) => {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
-      };
-
-      const bgGrad = ctx.createLinearGradient(0, 0, 256, 256);
-      bgGrad.addColorStop(0, '#0B4F8A');
-      bgGrad.addColorStop(0.55, '#0F769E');
-      bgGrad.addColorStop(1, '#189E8E');
-      rRect(6, 6, 244, 244, 54);
-      ctx.fillStyle = bgGrad;
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-      ctx.stroke();
-
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-      ctx.lineWidth = 2.5;
-      for (let i = 0; i < 5; i++) {
-        ctx.beginPath();
-        ctx.arc(230, 26, 28 + i * 16, Math.PI * 0.45, Math.PI * 1.15);
-        ctx.stroke();
-      }
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(28, 170);
-      ctx.lineTo(146, 98);
-      ctx.lineTo(228, 146);
-      ctx.lineTo(110, 226);
-      ctx.closePath();
-      ctx.fillStyle = '#F8FAFC';
-      ctx.fill();
-      ctx.lineWidth = 5;
-      ctx.strokeStyle = '#E2E8F0';
-      ctx.stroke();
-
-      ctx.fillStyle = '#A7F3D0';
-      ctx.beginPath();
-      ctx.moveTo(38, 168);
-      ctx.lineTo(114, 122);
-      ctx.lineTo(132, 166);
-      ctx.lineTo(84, 198);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.fillStyle = '#FDE68A';
-      ctx.beginPath();
-      ctx.moveTo(114, 122);
-      ctx.lineTo(146, 104);
-      ctx.lineTo(190, 132);
-      ctx.lineTo(132, 166);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 10;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(44, 176);
-      ctx.quadraticCurveTo(116, 152, 198, 112);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#FDB913';
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([7, 7]);
-      ctx.beginPath();
-      ctx.moveTo(44, 176);
-      ctx.quadraticCurveTo(116, 152, 198, 112);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.fillStyle = '#22C55E';
-      ctx.beginPath();
-      ctx.moveTo(62, 196);
-      ctx.quadraticCurveTo(138, 172, 186, 98);
-      ctx.lineTo(170, 92);
-      ctx.lineTo(214, 72);
-      ctx.lineTo(214, 118);
-      ctx.lineTo(198, 108);
-      ctx.quadraticCurveTo(148, 184, 70, 208);
-      ctx.closePath();
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#DCFCE7';
-      ctx.stroke();
-
-      ctx.fillStyle = '#38BDF8';
-      ctx.fillRect(128, 166, 8, 14);
-      ctx.fillStyle = '#4ADE80';
-      ctx.fillRect(140, 158, 8, 22);
-      ctx.fillStyle = '#FBBF24';
-      ctx.fillRect(152, 150, 8, 30);
-
-      ctx.fillStyle = '#FDBA74';
-      ctx.beginPath();
-      ctx.ellipse(166, 192, 16, 12, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FB923C';
-      ctx.beginPath();
-      ctx.arc(180, 189, 7, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = '#E0F2FE';
-      ctx.beginPath();
-      ctx.arc(198, 162, 16, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#0284C7';
-      ctx.stroke();
-      ctx.fillStyle = '#EF4444';
-      ctx.beginPath();
-      ctx.moveTo(198, 151);
-      ctx.lineTo(203, 162);
-      ctx.lineTo(193, 162);
-      ctx.closePath();
-      ctx.fill();
-      ctx.fillStyle = '#F59E0B';
-      ctx.beginPath();
-      ctx.moveTo(198, 173);
-      ctx.lineTo(203, 162);
-      ctx.lineTo(193, 162);
-      ctx.closePath();
-      ctx.fill();
-
-      const drawCoin = (cx, cy) => {
-        ctx.fillStyle = '#FBBF24';
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, 13, 8, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#B45309';
-        ctx.stroke();
-      };
-      drawCoin(66, 128);
-      drawCoin(66, 122);
-      drawCoin(174, 96);
-      drawCoin(174, 90);
-      drawCoin(112, 198);
-      ctx.restore();
-
-      const pinGrad = ctx.createLinearGradient(75, 25, 135, 135);
-      pinGrad.addColorStop(0, '#FDE047');
-      pinGrad.addColorStop(0.5, '#F59E0B');
-      pinGrad.addColorStop(1, '#B45309');
-      ctx.fillStyle = pinGrad;
-      ctx.beginPath();
-      ctx.arc(104, 72, 34, Math.PI * 0.85, Math.PI * 2.15);
-      ctx.lineTo(104, 138);
-      ctx.closePath();
-      ctx.fill();
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = '#FEF08A';
-      ctx.stroke();
-
-      ctx.fillStyle = '#78350F';
-      ctx.font = '800 38px Inter, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('$', 104, 74);
-
-      return c.toDataURL('image/png');
+      return MAPA_FINANCEIRO_ICON_DATA_URL;
     }
 
     const APPLE_EPOCH_OFFSET = 978307200;
@@ -3562,6 +3394,8 @@
       const iconUrl = createMapaFinanceiroIconDataUrl();
       document.getElementById('appLogoImg').src = iconUrl;
       document.getElementById('faviconLink').href = iconUrl;
+      const appleTouchLink = document.getElementById('appleTouchIconLink');
+      if (appleTouchLink) appleTouchLink.href = iconUrl;
 
       updateDbDateHeader();
       updateStorageUsageBadge();
