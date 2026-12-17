@@ -1,0 +1,3417 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa Financeiro — André Terra</title>
+  <link id="appleTouchIconLink" rel="apple-touch-icon" href="./icone-mapa-financeiro.jpg" />
+  <link id="faviconLink" rel="icon" type="image/jpeg" href="./icone-mapa-financeiro.jpg" />
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+  </style>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mf-bg: #f5f5f4;
+      --mf-surface: #ffffff;
+      --mf-surface-2: #fafaf9;
+      --mf-border: #e7e5e4;
+      --mf-text: #1c1917;
+      --mf-muted: #78716c;
+      --mf-accent: #1c1917;
+      --mf-accent-contrast: #ffffff;
+      --mf-header-bg: rgba(255, 255, 255, 0.94);
+    }
+
+    html.dark:not(.theme-colorful) {
+      --mf-bg: #0a0a0a;
+      --mf-surface: #171717;
+      --mf-surface-2: #0f0f0f;
+      --mf-border: #262626;
+      --mf-text: #f5f5f5;
+      --mf-muted: #a3a3a3;
+      --mf-accent: #ffffff;
+      --mf-accent-contrast: #0a0a0a;
+      --mf-header-bg: rgba(23, 23, 23, 0.94);
+    }
+
+    html.theme-colorful {
+      --mf-bg: #eef6ff;
+      --mf-surface: #ffffff;
+      --mf-surface-2: #f0f9ff;
+      --mf-border: #bae6fd;
+      --mf-text: #0f172a;
+      --mf-muted: #475569;
+      --mf-accent: #0284c7;
+      --mf-accent-contrast: #ffffff;
+      --mf-header-bg: rgba(255, 255, 255, 0.92);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--mf-bg);
+      color: var(--mf-text);
+    }
+
+    html.theme-colorful body {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.14), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(16, 185, 129, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(245, 158, 11, 0.10), transparent 42%);
+    }
+
+    .mf-surface {
+      background-color: var(--mf-surface);
+      border-color: var(--mf-border);
+    }
+
+    .mf-surface-2 {
+      background-color: var(--mf-surface-2);
+      border-color: var(--mf-border);
+    }
+
+    .mf-header {
+      background-color: var(--mf-header-bg);
+      border-color: var(--mf-border);
+    }
+
+    .mf-btn-primary {
+      background-color: var(--mf-accent);
+      color: var(--mf-accent-contrast);
+    }
+
+    .mf-btn-primary:hover {
+      opacity: 0.9;
+    }
+
+    html.theme-colorful .mf-btn-primary {
+      background-image: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+      color: #ffffff;
+    }
+
+    html.theme-colorful .mf-kpi-income {
+      border-top: 3px solid #10b981;
+    }
+
+    html.theme-colorful .mf-kpi-expense {
+      border-top: 3px solid #f43f5e;
+    }
+
+    html.theme-colorful .mf-kpi-balance {
+      border-top: 3px solid #0284c7;
+    }
+
+    html.theme-colorful .mf-kpi-topay {
+      border-top: 3px solid #f59e0b;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #a3a3a3; border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: #3f3f46; }
+    .drawer-panel { transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-neutral-900 dark:text-neutral-100 antialiased transition-colors duration-150 selection:bg-neutral-300 selection:text-neutral-950 dark:selection:bg-neutral-800 dark:selection:text-white">
+
+  <!-- ======================================================================= -->
+  <!-- 1. CABEÇALHO CONCISO                                                    -->
+  <!-- ======================================================================= -->
+  <header class="mf-header backdrop-blur-xs border-b sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+
+      <!-- Identidade + Logo Ampliado -->
+      <div class="flex items-center gap-3.5 min-w-0">
+        <img id="appLogoImg" src="./icone-mapa-financeiro.jpg" alt="Mapa Financeiro" class="w-11 h-11 rounded-2xl border border-neutral-200 dark:border-neutral-700 object-cover shrink-0 shadow-xs" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold tracking-tight text-neutral-900 dark:text-neutral-100 truncate">Mapa Financeiro</h1>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-neutral-100 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-[10px] font-semibold border border-neutral-200/80 dark:border-neutral-700/80">André Terra</span>
+          </div>
+          <p id="dbDateBadge" class="text-[11px] text-neutral-500 dark:text-neutral-400 tabular-nums truncate mt-0.5">Base: --/--/----, --:--:--</p>
+        </div>
+      </div>
+
+      <!-- Seletor de Período Ampliado -->
+      <div class="flex items-center gap-1 mf-surface-2 border px-2 py-1.5 rounded-xl order-3 lg:order-2 w-full lg:w-auto justify-between lg:justify-center">
+        <button onclick="changeMonth(-1)" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-neutral-200/80 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition cursor-pointer" title="Mês anterior">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <select id="monthSelector" onchange="onMonthSelect(this.value)" class="bg-transparent text-neutral-900 dark:text-neutral-100 font-bold text-sm px-2.5 py-1 focus:outline-none cursor-pointer [&>option]:bg-white [&>option]:text-neutral-900 dark:[&>option]:bg-neutral-900 dark:[&>option]:text-neutral-100">
+        </select>
+        <button onclick="changeMonth(1)" class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-neutral-200/80 dark:hover:bg-neutral-800 text-neutral-700 dark:text-neutral-300 transition cursor-pointer" title="Próximo mês">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div class="h-4 w-px bg-neutral-300 dark:bg-neutral-800 mx-1"></div>
+        <div class="flex items-center gap-1">
+          <button onclick="goToToday()" class="px-2.5 py-1.5 rounded-lg mf-surface hover:opacity-90 border text-xs font-semibold text-neutral-800 dark:text-neutral-200 transition cursor-pointer">
+            Hoje
+          </button>
+          <button onclick="selectAllMonths()" id="btnAllMonths" class="px-2.5 py-1.5 rounded-lg hover:bg-neutral-200/80 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-600 dark:text-neutral-400 transition cursor-pointer">
+            Todos
+          </button>
+        </div>
+      </div>
+
+      <!-- Ações Principais + Menu Google Drive + Botão Desfazer -->
+      <div class="flex items-center gap-2 order-2 lg:order-3">
+        <button onclick="openEntryModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl mf-btn-primary font-semibold text-xs transition cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span>Novo Lançamento</span>
+        </button>
+
+        <button onclick="undoLastDestructiveAction()" id="btnQuickUndo" class="hidden inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-800 dark:text-amber-300 font-semibold text-xs transition cursor-pointer" title="Desfazer última alteração destrutiva">
+          <span>Desfazer</span>
+        </button>
+
+        <!-- Dropdown Google Drive -->
+        <div class="relative" id="driveMenuWrapper">
+          <button onclick="toggleDriveMenu(event)" id="driveMenuBtn" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl mf-surface-2 hover:opacity-90 border text-neutral-800 dark:text-neutral-200 font-semibold text-xs transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-neutral-500 dark:text-neutral-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+            <span>Drive</span>
+            <svg class="w-3 h-3 opacity-70" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+
+          <div id="driveDropdownMenu" class="hidden absolute right-0 mt-1.5 w-52 mf-surface border rounded-xl shadow-xl py-1.5 z-40 text-xs">
+            <button onclick="closeDriveMenu(); manualPullFromDrive();" class="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/></svg>
+              <span>Baixar do Drive</span>
+            </button>
+            <button onclick="closeDriveMenu(); manualPushToDrive();" class="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+              <svg class="w-3.5 h-3.5 text-neutral-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M17 8l-5-5m0 0L7 8m5-5v12"/></svg>
+              <span>Enviar para o Drive</span>
+            </button>
+            <div class="my-1 border-t border-neutral-100 dark:border-neutral-800"></div>
+            <button onclick="closeDriveMenu(); openDriveModal();" class="w-full px-3.5 py-2 text-left flex items-center gap-2.5 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800 cursor-pointer">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <span>Configurar Drive</span>
+            </button>
+          </div>
+        </div>
+
+        <button onclick="cycleThemeMode()" id="themeToggleBtn" class="inline-flex items-center justify-center w-9 h-9 rounded-xl mf-surface-2 hover:opacity-90 border text-neutral-700 dark:text-neutral-300 transition cursor-pointer" title="Alternar tema (Claro / Escuro / Colorido)">
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- CONTEÚDO PRINCIPAL                                                      -->
+  <!-- ======================================================================= -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 space-y-4">
+
+    <!-- 2. KPIs DO PERÍODO -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="mf-surface mf-kpi-income p-4 rounded-xl border">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Receitas</p>
+          <span class="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
+        </div>
+        <p id="kpiIncome" class="text-lg sm:text-xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1.5">R$ 0,00</p>
+        <p id="kpiIncomeSub" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">0 entrada(s)</p>
+      </div>
+
+      <div class="mf-surface mf-kpi-expense p-4 rounded-xl border">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Despesas e Faturas</p>
+          <span class="w-2 h-2 rounded-full bg-rose-600 dark:bg-rose-400"></span>
+        </div>
+        <p id="kpiExpense" class="text-lg sm:text-xl font-bold text-rose-700 dark:text-rose-400 tabular-nums mt-1.5">R$ 0,00</p>
+        <p id="kpiExpenseSub" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">0 saída(s)</p>
+      </div>
+
+      <div class="mf-surface mf-kpi-balance p-4 rounded-xl border">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Saldo Previsto</p>
+          <span class="w-2 h-2 rounded-full bg-sky-600 dark:bg-sky-400"></span>
+        </div>
+        <p id="kpiBalance" class="text-lg sm:text-xl font-bold text-neutral-900 dark:text-neutral-100 tabular-nums mt-1.5">R$ 0,00</p>
+        <p id="kpiBalanceSub" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Receitas − Despesas</p>
+      </div>
+
+      <div class="mf-surface mf-kpi-topay p-4 rounded-xl border">
+        <div class="flex items-center justify-between">
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">A Pagar</p>
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+        </div>
+        <p id="kpiToPay" class="text-lg sm:text-xl font-bold text-amber-700 dark:text-amber-400 tabular-nums mt-1.5">R$ 0,00</p>
+        <p id="kpiPaidSub" class="text-[11px] text-neutral-400 dark:text-neutral-500 mt-0.5">Já pago: R$ 0,00</p>
+      </div>
+    </section>
+
+    <!-- BARRA ÚNICA: NAVEGAÇÃO + OPÇÕES DE EXIBIÇÃO -->
+    <div class="mf-surface px-2.5 py-1.5 rounded-xl border flex items-center justify-between gap-2 overflow-x-auto">
+      <nav class="inline-flex items-center gap-1 shrink-0">
+        <button onclick="switchTab('timeline')" id="tabBtn-timeline" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold mf-btn-primary transition cursor-pointer whitespace-nowrap">
+          Linha do Tempo
+        </button>
+        <button onclick="switchTab('cards')" id="tabBtn-cards" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap">
+          Cartões
+        </button>
+        <button onclick="switchTab('receipts')" id="tabBtn-receipts" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap">
+          Comprovantes
+        </button>
+        <button onclick="switchTab('settings')" id="tabBtn-settings" class="main-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap">
+          Configurações
+        </button>
+      </nav>
+
+      <div class="inline-flex items-center gap-1.5 shrink-0 pl-2 border-l border-neutral-200 dark:border-neutral-800">
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg mf-surface-2 border hover:opacity-90 text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer select-none transition whitespace-nowrap" title="Transporta o fechamento líquido dos meses anteriores para o dia 01">
+          <input type="checkbox" id="toggleCarryForward" onchange="onToggleSetting('carryForward', this.checked)" class="w-3.5 h-3.5 rounded accent-sky-600 cursor-pointer" />
+          <span>Saldo anterior</span>
+        </label>
+
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg mf-surface-2 border hover:opacity-90 text-xs font-medium text-neutral-700 dark:text-neutral-300 cursor-pointer select-none transition whitespace-nowrap" title="Exibe a coluna separada Subtotal acumulando cada linha">
+          <input type="checkbox" id="toggleShowSubtotal" onchange="onToggleSetting('showSubtotal', this.checked)" class="w-3.5 h-3.5 rounded accent-sky-600 cursor-pointer" />
+          <span>Subtotal</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 1 — LINHA DO TEMPO                                                -->
+    <!-- ===================================================================== -->
+    <section id="view-timeline" class="space-y-3">
+
+      <!-- Filtros e Ordenação -->
+      <div class="mf-surface p-3 rounded-xl border grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+        <input type="text" id="filterSearch" oninput="renderAll()" placeholder="Buscar descrição, cartão, origem..." class="px-3 py-2 text-xs border mf-surface-2 rounded-lg text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-sky-500" />
+
+        <select id="filterAccount" onchange="renderAll()" class="px-2.5 py-2 text-xs border mf-surface-2 rounded-lg text-neutral-900 dark:text-neutral-100 focus:outline-none">
+          <option value="all">Todas as contas e cartões</option>
+        </select>
+
+        <select id="filterCategory" onchange="renderAll()" class="px-2.5 py-2 text-xs border mf-surface-2 rounded-lg text-neutral-900 dark:text-neutral-100 focus:outline-none">
+          <option value="all">Todas as categorias</option>
+        </select>
+
+        <select id="filterStatus" onchange="renderAll()" class="px-2.5 py-2 text-xs border mf-surface-2 rounded-lg text-neutral-900 dark:text-neutral-100 focus:outline-none">
+          <option value="all">Todos os status</option>
+          <option value="pending">A pagar (em aberto)</option>
+          <option value="paid">Pagos</option>
+          <option value="income">Receitas</option>
+          <option value="expense">Despesas</option>
+        </select>
+
+        <select id="sortSelector" onchange="onSortChange(this.value)" class="px-2.5 py-2 text-xs font-medium text-neutral-800 dark:text-neutral-200 border mf-surface-2 rounded-lg focus:outline-none">
+          <option value="date:asc">Data (Mais antiga ↑)</option>
+          <option value="date:desc">Data (Mais recente ↓)</option>
+          <option value="amount:desc">Valor (Maior → Menor ↓)</option>
+          <option value="amount:asc">Valor (Menor → Maior ↑)</option>
+          <option value="title:asc">Título (A → Z ↑)</option>
+          <option value="paid:asc">Status (A pagar primeiro)</option>
+        </select>
+      </div>
+
+      <!-- Barra de Ações ao Selecionar 1, Vários ou Todos -->
+      <div id="bulkActionBar" class="hidden bg-neutral-900 dark:bg-neutral-800 text-white px-4 py-2.5 rounded-xl border border-neutral-700 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs font-semibold">
+          <span id="bulkSelectedCount" class="px-2 py-0.5 rounded-md bg-white text-neutral-950 font-bold tabular-nums">0</span>
+          <span id="bulkSelectedLabel">selecionado(s) — escolha o que fazer:</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button onclick="bulkUpdatePaid(true)" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer">
+            Marcar Pago
+          </button>
+          <button onclick="bulkUpdatePaid(false)" class="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold transition cursor-pointer">
+            Marcar Pendente
+          </button>
+          <select id="bulkCategorySelect" onchange="if(this.value){ bulkChangeCategory(this.value); this.value=''; }" class="px-2.5 py-1.5 rounded-lg bg-neutral-800 dark:bg-neutral-900 hover:bg-neutral-700 text-neutral-100 border border-neutral-600 text-xs font-medium cursor-pointer focus:outline-none">
+            <option value="">Mudar categoria...</option>
+          </select>
+          <select id="bulkAccountSelect" onchange="if(this.value){ bulkChangeAccount(this.value); this.value=''; }" class="px-2.5 py-1.5 rounded-lg bg-neutral-800 dark:bg-neutral-900 hover:bg-neutral-700 text-neutral-100 border border-neutral-600 text-xs font-medium cursor-pointer focus:outline-none">
+            <option value="">Mover conta/cartão...</option>
+          </select>
+          <button onclick="confirmBulkDelete()" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold transition cursor-pointer">
+            Excluir
+          </button>
+          <button onclick="clearSelection()" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium transition cursor-pointer">
+            Limpar
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra Mobile: Selecionar Todos -->
+      <div class="md:hidden mf-surface px-3.5 py-2 rounded-xl border flex items-center justify-between text-xs">
+        <label class="inline-flex items-center gap-2 font-semibold text-neutral-700 dark:text-neutral-300 cursor-pointer select-none">
+          <input type="checkbox" id="selectAllMobileCheckbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded accent-sky-600 cursor-pointer" />
+          <span>Selecionar todos os lançamentos</span>
+        </label>
+        <span id="mobileRowsCount" class="text-[11px] text-neutral-400 tabular-nums">0</span>
+      </div>
+
+      <!-- Tabela Desktop -->
+      <div class="hidden md:block mf-surface rounded-xl border overflow-hidden">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="mf-surface-2 border-b text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+              <th class="py-3 pl-4 pr-2 w-11 text-center" title="Selecionar todos os lançamentos">
+                <input type="checkbox" id="selectAllCheckbox" onchange="toggleSelectAll(this.checked)" class="w-4 h-4 rounded accent-sky-600 cursor-pointer" />
+              </th>
+              <th class="py-3 px-2.5 w-20">Data</th>
+              <th class="py-3 px-3">Descrição & Origem</th>
+              <th class="py-3 px-3 w-36">Categoria</th>
+              <th class="py-3 px-3 w-24">Status</th>
+              <th class="py-3 px-3.5 text-right w-32">Valor</th>
+              <th id="thSubtotalCol" class="hidden py-3 px-3.5 text-right w-32 mf-surface-2 text-neutral-700 dark:text-neutral-300 border-l">Subtotal</th>
+              <th class="py-3 pl-2 pr-4 text-right w-24">Ações</th>
+            </tr>
+          </thead>
+          <tbody id="timelineTableBody" class="divide-y divide-neutral-100 dark:divide-neutral-800/70 text-xs">
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Lista Mobile -->
+      <div id="timelineMobileList" class="md:hidden space-y-2">
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 2 — CARTÕES DE CRÉDITO                                            -->
+    <!-- ===================================================================== -->
+    <section id="view-cards" class="hidden space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 mf-surface p-4 rounded-xl border">
+        <div>
+          <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Cartões de Crédito</h2>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">Limites, datas de fechamento e vencimento, faturas e estornos.</p>
+        </div>
+        <button onclick="openCardModal()" class="px-3.5 py-2 rounded-xl mf-btn-primary font-semibold text-xs transition cursor-pointer">
+          + Novo Cartão
+        </button>
+      </div>
+
+      <div id="cardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 3 — COMPROVANTES                                                  -->
+    <!-- ===================================================================== -->
+    <section id="view-receipts" class="hidden space-y-3">
+      <div class="mf-surface p-4 rounded-xl border flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Comprovantes PDF</h2>
+          <p id="driveFolderLabel" class="text-[11px] text-neutral-500 dark:text-neutral-400 font-mono mt-0.5">Meu Drive / Mapa Financeiro / Comprovantes</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="receiptFilterSelect" onchange="renderReceipts()" class="px-2.5 py-1.5 rounded-lg border mf-surface-2 text-xs font-medium text-neutral-900 dark:text-neutral-100">
+            <option value="all">Todos os PDFs</option>
+            <option value="linked">Vinculados</option>
+            <option value="unlinked">Sem vínculo</option>
+          </select>
+          <label class="px-3.5 py-2 rounded-xl mf-btn-primary font-semibold text-xs transition cursor-pointer inline-flex items-center gap-1.5">
+            <span>Enviar PDF</span>
+            <input type="file" accept="application/pdf,.pdf" multiple class="hidden" onchange="handleDirectPdfUpload(event)" />
+          </label>
+        </div>
+      </div>
+
+      <div id="receiptsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- ABA 4 — CONFIGURAÇÕES REDESENHADAS                                    -->
+    <!-- ===================================================================== -->
+    <section id="view-settings" class="hidden space-y-4">
+
+      <!-- Card 1: Aparência e Temas -->
+      <div class="mf-surface p-5 rounded-xl border space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Aparência e Temas</h2>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">Escolha entre os temas claro, escuro ou colorido vibrante.</p>
+          </div>
+          <span id="currentThemeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30">Tema Ativo</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <button type="button" id="themeCard-light" onclick="setThemeMode('light')" class="p-4 rounded-xl border text-left transition cursor-pointer mf-surface-2 hover:border-sky-500">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-neutral-900 dark:text-neutral-100">Claro Clássico</span>
+              <span class="w-4 h-4 rounded-full bg-stone-100 border border-stone-400"></span>
+            </div>
+            <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Superfícies claras em pedra e alto contraste para leitura diurna.</p>
+          </button>
+
+          <button type="button" id="themeCard-dark" onclick="setThemeMode('dark')" class="p-4 rounded-xl border text-left transition cursor-pointer mf-surface-2 hover:border-sky-500">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-neutral-900 dark:text-neutral-100">Escuro Noturno</span>
+              <span class="w-4 h-4 rounded-full bg-neutral-900 border border-neutral-500"></span>
+            </div>
+            <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Tons escuros profundos para reduzir o brilho à noite.</p>
+          </button>
+
+          <button type="button" id="themeCard-colorful" onclick="setThemeMode('colorful')" class="p-4 rounded-xl border text-left transition cursor-pointer mf-surface-2 hover:border-sky-500">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-sky-700 dark:text-sky-300">Colorido Oceano & Esmeralda</span>
+              <span class="w-4 h-4 rounded-full bg-gradient-to-tr from-sky-500 via-teal-400 to-amber-400"></span>
+            </div>
+            <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Acentos em azul-oceano, verde-esmeralda e âmbar nos indicadores.</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Card 2: Segurança Operacional, Armazenamento e Google Drive -->
+      <div class="mf-surface p-5 rounded-xl border space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Segurança de Dados e Armazenamento</h2>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">Desfaça ações destrutivas recentes e monitore o espaço usado por PDFs no navegador.</p>
+          </div>
+          <span id="storageUsageBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-mono mf-surface-2 border text-neutral-600 dark:text-neutral-300">Armazenamento: --</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-4 rounded-xl border mf-surface-2 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="font-bold text-neutral-900 dark:text-neutral-100">Desfazer Última Ação</h3>
+              <p id="undoStatusText" class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Nenhuma ação destrutiva pendente para desfazer.</p>
+            </div>
+            <button type="button" id="btnSettingsUndo" onclick="undoLastDestructiveAction()" disabled class="w-full py-2 px-3 rounded-lg bg-amber-600 disabled:opacity-40 hover:bg-amber-700 text-white font-semibold cursor-pointer disabled:cursor-not-allowed">
+              Desfazer Alteração
+            </button>
+          </div>
+
+          <div class="p-4 rounded-xl border mf-surface-2 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="font-bold text-neutral-900 dark:text-neutral-100">Sincronização Google Drive</h3>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Arquivo alvo: <span class="font-mono" id="settingsDriveFileName">mapa_financeiro_db.json</span></p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="manualPullFromDrive()" class="flex-1 py-2 px-2.5 rounded-lg mf-btn-primary font-semibold cursor-pointer">Baixar</button>
+              <button type="button" onclick="manualPushToDrive()" class="flex-1 py-2 px-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer">Enviar</button>
+              <button type="button" onclick="openDriveModal()" class="py-2 px-2.5 rounded-lg border mf-surface font-semibold cursor-pointer">ID</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl border mf-surface-2 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="font-bold text-neutral-900 dark:text-neutral-100">Atalhos Rápidos</h3>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Pressione <kbd class="px-1.5 py-0.5 rounded border text-[10px]">Esc</kbd> para fechar janelas e gavetas. Ao abrir <em>Novo Lançamento</em>, o foco vai direto para o valor.</p>
+            </div>
+            <button type="button" onclick="openEntryModal()" class="w-full py-2 px-3 rounded-lg border mf-surface font-semibold cursor-pointer">
+              Testar Novo Lançamento
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Contas, Cartões e Origens -->
+      <div class="mf-surface p-5 rounded-xl border space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Contas, Cartões e Origens</h2>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">Gerencie origens e meios de pagamento disponíveis nos lançamentos.</p>
+          </div>
+          <form onsubmit="addAccountOption(event)" class="flex flex-wrap items-center gap-2">
+            <input type="text" id="newAccountNameInput" required placeholder="Nova conta ou origem..." class="px-3 py-1.5 text-xs border mf-surface-2 rounded-lg text-neutral-900 dark:text-neutral-100 focus:outline-none" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl mf-btn-primary font-semibold text-xs cursor-pointer">
+              Adicionar
+            </button>
+          </form>
+        </div>
+        <div id="accountsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+
+      <!-- Card 4: Categorias -->
+      <div class="mf-surface p-5 rounded-xl border space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-100 dark:border-neutral-800 pb-3">
+          <div>
+            <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Categorias</h2>
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">Classificações usadas na linha do tempo e filtros.</p>
+          </div>
+          <form onsubmit="addCategory(event)" class="flex flex-wrap items-center gap-2">
+            <input type="text" id="newCatNameInput" required placeholder="Nova categoria..." class="px-3 py-1.5 text-xs border mf-surface-2 rounded-lg text-neutral-900 dark:text-neutral-100 focus:outline-none" />
+            <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs cursor-pointer">
+              Adicionar
+            </button>
+          </form>
+        </div>
+        <div id="categoriesList" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Card 5: Backup Local e Manutenção -->
+      <div class="mf-surface p-5 rounded-xl border space-y-4">
+        <div>
+          <h2 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Backup Local e Manutenção</h2>
+          <p class="text-xs text-neutral-500 dark:text-neutral-400">Exporte ou restaure cópias em JSON, gere CSV ou limpe a base.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="p-4 rounded-xl border mf-surface-2 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="text-xs font-bold text-neutral-900 dark:text-neutral-100">Exportar JSON</h3>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Salva a base completa do navegador.</p>
+            </div>
+            <button onclick="exportJsonBackup()" class="w-full py-2 px-3 rounded-lg mf-btn-primary font-semibold text-xs cursor-pointer">
+              Exportar JSON
+            </button>
+          </div>
+
+          <div class="p-4 rounded-xl border mf-surface-2 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="text-xs font-bold text-neutral-900 dark:text-neutral-100">Importar JSON</h3>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Restaura uma base a partir de arquivo.</p>
+            </div>
+            <label class="w-full py-2 px-3 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs text-center cursor-pointer block">
+              Importar JSON
+              <input type="file" accept=".json,application/json" class="hidden" onchange="handleImportFile(event)" />
+            </label>
+          </div>
+
+          <div class="p-4 rounded-xl border mf-surface-2 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="text-xs font-bold text-neutral-900 dark:text-neutral-100">Exportar CSV</h3>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Planilha do período selecionado.</p>
+            </div>
+            <button onclick="exportCsvMonth()" class="w-full py-2 px-3 rounded-lg bg-neutral-700 hover:bg-neutral-800 text-white font-semibold text-xs cursor-pointer">
+              Exportar CSV
+            </button>
+          </div>
+
+          <div class="p-4 rounded-xl border mf-surface-2 flex flex-col justify-between space-y-3">
+            <div>
+              <h3 class="text-xs font-bold text-neutral-900 dark:text-neutral-100">Exemplos e Limpeza</h3>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1">Remova exemplos ou zere a base.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="clearDemoData()" class="flex-1 py-2 px-2 rounded-lg bg-neutral-200 hover:bg-neutral-300 dark:bg-neutral-800 dark:hover:bg-neutral-700 text-neutral-800 dark:text-neutral-200 font-semibold text-[11px] cursor-pointer">
+                Exemplos
+              </button>
+              <button onclick="startTripleDeleteFlow()" class="flex-1 py-2 px-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] cursor-pointer">
+                Zerar base
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL REFINADO: NOVO / EDITAR LANÇAMENTO                                -->
+  <!-- ======================================================================= -->
+  <div id="entryModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="mf-surface rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden max-h-[92vh] flex flex-col border">
+      <div class="px-6 py-4 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
+        <div>
+          <h3 id="entryModalTitle" class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Novo Lançamento</h3>
+          <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Preencha os dados da movimentação, estorno ou fatura</p>
+        </div>
+        <button onclick="closeEntryModal()" class="w-8 h-8 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 text-neutral-500 dark:text-neutral-400 flex items-center justify-center text-xs cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="saveEntry(event)" class="p-6 overflow-y-auto space-y-4 text-xs">
+        <input type="hidden" id="editEntryId" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-stretch">
+          <div class="sm:col-span-5 mf-surface-2 p-1 rounded-xl border flex flex-col justify-center gap-1">
+            <button type="button" id="btnTypeExpense" onclick="setEntryType('expense')" class="w-full py-2 px-3 rounded-lg font-semibold text-xs bg-rose-600 text-white transition cursor-pointer text-left flex items-center justify-between">
+              <span>Despesa</span>
+              <span class="opacity-85">−</span>
+            </button>
+            <button type="button" id="btnTypeIncome" onclick="setEntryType('income')" class="w-full py-2 px-3 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer text-left flex items-center justify-between">
+              <span>Receita / Estorno</span>
+              <span class="opacity-85">+</span>
+            </button>
+          </div>
+          <input type="hidden" id="entryTypeInput" value="expense" />
+
+          <div class="sm:col-span-7 px-4 py-3 rounded-xl mf-surface-2 border flex flex-col justify-center">
+            <label class="block text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 mb-1">Valor em Reais (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="entryAmountInput" required placeholder="0,00" class="w-full text-2xl font-bold text-neutral-900 dark:text-neutral-100 bg-transparent focus:outline-none tabular-nums" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Descrição <span class="text-neutral-400 font-normal">(opcional)</span></label>
+          <input type="text" id="entryTitleInput" placeholder="Ex: Supermercado, Salário, Estorno..." class="w-full px-3.5 py-2.5 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100 placeholder:text-neutral-400 focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Data</label>
+            <input type="date" id="entryDateInput" onchange="onManualDateChange()" required class="w-full h-10 px-3 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100 focus:outline-none" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Categoria</label>
+            <select id="entryCategoryInput" class="w-full h-10 px-3 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100 focus:outline-none"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Conta, Cartão de Crédito ou Ajuste</label>
+          <select id="entryAccountInput" onchange="onAccountSelectionChange()" class="w-full h-10 px-3 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100 focus:outline-none"></select>
+          <p id="cardDueDateNotice" class="hidden text-[11px] text-neutral-700 dark:text-neutral-300 mt-1.5 mf-surface-2 px-3 py-2 rounded-lg border">
+            Data ajustada para o vencimento da fatura do cartão conforme fechamento e vencimento.
+          </p>
+          <p id="accountingAdjustNotice" class="hidden text-[11px] text-amber-800 dark:text-amber-300 mt-1.5 bg-amber-50 dark:bg-amber-950/50 px-3 py-2 rounded-lg border border-amber-200 dark:border-amber-800">
+            Ajuste contábil: altera o saldo na linha do tempo sem impactar categorias comuns.
+          </p>
+        </div>
+
+        <div id="scheduleBlock" class="p-3.5 rounded-xl mf-surface-2 border space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <span class="font-semibold text-neutral-700 dark:text-neutral-300">Frequência</span>
+            <select id="scheduleModeSelect" onchange="onScheduleModeChange()" class="px-3 py-1.5 rounded-lg border mf-surface font-medium text-xs text-neutral-900 dark:text-neutral-100">
+              <option value="single">Lançamento único</option>
+              <option value="recurring">Repetir mensalmente (fixo)</option>
+              <option value="installment" id="optInstallmentMode">Parcelado (2x a 48x)</option>
+            </select>
+          </div>
+
+          <div id="recurringWrapper" class="hidden pt-2.5 border-t border-neutral-200 dark:border-neutral-800 space-y-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <label class="text-neutral-700 dark:text-neutral-300 font-medium">Quantidade de meses</label>
+              <input type="number" id="recurringMonthsInput" min="2" max="60" value="12" class="w-20 px-2.5 py-1.5 border mf-surface rounded-lg font-semibold text-center text-neutral-900 dark:text-neutral-100" />
+            </div>
+            <p class="text-[11px] text-neutral-500 dark:text-neutral-400">Repete o valor integral todo mês sem numeração de parcela.</p>
+          </div>
+
+          <div id="installmentCountWrapper" class="hidden pt-2.5 border-t border-neutral-200 dark:border-neutral-800 space-y-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <label class="text-neutral-700 dark:text-neutral-300 font-medium">Número de parcelas</label>
+              <input type="number" id="installmentCountInput" min="2" max="48" value="2" class="w-20 px-2.5 py-1.5 border mf-surface rounded-lg font-semibold text-center text-neutral-900 dark:text-neutral-100" />
+            </div>
+            <p id="installmentHelperText" class="text-[11px] text-neutral-500 dark:text-neutral-400">Adiciona (1/N), (2/N)... ao título de cada parcela e avança pelo ciclo do cartão quando aplicável.</p>
+          </div>
+        </div>
+
+        <div id="seriesEditScopeBlock" class="hidden p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2">
+          <p class="font-semibold text-amber-950 dark:text-amber-200">Lançamento recorrente ou parcelado:</p>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <label class="flex-1 flex items-center gap-2 p-2.5 rounded-lg mf-surface border border-amber-200/80 dark:border-amber-800/60 cursor-pointer">
+              <input type="radio" name="seriesEditScope" id="scopeSingle" value="single" checked class="accent-sky-600" />
+              <span class="font-medium text-neutral-900 dark:text-neutral-100">Somente este</span>
+            </label>
+            <label class="flex-1 flex items-center gap-2 p-2.5 rounded-lg mf-surface border border-amber-200/80 dark:border-amber-800/60 cursor-pointer">
+              <input type="radio" name="seriesEditScope" id="scopeFuture" value="future" class="accent-sky-600" />
+              <span class="font-medium text-neutral-900 dark:text-neutral-100">Este e os próximos</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border mf-surface-2 cursor-pointer select-none">
+            <input type="checkbox" id="entryPaidInput" class="w-4 h-4 rounded accent-emerald-600" />
+            <span class="font-medium text-neutral-800 dark:text-neutral-200">Marcar como pago / recebido</span>
+          </label>
+
+          <label class="flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-xl border border-dashed border-neutral-300 dark:border-neutral-700 hover:border-sky-500 mf-surface-2 text-neutral-700 dark:text-neutral-300 font-medium cursor-pointer truncate">
+            <span id="modalPdfLabel" class="truncate">Anexar comprovante PDF</span>
+            <input type="file" id="modalPdfInput" accept="application/pdf,.pdf" onchange="onModalPdfChosen(this)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+          <button type="button" onclick="closeEntryModal()" class="px-4 py-2 rounded-xl border font-semibold text-neutral-700 dark:text-neutral-300 cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl mf-btn-primary font-semibold cursor-pointer">Salvar Lançamento</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- DRAWER LATERAL DE DETALHES                                             -->
+  <!-- ======================================================================= -->
+  <div id="entryDrawerOverlay" onclick="closeEntryDrawer()" class="fixed inset-0 bg-black/50 backdrop-blur-xs hidden z-40"></div>
+  <aside id="entryDrawer" class="fixed top-0 right-0 h-full w-full max-w-md mf-surface shadow-2xl border-l z-50 drawer-panel translate-x-full flex flex-col">
+    <div class="p-5 bg-neutral-900 dark:bg-neutral-950 text-white border-b border-neutral-800 flex items-center justify-between">
+      <div class="min-w-0 pr-2">
+        <span class="text-[10px] uppercase tracking-wider text-neutral-400 font-semibold">Detalhes do Lançamento</span>
+        <h3 id="drawerTitle" class="text-sm font-bold mt-0.5 truncate">Lançamento</h3>
+      </div>
+      <button onclick="closeEntryDrawer()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center shrink-0 cursor-pointer text-xs">✕</button>
+    </div>
+
+    <div class="p-5 flex-1 overflow-y-auto space-y-4 text-xs">
+      <div class="p-4 rounded-xl mf-surface-2 border flex items-center justify-between">
+        <div>
+          <span class="text-neutral-400 block text-[11px]">Valor</span>
+          <strong id="drawerAmount" class="text-xl font-bold tabular-nums">R$ 0,00</strong>
+        </div>
+        <button id="drawerTogglePaidBtn" class="px-3 py-1.5 rounded-lg font-semibold text-xs cursor-pointer"></button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mf-surface p-4 rounded-xl border">
+        <div>
+          <span class="text-neutral-400 block text-[11px]">Data</span>
+          <strong id="drawerDate" class="text-neutral-800 dark:text-neutral-200 font-semibold">--/--/----</strong>
+        </div>
+        <div>
+          <span class="text-neutral-400 block text-[11px]">Categoria</span>
+          <strong id="drawerCategory" class="text-neutral-800 dark:text-neutral-200 font-semibold">—</strong>
+        </div>
+        <div class="col-span-2 pt-2 border-t border-neutral-100 dark:border-neutral-800">
+          <span class="text-neutral-400 block text-[11px]">Origem / Destino</span>
+          <strong id="drawerAccount" class="text-neutral-900 dark:text-neutral-100 font-semibold">—</strong>
+        </div>
+      </div>
+
+      <div>
+        <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1.5">Observações</label>
+        <textarea id="drawerNotesInput" rows="3" oninput="saveDrawerNotes()" placeholder="Anotações..." class="w-full p-3 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100 focus:outline-none"></textarea>
+      </div>
+
+      <div class="p-4 rounded-xl border mf-surface-2 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold text-neutral-800 dark:text-neutral-200">Comprovante PDF</span>
+          <label class="text-sky-700 dark:text-sky-400 font-semibold hover:underline cursor-pointer">
+            + Anexar / Trocar
+            <input type="file" accept="application/pdf,.pdf" onchange="attachPdfToDrawer(event)" class="hidden" />
+          </label>
+        </div>
+        <div id="drawerReceiptBox"></div>
+      </div>
+    </div>
+
+    <div class="p-4 border-t mf-surface-2 flex items-center justify-between gap-2">
+      <button id="drawerDeleteBtn" class="px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 text-rose-600 dark:text-rose-400 font-semibold text-xs cursor-pointer">Excluir</button>
+      <button id="drawerEditBtn" class="px-4 py-2 rounded-xl mf-btn-primary font-semibold text-xs cursor-pointer">Editar</button>
+    </div>
+  </aside>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: CARTÃO DE CRÉDITO                                                -->
+  <!-- ======================================================================= -->
+  <div id="cardModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="mf-surface rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border">
+      <div class="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
+        <h3 id="cardModalTitle" class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Cartão de Crédito</h3>
+        <button onclick="closeCardModal()" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-sm cursor-pointer">✕</button>
+      </div>
+      <form onsubmit="saveCardForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="editCardId" />
+        <div>
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Nome do Cartão</label>
+          <input type="text" id="cardNameInput" required placeholder="Ex: Nubank, Itaú, Banrisul" class="w-full px-3 py-2 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100" />
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Apelido <span class="text-neutral-400 font-normal">(opcional)</span></label>
+          <input type="text" id="cardAliasInput" placeholder="Ex: Principal, Mercado" class="w-full px-3 py-2 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100" />
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Limite Total (R$)</label>
+          <input type="number" step="0.01" min="0" id="cardLimitInput" required value="5000" class="w-full px-3 py-2 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100 font-semibold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Fechamento</label>
+            <input type="number" min="1" max="31" id="cardClosingInput" required value="25" class="w-full px-3 py-2 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100" />
+          </div>
+          <div>
+            <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Vencimento</label>
+            <input type="number" min="1" max="31" id="cardDueInput" required value="5" class="w-full px-3 py-2 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100" />
+          </div>
+        </div>
+        <div class="flex items-center justify-between pt-3 border-t border-neutral-100 dark:border-neutral-800">
+          <button type="button" id="btnDeleteCard" onclick="deleteCurrentCard()" class="hidden px-3 py-2 rounded-lg text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 font-semibold cursor-pointer">
+            Excluir
+          </button>
+          <div class="flex gap-2 ml-auto">
+            <button type="button" onclick="closeCardModal()" class="px-4 py-2 rounded-xl border font-semibold cursor-pointer">Cancelar</button>
+            <button type="submit" class="px-4 py-2 rounded-xl mf-btn-primary font-semibold cursor-pointer">Salvar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: AJUSTAR FATURA DO CARTÃO                                         -->
+  <!-- ======================================================================= -->
+  <div id="cardAdjustModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="mf-surface rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border">
+      <div class="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
+        <div>
+          <h3 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Ajustar Fatura</h3>
+          <p id="cardAdjustSub" class="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">Cartão</p>
+        </div>
+        <button onclick="closeCardAdjustModal()" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-sm cursor-pointer">✕</button>
+      </div>
+
+      <form onsubmit="submitCardAdjust(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="adjustCardName" />
+        <input type="hidden" id="adjustCardMode" value="add" />
+
+        <div class="grid grid-cols-2 gap-1.5 mf-surface-2 p-1 rounded-xl border">
+          <button type="button" id="btnAdjustAdd" onclick="setAdjustMode('add')" class="py-1.5 rounded-lg font-semibold text-xs mf-btn-primary cursor-pointer">
+            Somar à Fatura
+          </button>
+          <button type="button" id="btnAdjustRefund" onclick="setAdjustMode('refund')" class="py-1.5 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer">
+            Descontar Estorno
+          </button>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Valor (R$)</label>
+          <input type="number" step="0.01" min="0.01" id="adjustCardAmount" required placeholder="0,00" class="w-full px-3 py-2 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100 font-semibold" />
+        </div>
+
+        <div>
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Descrição</label>
+          <input type="text" id="adjustCardDesc" required class="w-full px-3 py-2 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-neutral-100 dark:border-neutral-800">
+          <button type="button" onclick="closeCardAdjustModal()" class="px-4 py-2 rounded-xl border font-semibold cursor-pointer">Cancelar</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer">Confirmar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: GOOGLE DRIVE SYNC                                                -->
+  <!-- ======================================================================= -->
+  <div id="driveModal" class="fixed inset-0 bg-black/60 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="mf-surface rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4 border">
+      <div class="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-3">
+        <h3 class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Configurar Google Drive</h3>
+        <button onclick="closeDriveModal()" class="text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 text-sm cursor-pointer">✕</button>
+      </div>
+      <div class="space-y-3 text-xs text-neutral-600 dark:text-neutral-400">
+        <p>Ao baixar em outro dispositivo, o app localiza automaticamente o arquivo JSON do Mapa Financeiro mais recente na sua conta Google.</p>
+        <div>
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Google OAuth 2.0 Client ID</label>
+          <input type="text" id="driveClientIdInput" oninput="saveDrivePrefs()" class="w-full px-3 py-2 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100 font-mono text-[11px]" />
+        </div>
+        <div>
+          <label class="block font-semibold text-neutral-700 dark:text-neutral-300 mb-1">Nome do Arquivo no Drive</label>
+          <input type="text" id="driveFileNameInput" oninput="saveDrivePrefs()" value="mapa_financeiro_db.json" class="w-full px-3 py-2 border mf-surface-2 rounded-xl text-neutral-900 dark:text-neutral-100 font-mono text-[11px]" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-2">
+          <button onclick="closeDriveModal(); manualPullFromDrive();" class="px-4 py-2 rounded-xl mf-btn-primary font-semibold cursor-pointer">Baixar Drive</button>
+          <button onclick="closeDriveModal(); manualPushToDrive();" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold cursor-pointer">Enviar Drive</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: EXCLUSÃO DE CONTA / CARTÃO                                       -->
+  <!-- ======================================================================= -->
+  <div id="accountDeleteModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="mf-surface rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border">
+      <div class="border-b border-neutral-100 dark:border-neutral-800 pb-3">
+        <h3 id="accountDeleteTitle" class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Confirmar Exclusão</h3>
+        <p id="accountDeleteMessage" class="text-xs text-neutral-600 dark:text-neutral-400 mt-1 leading-relaxed"></p>
+      </div>
+
+      <div id="accountDeleteReassignBox" class="space-y-2.5 text-xs">
+        <label class="flex items-start gap-2.5 p-3 rounded-xl border mf-surface-2 cursor-pointer">
+          <input type="radio" name="accountDeleteAction" id="accDelActionMove" value="move" checked onchange="onAccountDeleteActionChange()" class="mt-0.5 accent-sky-600" />
+          <div class="flex-1 space-y-2">
+            <span class="font-semibold text-neutral-900 dark:text-neutral-100 block">Mover lançamentos para outra conta ou cartão</span>
+            <select id="accountDeleteTargetSelect" class="w-full px-3 py-1.5 border mf-surface rounded-lg text-neutral-900 dark:text-neutral-100 font-medium"></select>
+          </div>
+        </label>
+
+        <label class="flex items-start gap-2.5 p-3 rounded-xl border border-rose-200 dark:border-rose-900/70 bg-rose-50/50 dark:bg-rose-950/20 cursor-pointer">
+          <input type="radio" name="accountDeleteAction" id="accDelActionDelete" value="delete" onchange="onAccountDeleteActionChange()" class="mt-0.5 accent-rose-600" />
+          <div>
+            <span class="font-semibold text-rose-700 dark:text-rose-400 block">Excluir também os lançamentos vinculados</span>
+            <span class="text-[11px] text-neutral-500 dark:text-neutral-400">Remove permanentemente os lançamentos associados.</span>
+          </div>
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeAccountDeleteModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold text-neutral-700 dark:text-neutral-300 cursor-pointer">Cancelar</button>
+        <button id="accountDeleteConfirmBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL DE CONFIRMAÇÃO                                                    -->
+  <!-- ======================================================================= -->
+  <div id="confirmModal" class="fixed inset-0 bg-black/65 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="mf-surface rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 border">
+      <h3 id="confirmModalTitle" class="text-sm font-bold text-neutral-900 dark:text-neutral-100">Confirmar Ação</h3>
+      <p id="confirmModalMessage" class="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed whitespace-pre-line"></p>
+      <div id="confirmKeywordBox" class="hidden space-y-1.5">
+        <label class="block text-xs font-semibold text-rose-700 dark:text-rose-400">Digite <code class="bg-rose-50 dark:bg-rose-950/60 px-1.5 py-0.5 rounded border border-rose-200 dark:border-rose-800">EXCLUIR</code>:</label>
+        <input type="text" id="confirmKeywordInput" placeholder="EXCLUIR" class="w-full px-3 py-2 text-xs border border-rose-300 dark:border-rose-800 rounded-xl mf-surface-2 text-neutral-900 dark:text-neutral-100 font-mono uppercase" />
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl border text-xs font-semibold text-neutral-700 dark:text-neutral-300 cursor-pointer">Cancelar</button>
+        <button id="confirmModalActionBtn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold cursor-pointer">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL VISUALIZADOR DE PDF                                               -->
+  <!-- ======================================================================= -->
+  <div id="pdfViewerModal" class="fixed inset-0 bg-black/75 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="mf-surface rounded-2xl max-w-3xl w-full h-[85vh] flex flex-col overflow-hidden shadow-2xl border">
+      <div class="px-5 py-3 bg-neutral-900 text-white flex items-center justify-between">
+        <div>
+          <h3 id="pdfViewerTitle" class="text-xs font-bold">Comprovante.pdf</h3>
+          <p id="pdfViewerMeta" class="text-[11px] text-neutral-400">Documento PDF</p>
+        </div>
+        <button onclick="closePdfViewer()" class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center cursor-pointer text-xs">✕</button>
+      </div>
+      <div id="pdfViewerBody" class="flex-1 mf-surface-2 flex items-center justify-center p-4 overflow-auto"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-neutral-900 dark:bg-white text-white dark:text-neutral-950 text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-neutral-700 dark:border-neutral-300 opacity-0 pointer-events-none transition-opacity duration-200 z-50">
+  </div>
+
+  <script>
+    const MAPA_FINANCEIRO_ICON_URL = "./icone-mapa-financeiro.jpg";
+
+    function createMapaFinanceiroIconDataUrl() {
+      return MAPA_FINANCEIRO_ICON_URL;
+    }
+
+    const APPLE_EPOCH_OFFSET = 978307200;
+    const STORAGE_KEY = 'mapa_financeiro_db_v1';
+    const DRIVE_KEY = 'mapa_financeiro_drive_v1';
+    const TOKEN_CACHE_KEY = 'mapa_financeiro_gtoken_v1';
+    const THEME_KEY = 'mapa_financeiro_theme_v1';
+    const DEFAULT_CLIENT_ID = '658179598980-2ef303d9ng03i2k3ukjbp9l0fk8td4cd.apps.googleusercontent.com';
+    const USER_HINT_EMAIL = 'andreterradecarvalho@gmail.com';
+
+    const SUN_SVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`;
+    const MOON_SVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>`;
+    const PALETTE_SVG = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01"/></svg>`;
+
+    let activeTheme = 'light';
+    let lastUndoSnapshot = null;
+
+    function syncThemeCardsUI() {
+      const labels = {
+        light: 'Claro Clássico',
+        dark: 'Escuro Noturno',
+        colorful: 'Colorido Oceano & Esmeralda'
+      };
+      const badge = document.getElementById('currentThemeBadge');
+      if (badge) badge.textContent = labels[activeTheme] || 'Claro Clássico';
+
+      ['light', 'dark', 'colorful'].forEach(mode => {
+        const card = document.getElementById(`themeCard-${mode}`);
+        if (!card) return;
+        const selected = activeTheme === mode;
+        card.classList.toggle('ring-2', selected);
+        card.classList.toggle('ring-sky-500', selected);
+        card.classList.toggle('border-sky-500', selected);
+      });
+    }
+
+    function applyThemeMode(mode) {
+      const normalized = ['light', 'dark', 'colorful'].includes(mode) ? mode : 'light';
+      activeTheme = normalized;
+      const htmlEl = document.documentElement;
+      htmlEl.classList.remove('dark', 'theme-colorful');
+      if (normalized === 'dark') {
+        htmlEl.classList.add('dark');
+        htmlEl.style.colorScheme = 'dark';
+      } else if (normalized === 'colorful') {
+        htmlEl.classList.add('theme-colorful');
+        htmlEl.style.colorScheme = 'light';
+      } else {
+        htmlEl.style.colorScheme = 'light';
+      }
+
+      try {
+        localStorage.setItem(THEME_KEY, normalized);
+      } catch (e) {}
+
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        if (normalized === 'light') {
+          btn.innerHTML = MOON_SVG;
+          btn.title = 'Tema atual: Claro · Clique para Escuro';
+        } else if (normalized === 'dark') {
+          btn.innerHTML = PALETTE_SVG;
+          btn.title = 'Tema atual: Escuro · Clique para Colorido';
+        } else {
+          btn.innerHTML = SUN_SVG;
+          btn.title = 'Tema atual: Colorido · Clique para Claro';
+        }
+      }
+      syncThemeCardsUI();
+    }
+
+    function setThemeMode(mode) {
+      applyThemeMode(mode);
+      const names = { light: 'Claro Clássico', dark: 'Escuro Noturno', colorful: 'Colorido' };
+      showToast(`Tema alterado para ${names[mode] || mode}.`);
+    }
+
+    function cycleThemeMode() {
+      const order = ['light', 'dark', 'colorful'];
+      const next = order[(order.indexOf(activeTheme) + 1) % order.length];
+      setThemeMode(next);
+    }
+
+    function recordDestructiveSnapshot(reasonLabel) {
+      try {
+        lastUndoSnapshot = {
+          reason: reasonLabel,
+          timestamp: Date.now(),
+          dbCopy: JSON.parse(JSON.stringify(db))
+        };
+        updateUndoUI();
+      } catch (e) {}
+    }
+
+    function updateUndoUI() {
+      const quickBtn = document.getElementById('btnQuickUndo');
+      const settingsBtn = document.getElementById('btnSettingsUndo');
+      const statusText = document.getElementById('undoStatusText');
+      const hasSnap = Boolean(lastUndoSnapshot && lastUndoSnapshot.dbCopy);
+
+      if (quickBtn) {
+        quickBtn.classList.toggle('hidden', !hasSnap);
+        if (hasSnap) quickBtn.title = `Desfazer: ${lastUndoSnapshot.reason}`;
+      }
+      if (settingsBtn) settingsBtn.disabled = !hasSnap;
+      if (statusText) {
+        statusText.textContent = hasSnap
+          ? `Última ação registrada: ${lastUndoSnapshot.reason}.`
+          : 'Nenhuma ação destrutiva pendente para desfazer.';
+      }
+    }
+
+    function undoLastDestructiveAction() {
+      if (!lastUndoSnapshot?.dbCopy) return;
+      const reason = lastUndoSnapshot.reason;
+      db = lastUndoSnapshot.dbCopy;
+      lastUndoSnapshot = null;
+      saveDB(false);
+      updateUndoUI();
+      populateDropdowns();
+      buildMonthSelector();
+      renderAll();
+      showToast(`Ação desfeita: ${reason}.`);
+    }
+
+    function updateStorageUsageBadge() {
+      const badge = document.getElementById('storageUsageBadge');
+      if (!badge) return;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || '';
+        const bytes = new Blob([raw]).size;
+        const kb = bytes / 1024;
+        const mb = kb / 1024;
+        const label = mb >= 1 ? `${mb.toFixed(2)} MB` : `${Math.max(1, Math.round(kb))} KB`;
+        const pdfCount = (getData().receipts || []).filter(r => Boolean(r.dataUrl)).length;
+        badge.textContent = `Base: ${label} · ${pdfCount} PDF(s)`;
+      } catch (e) {
+        badge.textContent = 'Base: --';
+      }
+    }
+
+    function toggleDriveMenu(ev) {
+      ev.stopPropagation();
+      document.getElementById('driveDropdownMenu').classList.toggle('hidden');
+    }
+
+    function closeDriveMenu() {
+      document.getElementById('driveDropdownMenu').classList.add('hidden');
+    }
+
+    document.addEventListener('click', (ev) => {
+      const wrap = document.getElementById('driveMenuWrapper');
+      if (wrap && !wrap.contains(ev.target)) {
+        closeDriveMenu();
+      }
+    });
+
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        closeEntryModal();
+        closeEntryDrawer();
+        closeCardModal();
+        closeCardAdjustModal();
+        closeDriveModal();
+        closeAccountDeleteModal();
+        closeConfirmModal();
+        closePdfViewer();
+        closeDriveMenu();
+      }
+    });
+
+    function appleToDate(sec) {
+      if (typeof sec !== 'number' || isNaN(sec)) return new Date();
+      return new Date((sec + APPLE_EPOCH_OFFSET) * 1000);
+    }
+
+    function dateToApple(d) {
+      return (d.getTime() / 1000) - APPLE_EPOCH_OFFSET;
+    }
+
+    function getLocalYM(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatInputDate(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatDDMMYYYY(d) {
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function formatDDMMYYYYHHMMSS(d) {
+      const datePart = formatDDMMYYYY(d);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${datePart}, ${hh}:${mm}:${ss}`;
+    }
+
+    function parseIsoDateFlexible(val) {
+      if (!val) return null;
+      if (typeof val === 'number') {
+        const dt = new Date(val);
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+      if (typeof val === 'string') {
+        const m = val.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if (m) {
+          return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0);
+        }
+        const dt = new Date(val);
+        return isNaN(dt.getTime()) ? null : dt;
+      }
+      return null;
+    }
+
+    function formatBRL(val) {
+      return (Number(val) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function generateUUID() {
+      return crypto.randomUUID ? crypto.randomUUID().toUpperCase() : 'ID-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+    }
+
+    function addMonthsClamped(year, monthIndex0, day, offsetMonths) {
+      const targetFirst = new Date(year, monthIndex0 + offsetMonths, 1, 12, 0, 0);
+      const maxDay = new Date(targetFirst.getFullYear(), targetFirst.getMonth() + 1, 0).getDate();
+      const clampedDay = Math.min(day, maxDay);
+      return new Date(targetFirst.getFullYear(), targetFirst.getMonth(), clampedDay, 12, 0, 0);
+    }
+
+    function buildDefaultDB() {
+      const now = new Date();
+      const ym = getLocalYM(now);
+      const prevYM = getLocalYM(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+      const [py, pm] = prevYM.split('-').map(Number);
+      const [cy, cm] = ym.split('-').map(Number);
+
+      return {
+        format: "CapivaraControladoraProfiles",
+        formatVersion: 1,
+        dbUpdatedAt: now.toISOString(),
+        profiles: [
+          {
+            profile: { id: "A1D74B36-CA0A-42D3-BE18-4BFD57A61E7F", name: "André Terra" },
+            data: {
+              formatVersion: 2,
+              creditCards: [
+                { id: "CARD-NUBANK", name: "Nubank", alias: "Roxo Principal", closingDay: 25, dueDay: 5, limitAmount: 17750 },
+                { id: "CARD-ITAU", name: "Itaú", alias: "Personnalité Black", closingDay: 28, dueDay: 10, limitAmount: 25500 },
+                { id: "CARD-BANRI", name: "Banrisul", alias: "Banricompras", closingDay: 20, dueDay: 1, limitAmount: 8500 }
+              ],
+              launchTypes: [
+                { name: "Conta Corrente", isCredit: false },
+                { name: "Pix", isCredit: false },
+                { name: "Salário", isCredit: true },
+                { name: "Aluguel", isCredit: false },
+                { name: "Lançamento Contábil", isCredit: false, isProtected: true },
+                { name: "Nubank", creditCardName: "Nubank", isCredit: false },
+                { name: "Itaú", creditCardName: "Itaú", isCredit: false },
+                { name: "Banrisul", creditCardName: "Banrisul", isCredit: false }
+              ],
+              productCategories: [
+                "Alimentação", "Mercado", "Moradia", "Transporte", "Combustível",
+                "Saúde", "Farmácia", "Assinaturas", "Lazer", "Educação", "Salário", "Outros"
+              ],
+              receipts: [
+                {
+                  id: "REC-DEMO-1",
+                  isDemo: true,
+                  name: "Comprovante_Aluguel.pdf",
+                  month: ym,
+                  size: "192 KB",
+                  uploadedAt: now.toLocaleDateString('pt-BR'),
+                  linkedEntryId: "ENTRY-DEMO-2",
+                  dataUrl: null
+                }
+              ],
+              entries: [
+                {
+                  id: "ENTRY-DEMO-PREV",
+                  isDemo: true,
+                  title: "Fechamento Mês Anterior (Exemplo)",
+                  launchTypeName: "Conta Corrente",
+                  category: "",
+                  reportCategory: "Outros",
+                  amount: 35.00,
+                  income: false,
+                  isPaid: true,
+                  date: dateToApple(new Date(py, pm - 1, 25, 12, 0, 0)),
+                  observation: "Exemplo: deixa -R$ 35,00 para transportar ao dia 01 do mês seguinte."
+                },
+                {
+                  id: "ENTRY-DEMO-1",
+                  isDemo: true,
+                  title: "Salário Mensal",
+                  launchTypeName: "Salário",
+                  category: "",
+                  reportCategory: "Salário",
+                  amount: 8500.00,
+                  income: true,
+                  isPaid: true,
+                  date: dateToApple(new Date(cy, cm - 1, 5, 12, 0, 0)),
+                  observation: "Crédito em conta corrente"
+                },
+                {
+                  id: "ENTRY-DEMO-2",
+                  isDemo: true,
+                  title: "Aluguel Residencial",
+                  launchTypeName: "Aluguel",
+                  category: "",
+                  reportCategory: "Moradia",
+                  amount: 2150.00,
+                  income: false,
+                  isPaid: true,
+                  receiptId: "REC-DEMO-1",
+                  date: dateToApple(new Date(cy, cm - 1, 10, 12, 0, 0)),
+                  observation: "Comprovante PDF vinculado"
+                },
+                {
+                  id: "ENTRY-DEMO-3",
+                  isDemo: true,
+                  title: "Supermercado do Mês",
+                  launchTypeName: "Nubank",
+                  category: "Nubank",
+                  reportCategory: "Mercado",
+                  amount: 685.50,
+                  income: false,
+                  isPaid: false,
+                  date: dateToApple(new Date(cy, cm - 1, 5, 12, 0, 0)),
+                  observation: "Vencimento da fatura Nubank"
+                },
+                {
+                  id: "ENTRY-DEMO-4",
+                  isDemo: true,
+                  title: "Abastecimento Posto",
+                  launchTypeName: "Itaú",
+                  category: "Itaú",
+                  reportCategory: "Combustível",
+                  amount: 290.00,
+                  income: false,
+                  isPaid: false,
+                  date: dateToApple(new Date(cy, cm - 1, 10, 12, 0, 0)),
+                  observation: "Vencimento da fatura Itaú"
+                }
+              ],
+              settings: {
+                carryForward: true,
+                showSubtotal: true
+              }
+            }
+          }
+        ]
+      };
+    }
+
+    function getDbDate(containerObj) {
+      if (!containerObj) return null;
+      const direct = parseIsoDateFlexible(containerObj.dbUpdatedAt || containerObj.updatedAt || containerObj.exportedAt || containerObj.savedAt);
+      if (direct) return direct;
+
+      const entries = containerObj?.profiles?.[0]?.data?.entries;
+      if (Array.isArray(entries) && entries.length) {
+        let maxSec = -Infinity;
+        entries.forEach(e => {
+          if (typeof e.date === 'number' && !isNaN(e.date) && e.date > maxSec) {
+            maxSec = e.date;
+          }
+        });
+        if (maxSec > -Infinity) return appleToDate(maxSec);
+      }
+      return null;
+    }
+
+    function updateDbDateHeader() {
+      const dt = getDbDate(db);
+      const badge = document.getElementById('dbDateBadge');
+      if (badge) {
+        badge.textContent = dt
+          ? `Base: ${formatDDMMYYYYHHMMSS(dt)}`
+          : 'Base: --/--/----, --:--:--';
+      }
+    }
+
+    function loadDB() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('terra_financial_manager_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.profiles?.[0]?.data) {
+            if (!Array.isArray(parsed.profiles[0].data.receipts)) {
+              parsed.profiles[0].data.receipts = [];
+            }
+            if (!Array.isArray(parsed.profiles[0].data.launchTypes)) {
+              parsed.profiles[0].data.launchTypes = [];
+            }
+            if (!parsed.dbUpdatedAt) {
+              parsed.dbUpdatedAt = new Date().toISOString();
+            }
+            return parsed;
+          }
+        }
+      } catch (e) { console.error(e); }
+      return buildDefaultDB();
+    }
+
+    function loadDrivePrefs() {
+      try {
+        const raw = localStorage.getItem(DRIVE_KEY) || localStorage.getItem('terra_financial_drive_v1');
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          clientId: (parsed.clientId && parsed.clientId.trim()) ? parsed.clientId.trim() : DEFAULT_CLIENT_ID,
+          fileName: (parsed.fileName && parsed.fileName.trim()) ? parsed.fileName.trim() : 'mapa_financeiro_db.json'
+        };
+      } catch (e) {
+        return { clientId: DEFAULT_CLIENT_ID, fileName: 'mapa_financeiro_db.json' };
+      }
+    }
+
+    let db = loadDB();
+    let drivePrefs = loadDrivePrefs();
+    localStorage.setItem(DRIVE_KEY, JSON.stringify(drivePrefs));
+
+    let selectedMonthKey = getLocalYM(new Date());
+    let currentTab = 'timeline';
+    let sortField = 'date';
+    let sortDir = 'asc';
+    let selectedIds = new Set();
+    let activeDrawerEntryId = null;
+    let manualDateTouched = false;
+    let modalPendingPdf = null;
+    let googleAccessToken = null;
+    let tokenClient = null;
+    let isDriveBusy = false;
+
+    function getData() {
+      return db.profiles[0].data;
+    }
+
+    function saveDB(touchDate = true) {
+      if (touchDate) {
+        db.dbUpdatedAt = new Date().toISOString();
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        showToast('Aviso: limite de armazenamento local atingido. Remova PDFs antigos.');
+      }
+      updateDbDateHeader();
+      updateStorageUsageBadge();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('opacity-0'), 3200);
+    }
+
+    function getCardByName(name) {
+      return (getData().creditCards || []).find(c => c.name === name);
+    }
+
+    function formatCardLabel(cardOrName) {
+      const card = typeof cardOrName === 'string' ? getCardByName(cardOrName) : cardOrName;
+      if (!card) return String(cardOrName || '');
+      return card.alias && card.alias.trim()
+        ? `${card.alias.trim()} (${card.name})`
+        : card.name;
+    }
+
+    function getEntryCardName(entry) {
+      const cards = getData().creditCards || [];
+      const found = cards.find(c => c.name === entry.category || c.name === entry.launchTypeName);
+      return found ? found.name : null;
+    }
+
+    function isAccountingAdjustment(entry) {
+      return entry.launchTypeName === 'Lançamento Contábil' || entry.category === 'Lançamento Contábil';
+    }
+
+    function computeInvoiceDueDate(purchaseDateStr, closingDay, dueDay) {
+      const [y, m, d] = purchaseDateStr.split('-').map(Number);
+      let targetMonth = m - 1;
+      let targetYear = y;
+      if (d >= Number(closingDay)) {
+        targetMonth += 1;
+      }
+      if (Number(dueDay) < Number(closingDay)) {
+        targetMonth += 1;
+      }
+      const maxDay = new Date(targetYear, targetMonth + 1, 0).getDate();
+      const clampedDue = Math.min(Math.max(1, Number(dueDay) || 5), maxDay);
+      return new Date(targetYear, targetMonth, clampedDue, 12, 0, 0);
+    }
+
+    function computeInstallmentDate(baseDate, installmentIndex0, card) {
+      if (!card) {
+        return addMonthsClamped(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), installmentIndex0);
+      }
+      const baseStr = formatInputDate(baseDate);
+      const firstDue = computeInvoiceDueDate(baseStr, card.closingDay, card.dueDay);
+      return addMonthsClamped(firstDue.getFullYear(), firstDue.getMonth(), firstDue.getDate(), installmentIndex0);
+    }
+
+    function buildMonthSelector() {
+      const sel = document.getElementById('monthSelector');
+      const monthsSet = new Set();
+      const now = new Date();
+      for (let i = -3; i <= 6; i++) {
+        monthsSet.add(getLocalYM(new Date(now.getFullYear(), now.getMonth() + i, 1)));
+      }
+      (getData().entries || []).forEach(e => monthsSet.add(getLocalYM(appleToDate(e.date))));
+      if (selectedMonthKey !== 'all') monthsSet.add(selectedMonthKey);
+
+      const sorted = Array.from(monthsSet).sort();
+      const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+      sel.innerHTML = sorted.map(ym => {
+        const [y, m] = ym.split('-');
+        return `<option value="${ym}" ${ym === selectedMonthKey ? 'selected' : ''}>${names[parseInt(m, 10) - 1]} / ${y}</option>`;
+      }).join('');
+
+      if (selectedMonthKey === 'all') {
+        sel.insertAdjacentHTML('afterbegin', `<option value="all" selected>Todos os Meses</option>`);
+      }
+
+      const btnAll = document.getElementById('btnAllMonths');
+      btnAll.className = selectedMonthKey === 'all'
+        ? 'px-2.5 py-1.5 rounded-lg mf-btn-primary text-xs font-semibold transition cursor-pointer'
+        : 'px-2.5 py-1.5 rounded-lg hover:bg-neutral-200/80 dark:hover:bg-neutral-800 text-xs font-medium text-neutral-600 dark:text-neutral-400 transition cursor-pointer';
+    }
+
+    function onMonthSelect(val) {
+      selectedMonthKey = val;
+      clearSelection();
+      renderAll();
+    }
+
+    function changeMonth(delta) {
+      if (selectedMonthKey === 'all') {
+        selectedMonthKey = getLocalYM(new Date());
+      }
+      const [y, m] = selectedMonthKey.split('-').map(Number);
+      selectedMonthKey = getLocalYM(new Date(y, m - 1 + delta, 1));
+      buildMonthSelector();
+      clearSelection();
+      renderAll();
+    }
+
+    function goToToday() {
+      selectedMonthKey = getLocalYM(new Date());
+      buildMonthSelector();
+      clearSelection();
+      renderAll();
+    }
+
+    function selectAllMonths() {
+      selectedMonthKey = 'all';
+      buildMonthSelector();
+      clearSelection();
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ['timeline', 'cards', 'receipts', 'settings'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`tabBtn-${t}`);
+        btn.className = t === tab
+          ? 'main-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold mf-btn-primary transition cursor-pointer whitespace-nowrap'
+          : 'main-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-600 dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-neutral-800/80 transition cursor-pointer whitespace-nowrap';
+      });
+      renderAll();
+    }
+
+    function onToggleSetting(key, checked) {
+      const data = getData();
+      if (!data.settings) data.settings = {};
+      data.settings[key] = checked;
+      saveDB(false);
+      renderAll();
+      if (key === 'carryForward') {
+        showToast(checked ? 'Saldo anterior habilitado no dia 01.' : 'Saldo anterior desabilitado.');
+      }
+    }
+
+    function onSortChange(val) {
+      const [f, d] = val.split(':');
+      sortField = f;
+      sortDir = d;
+      renderAll();
+    }
+
+    function getAllAccountOptions() {
+      const data = getData();
+      const baseDefaults = ['Conta Corrente', 'Pix', 'Salário', 'Aluguel', 'Lançamento Contábil'];
+      const fromTypes = (data.launchTypes || []).map(lt => lt.name).filter(Boolean);
+      const fromCards = (data.creditCards || []).map(c => c.name).filter(Boolean);
+      return [...new Set([...fromTypes, ...baseDefaults, ...fromCards])];
+    }
+
+    function populateDropdowns() {
+      const data = getData();
+      const cardNames = new Set((data.creditCards || []).map(c => c.name));
+      const accounts = getAllAccountOptions();
+
+      const buildOpt = (name) => {
+        const label = cardNames.has(name)
+          ? `Cartão • ${formatCardLabel(name)}`
+          : (name === 'Lançamento Contábil' ? 'Ajuste • Lançamento Contábil' : name);
+        return `<option value="${name}">${label}</option>`;
+      };
+
+      const prevFilterAcc = document.getElementById('filterAccount').value;
+      document.getElementById('filterAccount').innerHTML =
+        `<option value="all">Todas as contas e cartões</option>` + accounts.map(buildOpt).join('');
+      if (prevFilterAcc && Array.from(document.getElementById('filterAccount').options).some(o => o.value === prevFilterAcc)) {
+        document.getElementById('filterAccount').value = prevFilterAcc;
+      }
+
+      const prevEntryAcc = document.getElementById('entryAccountInput').value;
+      document.getElementById('entryAccountInput').innerHTML = accounts.map(buildOpt).join('');
+      if (prevEntryAcc && Array.from(document.getElementById('entryAccountInput').options).some(o => o.value === prevEntryAcc)) {
+        document.getElementById('entryAccountInput').value = prevEntryAcc;
+      }
+
+      const bulkAccSel = document.getElementById('bulkAccountSelect');
+      if (bulkAccSel) {
+        bulkAccSel.innerHTML = `<option value="">Mover conta/cartão...</option>` + accounts.map(buildOpt).join('');
+      }
+
+      const cats = [...new Set(['Sem categoria', ...(data.productCategories || [])])];
+      const catOpts = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+      const prevFilterCat = document.getElementById('filterCategory').value;
+      document.getElementById('filterCategory').innerHTML = `<option value="all">Todas as categorias</option>` + catOpts;
+      if (prevFilterCat && Array.from(document.getElementById('filterCategory').options).some(o => o.value === prevFilterCat)) {
+        document.getElementById('filterCategory').value = prevFilterCat;
+      }
+
+      const prevEntryCat = document.getElementById('entryCategoryInput').value;
+      document.getElementById('entryCategoryInput').innerHTML = catOpts;
+      if (prevEntryCat && Array.from(document.getElementById('entryCategoryInput').options).some(o => o.value === prevEntryCat)) {
+        document.getElementById('entryCategoryInput').value = prevEntryCat;
+      }
+
+      const bulkCatSel = document.getElementById('bulkCategorySelect');
+      if (bulkCatSel) {
+        bulkCatSel.innerHTML = `<option value="">Mudar categoria...</option>` + catOpts;
+      }
+    }
+
+    function computeCarryForwardItem() {
+      const data = getData();
+      if (!data.settings?.carryForward || selectedMonthKey === 'all') return null;
+
+      let priorNet = 0;
+      let hasPrior = false;
+      (data.entries || []).forEach(e => {
+        const ym = getLocalYM(appleToDate(e.date));
+        if (ym < selectedMonthKey) {
+          hasPrior = true;
+          const val = Number(e.amount) || 0;
+          priorNet += e.income ? val : -val;
+        }
+      });
+
+      if (!hasPrior) return null;
+
+      const rounded = Number(priorNet.toFixed(2));
+      const [y, m] = selectedMonthKey.split('-').map(Number);
+      const prevYM = getLocalYM(new Date(y, m - 2, 1));
+      const day01 = new Date(y, m - 1, 1, 0, 1, 0);
+
+      return {
+        kind: 'carry_forward',
+        id: 'CARRY-FORWARD-ITEM',
+        dateObj: day01,
+        sortTime: day01.getTime(),
+        title: `Saldo Anterior (${prevYM.split('-').reverse().join('/')})`,
+        accountDisplay: 'Transporte de saldo',
+        category: 'Saldo anterior',
+        income: rounded >= 0,
+        amount: Math.abs(rounded),
+        signedAmount: rounded,
+        isPaid: true,
+        isFake: false
+      };
+    }
+
+    function buildTimelineRows() {
+      const data = getData();
+      const search = document.getElementById('filterSearch').value.toLowerCase().trim();
+      const fAcc = document.getElementById('filterAccount').value;
+      const fCat = document.getElementById('filterCategory').value;
+      const fStatus = document.getElementById('filterStatus').value;
+
+      const rows = [];
+      const carryItem = computeCarryForwardItem();
+      if (carryItem) rows.push(carryItem);
+
+      (data.entries || []).forEach(e => {
+        const dObj = appleToDate(e.date);
+        const ym = getLocalYM(dObj);
+        if (selectedMonthKey !== 'all' && ym !== selectedMonthKey) return;
+
+        const cardName = getEntryCardName(e);
+        const accRaw = cardName || e.launchTypeName || 'Conta Corrente';
+        const accDisplay = cardName ? `Cartão • ${formatCardLabel(cardName)}` : accRaw;
+        const isFake = isAccountingAdjustment(e);
+        const cat = isFake ? 'Ajuste contábil' : (e.reportCategory || 'Sem categoria');
+        const title = (e.title && e.title.trim()) ? e.title.trim() : `${accRaw} — ${cat}`;
+
+        rows.push({
+          kind: 'entry',
+          id: e.id,
+          entry: e,
+          dateObj: dObj,
+          sortTime: dObj.getTime(),
+          title,
+          accountRaw: accRaw,
+          accountDisplay: accDisplay,
+          category: cat,
+          income: Boolean(e.income),
+          amount: Number(e.amount) || 0,
+          isPaid: Boolean(e.isPaid),
+          isFake,
+          isRecurring: Boolean(e.isRecurring),
+          hasSeries: Boolean(e.seriesGroupId),
+          receiptId: e.receiptId || null
+        });
+      });
+
+      const filtered = rows.filter(r => {
+        if (r.kind === 'carry_forward') return true;
+        if (fAcc !== 'all' && r.accountRaw !== fAcc) return false;
+        if (fCat !== 'all' && r.category !== fCat) return false;
+        if (fStatus === 'paid' && !r.isPaid) return false;
+        if (fStatus === 'pending' && r.isPaid) return false;
+        if (fStatus === 'income' && !r.income) return false;
+        if (fStatus === 'expense' && r.income) return false;
+        if (search) {
+          const hay = `${r.title} ${r.accountDisplay} ${r.category} ${r.entry.observation || ''}`.toLowerCase();
+          if (!hay.includes(search)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sortField === 'date' && sortDir === 'asc') {
+          if (a.kind === 'carry_forward') return -1;
+          if (b.kind === 'carry_forward') return 1;
+        }
+        const mult = sortDir === 'asc' ? 1 : -1;
+        let cmp = 0;
+        if (sortField === 'date') cmp = a.sortTime - b.sortTime;
+        else if (sortField === 'amount') cmp = a.amount - b.amount;
+        else if (sortField === 'title') cmp = a.title.localeCompare(b.title, 'pt-BR');
+        else if (sortField === 'paid') cmp = (a.isPaid === b.isPaid) ? 0 : (a.isPaid ? 1 : -1);
+        return cmp !== 0 ? cmp * mult : a.sortTime - b.sortTime;
+      });
+
+      let running = 0;
+      filtered.forEach(r => {
+        const delta = r.income ? r.amount : -r.amount;
+        running = Number((running + delta).toFixed(2));
+        r.runningSubtotal = running;
+      });
+
+      return filtered;
+    }
+
+    function renderAll() {
+      const data = getData();
+      updateDbDateHeader();
+      updateStorageUsageBadge();
+      updateUndoUI();
+      syncThemeCardsUI();
+
+      const fileNameSpan = document.getElementById('settingsDriveFileName');
+      if (fileNameSpan) fileNameSpan.textContent = drivePrefs.fileName || 'mapa_financeiro_db.json';
+
+      document.getElementById('toggleCarryForward').checked = Boolean(data.settings?.carryForward);
+      document.getElementById('toggleShowSubtotal').checked = Boolean(data.settings?.showSubtotal);
+
+      const rows = buildTimelineRows();
+      renderKPIs(rows);
+      if (currentTab === 'timeline') renderTimeline(rows);
+      if (currentTab === 'cards') renderCards();
+      if (currentTab === 'receipts') renderReceipts();
+      if (currentTab === 'settings') renderSettings();
+    }
+
+    function renderKPIs(rows) {
+      let inc = 0, exp = 0, incCount = 0, expCount = 0, paid = 0, toPay = 0, carryVal = 0;
+
+      rows.forEach(r => {
+        if (r.kind === 'carry_forward') {
+          carryVal = r.signedAmount;
+          if (r.income) inc += r.amount;
+          else exp += r.amount;
+          return;
+        }
+        if (r.income) {
+          inc += r.amount;
+          incCount++;
+        } else {
+          exp += r.amount;
+          expCount++;
+          if (r.isPaid) paid += r.amount;
+          else toPay += r.amount;
+        }
+      });
+
+      const bal = inc - exp;
+      document.getElementById('kpiIncome').textContent = formatBRL(inc);
+      document.getElementById('kpiIncomeSub').textContent = carryVal > 0 ? `${incCount} entrada(s) + saldo ant.` : `${incCount} entrada(s)`;
+
+      document.getElementById('kpiExpense').textContent = formatBRL(exp);
+      document.getElementById('kpiExpenseSub').textContent = carryVal < 0 ? `${expCount} saída(s) + saldo ant.` : `${expCount} saída(s)`;
+
+      const balEl = document.getElementById('kpiBalance');
+      balEl.textContent = formatBRL(bal);
+      balEl.className = `text-lg sm:text-xl font-bold tabular-nums mt-1.5 ${bal >= 0 ? 'text-neutral-900 dark:text-neutral-100' : 'text-rose-700 dark:text-rose-400'}`;
+      document.getElementById('kpiBalanceSub').textContent = carryVal !== 0 ? `Inclui saldo ant. (${formatBRL(carryVal)})` : 'Receitas − Despesas';
+
+      document.getElementById('kpiToPay').textContent = formatBRL(toPay);
+      document.getElementById('kpiPaidSub').textContent = `Pago: ${formatBRL(paid)}`;
+    }
+
+    function syncSelectAllState(rows) {
+      const selectableIds = rows.filter(r => r.kind === 'entry').map(r => r.id);
+      const allSelected = selectableIds.length > 0 && selectableIds.every(id => selectedIds.has(id));
+      const desktopCb = document.getElementById('selectAllCheckbox');
+      const mobileCb = document.getElementById('selectAllMobileCheckbox');
+      const mobileCount = document.getElementById('mobileRowsCount');
+      if (desktopCb) desktopCb.checked = allSelected;
+      if (mobileCb) mobileCb.checked = allSelected;
+      if (mobileCount) mobileCount.textContent = `${selectableIds.length} item(ns)`;
+    }
+
+    function renderTimeline(rows) {
+      const tbody = document.getElementById('timelineTableBody');
+      const mobileList = document.getElementById('timelineMobileList');
+      const showSub = Boolean(getData().settings?.showSubtotal);
+
+      document.getElementById('thSubtotalCol').classList.toggle('hidden', !showSub);
+      const colSpan = showSub ? 8 : 7;
+      syncSelectAllState(rows);
+
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="${colSpan}" class="py-10 text-center text-neutral-400 dark:text-neutral-500">Nenhum lançamento encontrado no período.</td></tr>`;
+        mobileList.innerHTML = `<div class="mf-surface p-8 rounded-xl border text-center text-xs text-neutral-400">Nenhum lançamento encontrado no período.</div>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const isCarry = r.kind === 'carry_forward';
+        const isChecked = selectedIds.has(r.id);
+        const dateStr = r.dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+
+        const subCell = showSub
+          ? `<td class="py-3 px-3.5 text-right font-semibold tabular-nums whitespace-nowrap mf-surface-2 border-l ${r.runningSubtotal >= 0 ? 'text-neutral-800 dark:text-neutral-200' : 'text-rose-700 dark:text-rose-400'}">
+               ${formatBRL(r.runningSubtotal)}
+             </td>`
+          : '';
+
+        const statusBadge = isCarry
+          ? `<span class="text-[10px] font-mono text-neutral-400">Auto</span>`
+          : `<button type="button" onclick="event.stopPropagation(); toggleEntryPaid('${r.id}')" class="px-2 py-0.5 rounded-md text-[10px] font-semibold cursor-pointer transition ${
+              r.isPaid
+                ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-800/70'
+                : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200/80 dark:border-amber-800/70'
+            }" title="Alternar pago / pendente">${r.isPaid ? 'Pago' : 'Pendente'}</button>`;
+
+        return `
+          <tr onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="hover:bg-neutral-50 dark:hover:bg-neutral-800/40 transition ${!isCarry ? 'cursor-pointer' : 'mf-surface-2'} ${isChecked ? 'bg-sky-50/70 dark:bg-neutral-800/60' : ''} ${r.isPaid && !isCarry ? 'opacity-75' : ''}">
+            <td onclick="event.stopPropagation()" class="py-3 pl-4 pr-2 text-center">
+              ${isCarry ? '' : `<input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)" class="w-4 h-4 rounded accent-sky-600 cursor-pointer" />`}
+            </td>
+            <td class="py-3 px-2.5 tabular-nums font-medium text-neutral-500 dark:text-neutral-400 whitespace-nowrap">${dateStr}</td>
+            <td class="py-3 px-3">
+              <div class="font-semibold text-neutral-900 dark:text-neutral-100 flex items-center gap-1.5 flex-wrap">
+                ${r.isFake ? `<span class="px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-[10px] font-semibold">Ajuste</span>` : ''}
+                ${r.isRecurring ? `<span class="px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 text-[10px] font-semibold">Fixo</span>` : ''}
+                <span>${r.title}</span>
+                ${r.receiptId ? `<span class="px-1.5 py-0.2 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 text-[10px] font-medium">PDF</span>` : ''}
+              </div>
+              <div class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">${r.accountDisplay}</div>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="px-2 py-0.5 rounded-md text-[11px] font-medium mf-surface-2 border text-neutral-700 dark:text-neutral-300">${r.category}</span>
+            </td>
+            <td class="py-3 px-3 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-3 px-3.5 text-right font-semibold tabular-nums whitespace-nowrap ${r.income ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">
+              ${r.income ? '+' : '−'} ${formatBRL(r.amount)}
+            </td>
+            ${subCell}
+            <td onclick="event.stopPropagation()" class="py-3 pl-2 pr-4 text-right whitespace-nowrap space-x-1 text-[11px]">
+              ${isCarry ? `<span class="text-[10px] text-neutral-400">—</span>` : `
+                <button onclick="openEntryModal('${r.id}')" class="px-1.5 py-0.5 rounded hover:bg-neutral-200/70 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 cursor-pointer">Editar</button>
+                <button onclick="deleteSingleEntry('${r.id}')" class="px-1.5 py-0.5 rounded hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 cursor-pointer">Excluir</button>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      mobileList.innerHTML = rows.map(r => {
+        const isCarry = r.kind === 'carry_forward';
+        const isChecked = selectedIds.has(r.id);
+        const dateStr = r.dateObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+        return `
+          <div onclick="${!isCarry ? `openEntryDrawer('${r.id}')` : ''}" class="mf-surface p-3 rounded-xl border flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${isCarry ? `<span class="text-[10px] font-mono text-neutral-400 w-4 text-center">01</span>` : `
+                <div onclick="event.stopPropagation()" class="shrink-0">
+                  <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="toggleRowSelection('${r.id}', this.checked)" class="w-4 h-4 rounded accent-sky-600 cursor-pointer" />
+                </div>
+              `}
+              <div class="min-w-0">
+                <p class="font-semibold text-xs text-neutral-900 dark:text-neutral-100 truncate">${r.title}${r.receiptId ? ' · PDF' : ''}</p>
+                <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">${dateStr} · ${r.accountDisplay} · ${isCarry ? 'Auto' : (r.isPaid ? 'Pago' : 'Pendente')}</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="font-semibold text-xs tabular-nums ${r.income ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">
+                ${r.income ? '+' : '−'} ${formatBRL(r.amount)}
+              </p>
+              ${showSub ? `<p class="text-[10px] tabular-nums text-neutral-500 dark:text-neutral-400 mt-0.5">Sub: ${formatBRL(r.runningSubtotal)}</p>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleRowSelection(id, checked) {
+      if (checked) selectedIds.add(id);
+      else selectedIds.delete(id);
+      updateBulkBar();
+      syncSelectAllState(buildTimelineRows());
+    }
+
+    function toggleSelectAll(checked) {
+      const rows = buildTimelineRows().filter(r => r.kind === 'entry');
+      selectedIds.clear();
+      if (checked) rows.forEach(r => selectedIds.add(r.id));
+      updateBulkBar();
+      renderTimeline(buildTimelineRows());
+    }
+
+    function clearSelection() {
+      selectedIds.clear();
+      const selAll = document.getElementById('selectAllCheckbox');
+      const selAllMob = document.getElementById('selectAllMobileCheckbox');
+      if (selAll) selAll.checked = false;
+      if (selAllMob) selAllMob.checked = false;
+      updateBulkBar();
+      if (currentTab === 'timeline') renderTimeline(buildTimelineRows());
+    }
+
+    function updateBulkBar() {
+      const bar = document.getElementById('bulkActionBar');
+      const totalRows = buildTimelineRows().filter(r => r.kind === 'entry').length;
+      const count = selectedIds.size;
+      document.getElementById('bulkSelectedCount').textContent = count;
+      const lbl = document.getElementById('bulkSelectedLabel');
+      if (lbl) {
+        lbl.textContent = (totalRows > 0 && count === totalRows)
+          ? 'todos selecionados — escolha o que fazer:'
+          : 'selecionado(s) — escolha o que fazer:';
+      }
+      bar.classList.toggle('hidden', count === 0);
+    }
+
+    function bulkUpdatePaid(isPaid) {
+      const data = getData();
+      data.entries.forEach(e => {
+        if (selectedIds.has(e.id)) e.isPaid = isPaid;
+      });
+      saveDB();
+      clearSelection();
+      renderAll();
+      showToast(isPaid ? 'Itens marcados como pagos.' : 'Itens marcados como pendentes.');
+    }
+
+    function bulkChangeCategory(newCat) {
+      const data = getData();
+      data.entries.forEach(e => {
+        if (selectedIds.has(e.id) && !isAccountingAdjustment(e)) {
+          e.reportCategory = newCat;
+        }
+      });
+      saveDB();
+      clearSelection();
+      renderAll();
+      showToast(`Categoria alterada para "${newCat}".`);
+    }
+
+    function bulkChangeAccount(newAcc) {
+      const data = getData();
+      const isCard = Boolean(getCardByName(newAcc));
+      data.entries.forEach(e => {
+        if (selectedIds.has(e.id)) {
+          e.launchTypeName = newAcc;
+          e.category = isCard ? newAcc : '';
+        }
+      });
+      saveDB();
+      clearSelection();
+      renderAll();
+      showToast(`Movidos para "${newAcc}".`);
+    }
+
+    function confirmBulkDelete() {
+      const count = selectedIds.size;
+      openCustomConfirm(
+        'Excluir Selecionados',
+        `Deseja excluir permanentemente ${count} lançamento(s)? Você poderá desfazer logo após.`,
+        false,
+        () => {
+          recordDestructiveSnapshot(`exclusão de ${count} lançamento(s)`);
+          const data = getData();
+          data.entries = data.entries.filter(e => !selectedIds.has(e.id));
+          saveDB();
+          clearSelection();
+          renderAll();
+          showToast(`${count} lançamento(s) excluído(s).`);
+        }
+      );
+    }
+
+    function toggleEntryPaid(id) {
+      const item = getData().entries.find(e => e.id === id);
+      if (item) {
+        item.isPaid = !item.isPaid;
+        saveDB();
+        renderAll();
+      }
+    }
+
+    function deleteSingleEntry(id) {
+      openCustomConfirm('Excluir Lançamento', 'Deseja excluir este lançamento? Você poderá desfazer logo após.', false, () => {
+        recordDestructiveSnapshot('exclusão de lançamento');
+        const data = getData();
+        data.entries = data.entries.filter(e => e.id !== id);
+        saveDB();
+        closeEntryDrawer();
+        renderAll();
+        showToast('Lançamento excluído.');
+      });
+    }
+
+    function setEntryType(type) {
+      document.getElementById('entryTypeInput').value = type;
+      const btnExp = document.getElementById('btnTypeExpense');
+      const btnInc = document.getElementById('btnTypeIncome');
+      const optInst = document.getElementById('optInstallmentMode');
+      const helper = document.getElementById('installmentHelperText');
+
+      if (type === 'expense') {
+        btnExp.className = 'w-full py-2 px-3 rounded-lg font-semibold text-xs bg-rose-600 text-white transition cursor-pointer text-left flex items-center justify-between';
+        btnInc.className = 'w-full py-2 px-3 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer text-left flex items-center justify-between';
+        optInst.textContent = 'Parcelado (2x a 48x)';
+        if (helper) helper.textContent = 'Adiciona (1/N), (2/N)... ao título de cada parcela e avança pelo ciclo do cartão quando aplicável.';
+      } else {
+        btnInc.className = 'w-full py-2 px-3 rounded-lg font-semibold text-xs bg-emerald-700 text-white transition cursor-pointer text-left flex items-center justify-between';
+        btnExp.className = 'w-full py-2 px-3 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white transition cursor-pointer text-left flex items-center justify-between';
+        optInst.textContent = 'Estorno / Receita Parcelada (2x a 48x)';
+        if (helper) helper.textContent = 'Divide receitas ou estornos em parcelas mensais numeradas (1/N), (2/N)...';
+      }
+      onScheduleModeChange();
+    }
+
+    function onScheduleModeChange() {
+      const mode = document.getElementById('scheduleModeSelect').value;
+      document.getElementById('recurringWrapper').classList.toggle('hidden', mode !== 'recurring');
+      document.getElementById('installmentCountWrapper').classList.toggle('hidden', mode !== 'installment');
+    }
+
+    function onManualDateChange() {
+      manualDateTouched = true;
+    }
+
+    function onAccountSelectionChange() {
+      const acc = document.getElementById('entryAccountInput').value;
+      const card = getCardByName(acc);
+      const cardNotice = document.getElementById('cardDueDateNotice');
+      const accNotice = document.getElementById('accountingAdjustNotice');
+
+      cardNotice.classList.toggle('hidden', !card);
+      accNotice.classList.toggle('hidden', acc !== 'Lançamento Contábil');
+
+      if (card && !manualDateTouched && !document.getElementById('editEntryId').value) {
+        const baseStr = document.getElementById('entryDateInput').value || formatInputDate(new Date());
+        const dueDate = computeInvoiceDueDate(baseStr, card.closingDay, card.dueDay);
+        document.getElementById('entryDateInput').value = formatInputDate(dueDate);
+      }
+    }
+
+    function onModalPdfChosen(input) {
+      const file = input.files[0];
+      if (!file) return;
+      if (file.size > 2.5 * 1024 * 1024) {
+        showToast('Aviso: PDF grande (>2,5 MB) pode deixar o backup JSON e o localStorage pesados.');
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        modalPendingPdf = {
+          name: file.name,
+          size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+          dataUrl: ev.target.result
+        };
+        document.getElementById('modalPdfLabel').textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openEntryModal(id = null) {
+      const modal = document.getElementById('entryModal');
+      manualDateTouched = false;
+      modalPendingPdf = null;
+      document.getElementById('modalPdfLabel').textContent = 'Anexar comprovante PDF';
+      document.getElementById('editEntryId').value = id || '';
+      const scheduleBlock = document.getElementById('scheduleBlock');
+      const seriesBlock = document.getElementById('seriesEditScopeBlock');
+
+      if (id) {
+        const e = getData().entries.find(x => x.id === id);
+        if (!e) return;
+        document.getElementById('entryModalTitle').textContent = 'Editar Lançamento';
+        setEntryType(e.income ? 'income' : 'expense');
+        document.getElementById('entryAmountInput').value = Number(e.amount).toFixed(2);
+        document.getElementById('entryTitleInput').value = e.title || '';
+        document.getElementById('entryDateInput').value = formatInputDate(appleToDate(e.date));
+        document.getElementById('entryCategoryInput').value = e.reportCategory || 'Sem categoria';
+        document.getElementById('entryAccountInput').value = getEntryCardName(e) || e.launchTypeName || 'Conta Corrente';
+        document.getElementById('entryPaidInput').checked = Boolean(e.isPaid);
+        scheduleBlock.classList.add('hidden');
+
+        if (e.seriesGroupId) {
+          seriesBlock.classList.remove('hidden');
+          document.getElementById('scopeSingle').checked = true;
+        } else {
+          seriesBlock.classList.add('hidden');
+        }
+      } else {
+        document.getElementById('entryModalTitle').textContent = 'Novo Lançamento';
+        document.getElementById('scheduleModeSelect').value = 'single';
+        setEntryType('expense');
+        document.getElementById('entryAmountInput').value = '';
+        document.getElementById('entryTitleInput').value = '';
+        document.getElementById('entryDateInput').value = selectedMonthKey !== 'all' ? `${selectedMonthKey}-10` : formatInputDate(new Date());
+        document.getElementById('entryAccountInput').value = 'Conta Corrente';
+        document.getElementById('entryPaidInput').checked = false;
+        document.getElementById('recurringMonthsInput').value = 12;
+        document.getElementById('installmentCountInput').value = 2;
+        scheduleBlock.classList.remove('hidden');
+        seriesBlock.classList.add('hidden');
+        onScheduleModeChange();
+      }
+
+      onAccountSelectionChange();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      setTimeout(() => {
+        const amtInput = document.getElementById('entryAmountInput');
+        if (amtInput) amtInput.focus();
+      }, 30);
+    }
+
+    function closeEntryModal() {
+      document.getElementById('entryModal').classList.add('hidden');
+      document.getElementById('entryModal').classList.remove('flex');
+    }
+
+    function saveEntry(ev) {
+      ev.preventDefault();
+      const data = getData();
+      const id = document.getElementById('editEntryId').value;
+      const income = document.getElementById('entryTypeInput').value === 'income';
+      const amount = parseFloat(document.getElementById('entryAmountInput').value);
+      const rawTitle = document.getElementById('entryTitleInput').value.trim();
+      const dateStr = document.getElementById('entryDateInput').value;
+      const category = document.getElementById('entryCategoryInput').value;
+      const account = document.getElementById('entryAccountInput').value;
+      const isPaid = document.getElementById('entryPaidInput').checked;
+
+      const title = rawTitle || (
+        account === 'Lançamento Contábil'
+          ? 'Ajuste Contábil de Saldo'
+          : (category && category !== 'Sem categoria' ? `${account} — ${category}` : account)
+      );
+
+      const cardObj = getCardByName(account);
+      const isCard = Boolean(cardObj);
+      const [yy, mm, dd] = dateStr.split('-').map(Number);
+      const baseDate = new Date(yy, mm - 1, dd, 12, 0, 0);
+
+      let attachedReceiptId = null;
+      if (modalPendingPdf) {
+        attachedReceiptId = generateUUID();
+        data.receipts.push({
+          id: attachedReceiptId,
+          name: modalPendingPdf.name,
+          month: getLocalYM(baseDate),
+          size: modalPendingPdf.size,
+          uploadedAt: new Date().toLocaleDateString('pt-BR'),
+          linkedEntryId: id || null,
+          dataUrl: modalPendingPdf.dataUrl
+        });
+      }
+
+      if (id) {
+        const idx = data.entries.findIndex(x => x.id === id);
+        if (idx >= 0) {
+          const original = data.entries[idx];
+          const oldDate = appleToDate(original.date);
+          const dateDiffMs = baseDate.getTime() - oldDate.getTime();
+          const editFuture = original.seriesGroupId && document.getElementById('scopeFuture')?.checked;
+
+          data.entries[idx] = {
+            ...original,
+            income, amount, title,
+            launchTypeName: account,
+            category: isCard ? account : '',
+            reportCategory: category,
+            date: dateToApple(baseDate),
+            isPaid,
+            receiptId: attachedReceiptId || original.receiptId
+          };
+
+          if (editFuture) {
+            let updatedCount = 1;
+            data.entries.forEach((item, i) => {
+              if (i === idx) return;
+              if (item.seriesGroupId === original.seriesGroupId && item.date >= original.date) {
+                const shiftedDate = new Date(appleToDate(item.date).getTime() + dateDiffMs);
+                const hasParcelSuffix = /\(\d+\/\d+\)$/.test(item.title || '');
+                const parcelMatch = (item.title || '').match(/(\(\d+\/\d+\))$/);
+                const nextTitle = (!rawTitle && hasParcelSuffix && parcelMatch)
+                  ? `${title} ${parcelMatch[1]}`
+                  : title;
+
+                data.entries[i] = {
+                  ...item,
+                  income,
+                  amount,
+                  title: nextTitle,
+                  launchTypeName: account,
+                  category: isCard ? account : '',
+                  reportCategory: category,
+                  date: dateToApple(shiftedDate)
+                };
+                updatedCount++;
+              }
+            });
+            showToast(`${updatedCount} lançamento(s) atualizados.`);
+          } else {
+            showToast('Lançamento atualizado.');
+          }
+        }
+      } else {
+        const scheduleMode = document.getElementById('scheduleModeSelect').value;
+        const isRecurring = scheduleMode === 'recurring';
+        const isInstallment = scheduleMode === 'installment';
+
+        let totalMonths = 1;
+        if (isRecurring) {
+          totalMonths = Math.min(60, Math.max(2, parseInt(document.getElementById('recurringMonthsInput').value, 10) || 12));
+        } else if (isInstallment) {
+          totalMonths = Math.min(48, Math.max(2, parseInt(document.getElementById('installmentCountInput').value, 10) || 2));
+        }
+
+        const seriesGroupId = totalMonths > 1 ? generateUUID() : null;
+
+        for (let i = 1; i <= totalMonths; i++) {
+          const instDate = isInstallment
+            ? computeInstallmentDate(baseDate, i - 1, cardObj)
+            : addMonthsClamped(yy, mm - 1, dd, i - 1);
+          const instTitle = isInstallment ? `${title} (${i}/${totalMonths})` : title;
+          const newId = generateUUID();
+
+          if (i === 1 && attachedReceiptId) {
+            const rec = data.receipts.find(r => r.id === attachedReceiptId);
+            if (rec) rec.linkedEntryId = newId;
+          }
+
+          data.entries.push({
+            id: newId,
+            seriesGroupId,
+            isRecurring,
+            title: instTitle,
+            launchTypeName: account,
+            category: isCard ? account : '',
+            reportCategory: category,
+            amount,
+            income,
+            isPaid: i === 1 ? isPaid : false,
+            date: dateToApple(instDate),
+            receiptId: i === 1 ? attachedReceiptId : null
+          });
+        }
+
+        if (isRecurring) {
+          showToast(`Repetido por ${totalMonths} meses.`);
+        } else if (isInstallment) {
+          showToast(`Parcelado em ${totalMonths}x.`);
+        } else {
+          showToast('Lançamento salvo.');
+        }
+      }
+
+      saveDB();
+      buildMonthSelector();
+      closeEntryModal();
+      renderAll();
+    }
+
+    function openEntryDrawer(id) {
+      const e = getData().entries.find(x => x.id === id);
+      if (!e) return;
+      activeDrawerEntryId = id;
+
+      const cardName = getEntryCardName(e);
+      const accDisplay = cardName ? `Cartão • ${formatCardLabel(cardName)}` : (e.launchTypeName || 'Conta Corrente');
+
+      document.getElementById('drawerTitle').textContent = e.title || accDisplay;
+      const amtEl = document.getElementById('drawerAmount');
+      amtEl.textContent = `${e.income ? '+' : '−'} ${formatBRL(e.amount)}`;
+      amtEl.className = `text-xl font-bold tabular-nums ${e.income ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`;
+
+      const statusBtn = document.getElementById('drawerTogglePaidBtn');
+      statusBtn.textContent = e.isPaid ? 'Pago' : 'A Pagar';
+      statusBtn.className = e.isPaid
+        ? 'px-3 py-1.5 rounded-lg font-semibold text-xs bg-emerald-700 text-white cursor-pointer'
+        : 'px-3 py-1.5 rounded-lg font-semibold text-xs bg-amber-600 text-white cursor-pointer';
+      statusBtn.onclick = () => {
+        toggleEntryPaid(id);
+        openEntryDrawer(id);
+      };
+
+      document.getElementById('drawerDate').textContent = appleToDate(e.date).toLocaleDateString('pt-BR');
+      document.getElementById('drawerCategory').textContent = e.reportCategory || 'Sem categoria';
+      document.getElementById('drawerAccount').textContent = accDisplay;
+      document.getElementById('drawerNotesInput').value = e.observation || '';
+
+      const recBox = document.getElementById('drawerReceiptBox');
+      const rec = (getData().receipts || []).find(r => r.id === e.receiptId || r.linkedEntryId === id);
+      if (rec) {
+        recBox.innerHTML = `
+          <div class="flex items-center justify-between mf-surface p-2.5 rounded-lg border">
+            <div class="min-w-0">
+              <p class="font-semibold text-neutral-800 dark:text-neutral-200 truncate">${rec.name}</p>
+              <p class="text-[10px] text-neutral-400">${rec.size}</p>
+            </div>
+            <button onclick="openPdfViewer('${rec.id}')" class="px-2.5 py-1 rounded-md mf-btn-primary font-semibold text-[11px] cursor-pointer">Abrir</button>
+          </div>
+        `;
+      } else {
+        recBox.innerHTML = `<p class="text-[11px] text-neutral-400">Nenhum comprovante vinculado.</p>`;
+      }
+
+      document.getElementById('drawerDeleteBtn').onclick = () => deleteSingleEntry(id);
+      document.getElementById('drawerEditBtn').onclick = () => {
+        closeEntryDrawer();
+        openEntryModal(id);
+      };
+
+      document.getElementById('entryDrawerOverlay').classList.remove('hidden');
+      document.getElementById('entryDrawer').classList.remove('translate-x-full');
+    }
+
+    function closeEntryDrawer() {
+      document.getElementById('entryDrawerOverlay').classList.add('hidden');
+      document.getElementById('entryDrawer').classList.add('translate-x-full');
+      activeDrawerEntryId = null;
+    }
+
+    function saveDrawerNotes() {
+      if (!activeDrawerEntryId) return;
+      const e = getData().entries.find(x => x.id === activeDrawerEntryId);
+      if (e) {
+        e.observation = document.getElementById('drawerNotesInput').value;
+        saveDB();
+      }
+    }
+
+    function attachPdfToDrawer(ev) {
+      const file = ev.target.files[0];
+      if (!file || !activeDrawerEntryId) return;
+      const data = getData();
+      const e = data.entries.find(x => x.id === activeDrawerEntryId);
+      if (!e) return;
+
+      const reader = new FileReader();
+      reader.onload = (res) => {
+        const recId = generateUUID();
+        data.receipts.push({
+          id: recId,
+          name: file.name,
+          month: getLocalYM(appleToDate(e.date)),
+          size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+          uploadedAt: new Date().toLocaleDateString('pt-BR'),
+          linkedEntryId: e.id,
+          dataUrl: res.target.result
+        });
+        e.receiptId = recId;
+        saveDB();
+        openEntryDrawer(e.id);
+        renderAll();
+        showToast('Comprovante vinculado.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    let _accountDeleteCallback = null;
+
+    function countEntriesForAccountOrCard(targetName) {
+      return (getData().entries || []).filter(e =>
+        e.launchTypeName === targetName || e.category === targetName
+      ).length;
+    }
+
+    function onAccountDeleteActionChange() {
+      const isMove = document.getElementById('accDelActionMove').checked;
+      document.getElementById('accountDeleteTargetSelect').disabled = !isMove;
+    }
+
+    function closeAccountDeleteModal() {
+      document.getElementById('accountDeleteModal').classList.add('hidden');
+      document.getElementById('accountDeleteModal').classList.remove('flex');
+      _accountDeleteCallback = null;
+    }
+
+    function requestDeleteAccountOrCard(targetName, labelDisplay, onExecute) {
+      const linkedCount = countEntriesForAccountOrCard(targetName);
+      const otherOptions = getAllAccountOptions().filter(opt => opt !== targetName);
+
+      if (linkedCount === 0) {
+        openCustomConfirm(
+          'Confirmar Exclusão',
+          `Deseja excluir "${labelDisplay}"?`,
+          false,
+          () => {
+            recordDestructiveSnapshot(`exclusão de "${labelDisplay}"`);
+            onExecute('delete', null);
+          }
+        );
+        return;
+      }
+
+      const sel = document.getElementById('accountDeleteTargetSelect');
+      const moveRadio = document.getElementById('accDelActionMove');
+      const delRadio = document.getElementById('accDelActionDelete');
+      const reassignBox = document.getElementById('accountDeleteReassignBox');
+
+      document.getElementById('accountDeleteTitle').textContent = `Excluir "${labelDisplay}"`;
+      document.getElementById('accountDeleteMessage').textContent =
+        `Existem ${linkedCount} lançamento(s) vinculado(s) a "${labelDisplay}". Escolha como prosseguir:`;
+
+      if (otherOptions.length > 0) {
+        reassignBox.classList.remove('hidden');
+        sel.innerHTML = otherOptions.map(opt => {
+          const isCard = Boolean(getCardByName(opt));
+          const text = isCard ? `Cartão • ${formatCardLabel(opt)}` : opt;
+          return `<option value="${opt}">${text}</option>`;
+        }).join('');
+        moveRadio.checked = true;
+        sel.disabled = false;
+      } else {
+        delRadio.checked = true;
+        sel.disabled = true;
+      }
+
+      _accountDeleteCallback = () => {
+        recordDestructiveSnapshot(`remoção de "${labelDisplay}"`);
+        const chosenMode = document.getElementById('accDelActionMove').checked ? 'move' : 'delete';
+        const destName = chosenMode === 'move' ? sel.value : null;
+        closeAccountDeleteModal();
+        onExecute(chosenMode, destName);
+      };
+
+      document.getElementById('accountDeleteConfirmBtn').onclick = _accountDeleteCallback;
+      document.getElementById('accountDeleteModal').classList.remove('hidden');
+      document.getElementById('accountDeleteModal').classList.add('flex');
+    }
+
+    function applyLinkedEntriesResolution(oldName, mode, destName) {
+      const data = getData();
+      if (mode === 'move' && destName) {
+        const destIsCard = Boolean(getCardByName(destName));
+        data.entries.forEach(e => {
+          if (e.launchTypeName === oldName || e.category === oldName) {
+            e.launchTypeName = destName;
+            e.category = destIsCard ? destName : '';
+          }
+        });
+      } else {
+        data.entries = data.entries.filter(e =>
+          e.launchTypeName !== oldName && e.category !== oldName
+        );
+      }
+    }
+
+    function renderCards() {
+      const data = getData();
+      const cards = data.creditCards || [];
+      const grid = document.getElementById('cardsGrid');
+
+      grid.innerHTML = cards.map(card => {
+        const cardEntries = (data.entries || []).filter(e => {
+          if (getEntryCardName(e) !== card.name) return false;
+          if (selectedMonthKey === 'all') return true;
+          return getLocalYM(appleToDate(e.date)) === selectedMonthKey;
+        });
+
+        const netInvoice = Math.max(0, cardEntries.reduce((acc, e) => acc + (e.income ? -Number(e.amount) : Number(e.amount)), 0));
+        const limit = Number(card.limitAmount) || 0;
+        const pct = limit > 0 ? Math.min(100, Math.round((netInvoice / limit) * 100)) : 0;
+        const available = limit > 0 ? Math.max(0, limit - netInvoice) : 0;
+        const hasAlias = card.alias && card.alias.trim();
+
+        return `
+          <div class="mf-surface p-4 rounded-xl border flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="font-bold text-neutral-900 dark:text-neutral-100 text-sm truncate">${hasAlias ? card.alias.trim() : card.name}</h3>
+                  <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-0.5">${hasAlias ? `${card.name} · ` : ''}Fecha ${card.closingDay} · Vence ${card.dueDay}</p>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button onclick="openCardModal('${card.id}')" class="px-2 py-1 rounded-lg mf-surface-2 border hover:opacity-85 text-neutral-700 dark:text-neutral-300 text-[11px] font-medium cursor-pointer">Editar</button>
+                  <button onclick="openCardAdjustModal('${card.name}')" class="px-2.5 py-1 rounded-lg mf-btn-primary font-semibold text-[11px] transition cursor-pointer">
+                    Ajustar
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-4">
+                <span class="text-[11px] text-neutral-400">Fatura líquida no período</span>
+                <p class="text-xl font-bold text-neutral-900 dark:text-neutral-100 tabular-nums">${formatBRL(netInvoice)}</p>
+                <p class="text-[11px] text-neutral-400 mt-0.5">${cardEntries.length} lançamento(s)</p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-neutral-100 dark:border-neutral-800">
+              <div class="flex justify-between text-[11px] text-neutral-500 dark:text-neutral-400 mb-1.5 tabular-nums">
+                <span>${limit > 0 ? `Disponível: ${formatBRL(available)}` : 'Sem limite definido'}</span>
+                ${limit > 0 ? `<span class="font-semibold">${pct}% de ${formatBRL(limit)}</span>` : ''}
+              </div>
+              ${limit > 0 ? `
+                <div class="w-full h-1.5 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden">
+                  <div class="h-full ${pct > 85 ? 'bg-rose-600' : pct > 60 ? 'bg-amber-500' : 'bg-emerald-600'}" style="width: ${pct}%"></div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openCardModal(cardId = null) {
+      document.getElementById('editCardId').value = cardId || '';
+      const delBtn = document.getElementById('btnDeleteCard');
+
+      if (cardId) {
+        const card = (getData().creditCards || []).find(c => c.id === cardId);
+        if (!card) return;
+        document.getElementById('cardModalTitle').textContent = `Editar Cartão — ${card.name}`;
+        document.getElementById('cardNameInput').value = card.name;
+        document.getElementById('cardAliasInput').value = card.alias || '';
+        document.getElementById('cardLimitInput').value = Number(card.limitAmount) || 0;
+        document.getElementById('cardClosingInput').value = card.closingDay || 25;
+        document.getElementById('cardDueInput').value = card.dueDay || 5;
+        delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('cardModalTitle').textContent = 'Novo Cartão de Crédito';
+        document.getElementById('cardNameInput').value = '';
+        document.getElementById('cardAliasInput').value = '';
+        document.getElementById('cardLimitInput').value = 5000;
+        document.getElementById('cardClosingInput').value = 25;
+        document.getElementById('cardDueInput').value = 5;
+        delBtn.classList.add('hidden');
+      }
+
+      document.getElementById('cardModal').classList.remove('hidden');
+      document.getElementById('cardModal').classList.add('flex');
+    }
+
+    function closeCardModal() {
+      document.getElementById('cardModal').classList.add('hidden');
+      document.getElementById('cardModal').classList.remove('flex');
+    }
+
+    function saveCardForm(ev) {
+      ev.preventDefault();
+      const data = getData();
+      const id = document.getElementById('editCardId').value;
+      const name = document.getElementById('cardNameInput').value.trim();
+      const alias = document.getElementById('cardAliasInput').value.trim();
+      const limitAmount = parseFloat(document.getElementById('cardLimitInput').value) || 0;
+      const closingDay = parseInt(document.getElementById('cardClosingInput').value, 10) || 25;
+      const dueDay = parseInt(document.getElementById('cardDueInput').value, 10) || 5;
+
+      if (!name) return;
+
+      if (id) {
+        const idx = data.creditCards.findIndex(c => c.id === id);
+        if (idx >= 0) {
+          const oldName = data.creditCards[idx].name;
+          data.creditCards[idx] = { ...data.creditCards[idx], name, alias, limitAmount, closingDay, dueDay };
+          if (oldName !== name) {
+            (data.entries || []).forEach(e => {
+              if (e.launchTypeName === oldName) e.launchTypeName = name;
+              if (e.category === oldName) e.category = name;
+            });
+            data.launchTypes.forEach(lt => {
+              if (lt.name === oldName) lt.name = name;
+              if (lt.creditCardName === oldName) lt.creditCardName = name;
+            });
+          }
+        }
+      } else {
+        data.creditCards.push({ id: generateUUID(), name, alias, limitAmount, closingDay, dueDay });
+        if (!data.launchTypes.some(lt => lt.name === name)) {
+          data.launchTypes.push({ name, creditCardName: name, isCredit: false });
+        }
+      }
+
+      saveDB();
+      populateDropdowns();
+      closeCardModal();
+      renderAll();
+      showToast('Cartão salvo.');
+    }
+
+    function deleteCurrentCard() {
+      const id = document.getElementById('editCardId').value;
+      if (!id) return;
+      const card = (getData().creditCards || []).find(c => c.id === id);
+      if (!card) return;
+
+      requestDeleteAccountOrCard(card.name, formatCardLabel(card), (mode, destName) => {
+        applyLinkedEntriesResolution(card.name, mode, destName);
+        const data = getData();
+        data.creditCards = data.creditCards.filter(c => c.id !== id);
+        data.launchTypes = (data.launchTypes || []).filter(lt => lt.name !== card.name && lt.creditCardName !== card.name);
+        saveDB();
+        populateDropdowns();
+        closeCardModal();
+        renderAll();
+        showToast(mode === 'move' && destName ? `Cartão excluído e lançamentos movidos para "${destName}".` : 'Cartão excluído.');
+      });
+    }
+
+    function openCardAdjustModal(cardName) {
+      document.getElementById('adjustCardName').value = cardName;
+      document.getElementById('cardAdjustSub').textContent = formatCardLabel(cardName);
+      document.getElementById('adjustCardAmount').value = '';
+      setAdjustMode('add');
+      document.getElementById('cardAdjustModal').classList.remove('hidden');
+      document.getElementById('cardAdjustModal').classList.add('flex');
+    }
+
+    function closeCardAdjustModal() {
+      document.getElementById('cardAdjustModal').classList.add('hidden');
+      document.getElementById('cardAdjustModal').classList.remove('flex');
+    }
+
+    function setAdjustMode(mode) {
+      document.getElementById('adjustCardMode').value = mode;
+      const cardName = document.getElementById('adjustCardName').value;
+      const btnAdd = document.getElementById('btnAdjustAdd');
+      const btnRef = document.getElementById('btnAdjustRefund');
+      if (mode === 'add') {
+        btnAdd.className = 'py-1.5 rounded-lg font-semibold text-xs mf-btn-primary cursor-pointer';
+        btnRef.className = 'py-1.5 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer';
+        document.getElementById('adjustCardDesc').value = `Lançamento avulso — ${formatCardLabel(cardName)}`;
+      } else {
+        btnRef.className = 'py-1.5 rounded-lg font-semibold text-xs bg-emerald-700 text-white cursor-pointer';
+        btnAdd.className = 'py-1.5 rounded-lg font-semibold text-xs text-neutral-600 dark:text-neutral-400 cursor-pointer';
+        document.getElementById('adjustCardDesc').value = `Estorno — ${formatCardLabel(cardName)}`;
+      }
+    }
+
+    function submitCardAdjust(ev) {
+      ev.preventDefault();
+      const cardName = document.getElementById('adjustCardName').value;
+      const mode = document.getElementById('adjustCardMode').value;
+      const amount = parseFloat(document.getElementById('adjustCardAmount').value) || 0;
+      const desc = document.getElementById('adjustCardDesc').value.trim();
+      const card = getCardByName(cardName) || { dueDay: 5 };
+      const targetYM = selectedMonthKey !== 'all' ? selectedMonthKey : getLocalYM(new Date());
+      const [y, m] = targetYM.split('-').map(Number);
+
+      getData().entries.push({
+        id: generateUUID(),
+        title: desc,
+        launchTypeName: cardName,
+        category: cardName,
+        reportCategory: 'Outros',
+        amount,
+        income: mode === 'refund',
+        isPaid: false,
+        date: dateToApple(new Date(y, m - 1, card.dueDay || 5, 12, 0, 0))
+      });
+
+      saveDB();
+      closeCardAdjustModal();
+      renderAll();
+      showToast(mode === 'refund' ? 'Estorno registrado.' : 'Valor somado à fatura.');
+    }
+
+    function handleDirectPdfUpload(ev) {
+      const files = Array.from(ev.target.files || []);
+      if (!files.length) return;
+      const data = getData();
+      const targetYM = selectedMonthKey !== 'all' ? selectedMonthKey : getLocalYM(new Date());
+
+      files.forEach(file => {
+        if (file.size > 2.5 * 1024 * 1024) {
+          showToast(`Aviso: "${file.name}" é grande e pode elevar o uso do armazenamento local.`);
+        }
+        const reader = new FileReader();
+        reader.onload = (res) => {
+          data.receipts.push({
+            id: generateUUID(),
+            name: file.name,
+            month: targetYM,
+            size: `${Math.max(1, Math.round(file.size / 1024))} KB`,
+            uploadedAt: new Date().toLocaleDateString('pt-BR'),
+            linkedEntryId: null,
+            dataUrl: res.target.result
+          });
+          saveDB();
+          renderReceipts();
+          showToast(`"${file.name}" adicionado.`);
+        };
+        reader.readAsDataURL(file);
+      });
+      ev.target.value = '';
+    }
+
+    function renderReceipts() {
+      const data = getData();
+      const filter = document.getElementById('receiptFilterSelect').value;
+      const grid = document.getElementById('receiptsGrid');
+
+      const list = (data.receipts || []).filter(r => {
+        if (selectedMonthKey !== 'all' && r.month !== selectedMonthKey) return false;
+        if (filter === 'linked' && !r.linkedEntryId) return false;
+        if (filter === 'unlinked' && r.linkedEntryId) return false;
+        return true;
+      });
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full mf-surface p-10 rounded-xl border text-center text-xs text-neutral-400">Nenhum comprovante PDF neste filtro.</div>`;
+        return;
+      }
+
+      const monthEntries = (data.entries || []).filter(e => selectedMonthKey === 'all' || getLocalYM(appleToDate(e.date)) === selectedMonthKey);
+
+      grid.innerHTML = list.map(rec => {
+        const linkedEntry = (data.entries || []).find(e => e.id === rec.linkedEntryId);
+        return `
+          <div class="mf-surface p-4 rounded-xl border flex flex-col justify-between space-y-3 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <p class="font-semibold text-neutral-900 dark:text-neutral-100 truncate">${rec.name}</p>
+                <p class="text-[11px] text-neutral-400 mt-0.5">${rec.size} · ${rec.uploadedAt}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold ${linkedEntry ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400' : 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400'}">
+                ${linkedEntry ? 'Vinculado' : 'Pendente'}
+              </span>
+            </div>
+
+            <div class="pt-2 border-t border-neutral-100 dark:border-neutral-800">
+              <label class="block text-[10px] font-semibold text-neutral-400 uppercase mb-1">Lançamento vinculado</label>
+              <select onchange="linkReceiptToEntry('${rec.id}', this.value)" class="w-full px-2.5 py-1.5 border mf-surface-2 rounded-lg text-neutral-900 dark:text-neutral-100 text-xs">
+                <option value="">Sem vínculo</option>
+                ${monthEntries.map(e => `<option value="${e.id}" ${e.id === rec.linkedEntryId ? 'selected' : ''}>${e.title || e.launchTypeName} (${formatBRL(e.amount)})</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button onclick="openPdfViewer('${rec.id}')" class="px-3 py-1 rounded-lg mf-surface-2 border hover:opacity-90 text-neutral-800 dark:text-neutral-200 font-semibold text-[11px] transition cursor-pointer">
+                Visualizar
+              </button>
+              <button onclick="deleteReceipt('${rec.id}')" class="px-2 py-1 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 text-[11px] cursor-pointer">Excluir</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function linkReceiptToEntry(recId, entryId) {
+      const data = getData();
+      const rec = data.receipts.find(r => r.id === recId);
+      if (!rec) return;
+      data.entries.forEach(e => { if (e.receiptId === recId) e.receiptId = null; });
+      rec.linkedEntryId = entryId || null;
+      if (entryId) {
+        const target = data.entries.find(e => e.id === entryId);
+        if (target) target.receiptId = recId;
+      }
+      saveDB();
+      renderAll();
+      showToast('Vínculo atualizado.');
+    }
+
+    function deleteReceipt(recId) {
+      openCustomConfirm('Excluir Comprovante', 'Deseja excluir este PDF? Você poderá desfazer logo após.', false, () => {
+        recordDestructiveSnapshot('exclusão de comprovante PDF');
+        const data = getData();
+        data.receipts = data.receipts.filter(r => r.id !== recId);
+        data.entries.forEach(e => { if (e.receiptId === recId) e.receiptId = null; });
+        saveDB();
+        renderAll();
+        showToast('Comprovante removido.');
+      });
+    }
+
+    function openPdfViewer(recId) {
+      const rec = (getData().receipts || []).find(r => r.id === recId);
+      if (!rec) return;
+      document.getElementById('pdfViewerTitle').textContent = rec.name;
+      document.getElementById('pdfViewerMeta').textContent = `${rec.size} · ${rec.uploadedAt}`;
+      const body = document.getElementById('pdfViewerBody');
+      if (rec.dataUrl) {
+        body.innerHTML = `<iframe src="${rec.dataUrl}" class="w-full h-full rounded-xl border"></iframe>`;
+      } else {
+        body.innerHTML = `
+          <div class="text-center space-y-1.5 p-8 mf-surface rounded-xl border max-w-md">
+            <p class="font-semibold text-neutral-800 dark:text-neutral-200 text-xs">${rec.name}</p>
+            <p class="text-[11px] text-neutral-500">Documento demonstrativo sem arquivo binário anexado.</p>
+          </div>
+        `;
+      }
+      document.getElementById('pdfViewerModal').classList.remove('hidden');
+      document.getElementById('pdfViewerModal').classList.add('flex');
+    }
+
+    function closePdfViewer() {
+      document.getElementById('pdfViewerModal').classList.add('hidden');
+      document.getElementById('pdfViewerModal').classList.remove('flex');
+    }
+
+    function renderSettings() {
+      const data = getData();
+      const cardNames = new Set((data.creditCards || []).map(c => c.name));
+      const accounts = getAllAccountOptions();
+
+      document.getElementById('accountsList').innerHTML = accounts.map(acc => {
+        const isCard = cardNames.has(acc);
+        const isProtected = acc === 'Lançamento Contábil';
+        const badge = isCard
+          ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-medium">Cartão</span>`
+          : (isProtected
+            ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-medium">Ajuste</span>`
+            : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300 font-medium">Conta</span>`);
+
+        return `
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg border mf-surface-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="font-semibold text-neutral-900 dark:text-neutral-100 truncate">${isCard ? formatCardLabel(acc) : acc}</span>
+              ${badge}
+            </div>
+            <div class="flex items-center gap-1 shrink-0 text-[11px]">
+              <button onclick="renameAccountOption('${acc.replace(/'/g, "\\'")}')" class="px-1.5 py-0.5 rounded hover:bg-neutral-200 dark:hover:bg-neutral-800 text-neutral-600 dark:text-neutral-300 cursor-pointer">Editar</button>
+              ${!isProtected ? `<button onclick="removeAccountOption('${acc.replace(/'/g, "\\'")}')" class="px-1.5 py-0.5 rounded hover:bg-rose-50 dark:hover:bg-rose-950/50 text-rose-600 dark:text-rose-400 cursor-pointer">✕</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const cats = data.productCategories || [];
+      document.getElementById('categoriesList').innerHTML = cats.map(c => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg mf-surface-2 border text-neutral-800 dark:text-neutral-200 text-xs font-medium">
+          <span>${c}</span>
+          <button onclick="removeCategory('${c.replace(/'/g, "\\'")}')" class="text-neutral-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer">✕</button>
+        </span>
+      `).join('');
+    }
+
+    function addAccountOption(ev) {
+      ev.preventDefault();
+      const input = document.getElementById('newAccountNameInput');
+      const name = input.value.trim();
+      if (!name) return;
+
+      const data = getData();
+      const existing = getAllAccountOptions();
+      if (!existing.includes(name)) {
+        data.launchTypes.push({ name, isCredit: false });
+        saveDB();
+        populateDropdowns();
+        renderSettings();
+        showToast(`"${name}" adicionada.`);
+      } else {
+        showToast('Essa opção já existe.');
+      }
+      input.value = '';
+    }
+
+    function renameAccountOption(oldName) {
+      const nextRaw = prompt(`Novo nome para "${oldName}":`, oldName);
+      if (nextRaw === null) return;
+      const newName = nextRaw.trim();
+      if (!newName || newName === oldName) return;
+
+      const data = getData();
+      const existing = getAllAccountOptions();
+      if (existing.includes(newName)) {
+        showToast('Já existe uma opção com esse nome.');
+        return;
+      }
+
+      data.launchTypes.forEach(lt => {
+        if (lt.name === oldName) lt.name = newName;
+        if (lt.creditCardName === oldName) lt.creditCardName = newName;
+      });
+      if (!data.launchTypes.some(lt => lt.name === newName)) {
+        data.launchTypes.push({ name: newName, isCredit: false });
+      }
+
+      (data.creditCards || []).forEach(c => {
+        if (c.name === oldName) c.name = newName;
+      });
+
+      (data.entries || []).forEach(e => {
+        if (e.launchTypeName === oldName) e.launchTypeName = newName;
+        if (e.category === oldName) e.category = newName;
+      });
+
+      saveDB();
+      populateDropdowns();
+      renderAll();
+      showToast(`"${oldName}" renomeada para "${newName}".`);
+    }
+
+    function removeAccountOption(name) {
+      const labelDisp = getCardByName(name) ? formatCardLabel(name) : name;
+      requestDeleteAccountOrCard(name, labelDisp, (mode, destName) => {
+        applyLinkedEntriesResolution(name, mode, destName);
+        const data = getData();
+        data.launchTypes = (data.launchTypes || []).filter(lt => lt.name !== name && lt.creditCardName !== name);
+        data.creditCards = (data.creditCards || []).filter(c => c.name !== name);
+        saveDB();
+        populateDropdowns();
+        renderAll();
+        showToast(mode === 'move' && destName ? `"${labelDisp}" excluído e lançamentos movidos para "${destName}".` : `"${labelDisp}" removido.`);
+      });
+    }
+
+    function addCategory(ev) {
+      ev.preventDefault();
+      const name = document.getElementById('newCatNameInput').value.trim();
+      if (!name) return;
+      const cats = getData().productCategories;
+      if (!cats.includes(name)) {
+        cats.push(name);
+        saveDB();
+        populateDropdowns();
+        renderSettings();
+        showToast(`Categoria "${name}" adicionada.`);
+      }
+      document.getElementById('newCatNameInput').value = '';
+    }
+
+    function removeCategory(name) {
+      openCustomConfirm(
+        'Excluir Categoria',
+        `Deseja remover a categoria "${name}"?`,
+        false,
+        () => {
+          recordDestructiveSnapshot(`remoção da categoria "${name}"`);
+          const data = getData();
+          data.productCategories = data.productCategories.filter(c => c !== name);
+          saveDB();
+          populateDropdowns();
+          renderSettings();
+          showToast('Categoria removida.');
+        }
+      );
+    }
+
+    function clearDemoData() {
+      openCustomConfirm(
+        'Limpar Exemplos',
+        'Isso removerá apenas os dados demonstrativos iniciais. Você poderá desfazer logo após.',
+        false,
+        () => {
+          recordDestructiveSnapshot('remoção de exemplos');
+          const data = getData();
+          data.entries = data.entries.filter(e => !e.isDemo);
+          data.receipts = data.receipts.filter(r => !r.isDemo);
+          saveDB();
+          renderAll();
+          showToast('Exemplos removidos.');
+        }
+      );
+    }
+
+    function startTripleDeleteFlow() {
+      openCustomConfirm(
+        'Confirmação 1 de 3',
+        'Você está prestes a apagar todos os lançamentos e comprovantes salvos neste navegador. Deseja prosseguir?',
+        false,
+        () => {
+          openCustomConfirm(
+            'Confirmação 2 de 3',
+            'Esta ação substituirá a base atual (com opção de desfazer enquanto a aba estiver aberta). Tem certeza?',
+            false,
+            () => {
+              openCustomConfirm(
+                'Confirmação Final (3 de 3)',
+                'Digite EXCLUIR para apagar a base:',
+                true,
+                () => {
+                  recordDestructiveSnapshot('zerar base');
+                  const data = getData();
+                  data.entries = [];
+                  data.receipts = [];
+                  saveDB();
+                  buildMonthSelector();
+                  renderAll();
+                  showToast('Base de dados zerada.');
+                }
+              );
+            }
+          );
+        }
+      );
+    }
+
+    let _confirmCallback = null;
+    function openCustomConfirm(title, message, requireKeyword, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const kwBox = document.getElementById('confirmKeywordBox');
+      const kwInput = document.getElementById('confirmKeywordInput');
+      kwInput.value = '';
+      kwBox.classList.toggle('hidden', !requireKeyword);
+
+      _confirmCallback = () => {
+        if (requireKeyword && kwInput.value.trim().toUpperCase() !== 'EXCLUIR') {
+          showToast('Digite exatamente EXCLUIR.');
+          return;
+        }
+        closeConfirmModal();
+        onConfirm();
+      };
+
+      document.getElementById('confirmModalActionBtn').onclick = _confirmCallback;
+      document.getElementById('confirmModal').classList.remove('hidden');
+      document.getElementById('confirmModal').classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      document.getElementById('confirmModal').classList.remove('flex');
+    }
+
+    function applyImportedDatabase(parsed, toastMsg) {
+      if (!Array.isArray(parsed.profiles[0].data.receipts)) {
+        parsed.profiles[0].data.receipts = [];
+      }
+      if (!Array.isArray(parsed.profiles[0].data.launchTypes)) {
+        parsed.profiles[0].data.launchTypes = [];
+      }
+      if (!parsed.dbUpdatedAt) {
+        const inferred = getDbDate(parsed) || new Date();
+        parsed.dbUpdatedAt = inferred.toISOString();
+      }
+      recordDestructiveSnapshot('substituição da base local');
+      db = parsed;
+      saveDB(false);
+      initApp();
+      showToast(toastMsg);
+    }
+
+    function checkAndApplyIncomingDatabase(incomingDb, sourceLabel, toastMsg) {
+      const currentDt = getDbDate(db);
+      const incomingDt = getDbDate(incomingDb);
+      const currentCount = (getData().entries || []).length;
+      const incomingCount = (incomingDb?.profiles?.[0]?.data?.entries || []).length;
+      const isOlder = Boolean(currentDt && (!incomingDt || incomingDt.getTime() < currentDt.getTime()));
+
+      if (isOlder) {
+        const currentStr = formatDDMMYYYYHHMMSS(currentDt);
+        const incomingStr = incomingDt ? formatDDMMYYYYHHMMSS(incomingDt) : 'data não informada';
+        openCustomConfirm(
+          'Base Mais Antiga Detectada',
+          `Origem: ${sourceLabel}\n• Versão recebida: ${incomingStr} (${incomingCount} lançamento(s))\n• Base atual: ${currentStr} (${currentCount} lançamento(s))\n\nSubstituir mesmo assim?`,
+          false,
+          () => applyImportedDatabase(incomingDb, toastMsg)
+        );
+        return;
+      }
+
+      applyImportedDatabase(incomingDb, toastMsg);
+    }
+
+    function exportJsonBackup() {
+      const now = new Date();
+      const payload = { ...db, dbUpdatedAt: now.toISOString() };
+      db.dbUpdatedAt = payload.dbUpdatedAt;
+      saveDB(false);
+      const fname = `mapa_financeiro_${formatInputDate(now)}.json`;
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exportado: ${fname}`);
+    }
+
+    function exportCsvMonth() {
+      const rows = buildTimelineRows().filter(r => r.kind === 'entry');
+      const header = 'Data;Descricao;Origem_Destino;Categoria;Tipo;Valor;Status\n';
+      const body = rows.map(r => {
+        const dt = r.dateObj.toLocaleDateString('pt-BR');
+        const tipo = r.income ? 'Receita' : 'Despesa';
+        const val = r.amount.toFixed(2).replace('.', ',');
+        const st = r.isPaid ? 'Pago' : 'Pendente';
+        return `${dt};"${r.title}";"${r.accountDisplay}";"${r.category}";${tipo};${val};${st}`;
+      }).join('\n');
+
+      const blob = new Blob(['\uFEFF' + header + body], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `mapa_financeiro_${selectedMonthKey}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado.');
+    }
+
+    function handleImportFile(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (res) => {
+        try {
+          const parsed = JSON.parse(res.target.result);
+          if (parsed?.format === 'CapivaraControladoraProfiles' && Array.isArray(parsed.profiles)) {
+            if (!parsed.dbUpdatedAt && file.lastModified) {
+              parsed.dbUpdatedAt = new Date(file.lastModified).toISOString();
+            }
+            checkAndApplyIncomingDatabase(
+              parsed,
+              `arquivo "${file.name}"`,
+              `Importado: ${parsed.profiles[0].data.entries.length} lançamentos.`
+            );
+          } else {
+            showToast('Formato JSON não reconhecido.');
+          }
+        } catch (err) {
+          showToast('Erro ao ler arquivo JSON.');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    function openDriveModal() {
+      document.getElementById('driveClientIdInput').value = drivePrefs.clientId || DEFAULT_CLIENT_ID;
+      document.getElementById('driveFileNameInput').value = drivePrefs.fileName || 'mapa_financeiro_db.json';
+      document.getElementById('driveModal').classList.remove('hidden');
+      document.getElementById('driveModal').classList.add('flex');
+    }
+
+    function closeDriveModal() {
+      document.getElementById('driveModal').classList.add('hidden');
+      document.getElementById('driveModal').classList.remove('flex');
+    }
+
+    function saveDrivePrefs() {
+      const cidEl = document.getElementById('driveClientIdInput');
+      const fnEl = document.getElementById('driveFileNameInput');
+      if (cidEl) drivePrefs.clientId = (cidEl.value || '').trim() || DEFAULT_CLIENT_ID;
+      if (fnEl) drivePrefs.fileName = (fnEl.value || '').trim() || 'mapa_financeiro_db.json';
+      localStorage.setItem(DRIVE_KEY, JSON.stringify(drivePrefs));
+    }
+
+    function getCachedToken() {
+      try {
+        const raw = localStorage.getItem(TOKEN_CACHE_KEY) || localStorage.getItem('terra_financial_gtoken_v1');
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed.token && parsed.expiresAt && Date.now() < parsed.expiresAt - 60000) {
+          return parsed.token;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function saveCachedToken(token, expiresInSec = 3500) {
+      localStorage.setItem(TOKEN_CACHE_KEY, JSON.stringify({
+        token,
+        expiresAt: Date.now() + (Number(expiresInSec) * 1000)
+      }));
+    }
+
+    function setDriveConnectedUI(connected) {
+      const btn = document.getElementById('driveMenuBtn');
+      if (btn) {
+        btn.title = connected ? `Google Drive conectado (${drivePrefs.fileName})` : 'Google Drive';
+      }
+    }
+
+    function ensureGoogleToken(afterAuthCallback) {
+      const cached = getCachedToken();
+      if (cached) {
+        googleAccessToken = cached;
+        setDriveConnectedUI(true);
+        afterAuthCallback(cached);
+        return;
+      }
+
+      saveDrivePrefs();
+      const clientId = drivePrefs.clientId || DEFAULT_CLIENT_ID;
+      if (!window.google?.accounts?.oauth2) {
+        showToast('Carregando autenticação do Google...');
+        return;
+      }
+
+      tokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: clientId,
+        scope: 'https://www.googleapis.com/auth/drive.file',
+        hint: USER_HINT_EMAIL,
+        prompt: 'select_account',
+        callback: async (resp) => {
+          if (!resp || resp.error || !resp.access_token) {
+            showToast('Autorização do Google cancelada.');
+            return;
+          }
+          googleAccessToken = resp.access_token;
+          saveCachedToken(resp.access_token, resp.expires_in || 3500);
+          setDriveConnectedUI(true);
+          await afterAuthCallback(resp.access_token);
+        }
+      });
+
+      tokenClient.requestAccessToken({ prompt: '' });
+    }
+
+    async function findDriveFile(token, exactNameOnly = false) {
+      const preferredName = (drivePrefs.fileName || 'mapa_financeiro_db.json').trim();
+      const q = exactNameOnly
+        ? encodeURIComponent(`name='${preferredName.replace(/'/g, "\\'")}' and trashed=false`)
+        : encodeURIComponent(`mimeType='application/json' and trashed=false`);
+
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=30&fields=files(id,name,modifiedTime)&orderBy=modifiedTime%20desc`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.status === 401) {
+        localStorage.removeItem(TOKEN_CACHE_KEY);
+        googleAccessToken = null;
+        setDriveConnectedUI(false);
+        return { unauthorized: true, file: null };
+      }
+      if (!res.ok) return { unauthorized: false, file: null };
+      const json = await res.json();
+      const files = Array.isArray(json.files) ? json.files : [];
+      if (!files.length) return { unauthorized: false, file: null };
+
+      if (exactNameOnly) {
+        return { unauthorized: false, file: files[0] };
+      }
+
+      const exactMatch = files.find(f => f.name === preferredName);
+      const knownMatch = files.find(f => f.name === 'mapa_financeiro_db.json' || f.name.startsWith('mapa_financeiro_'));
+      return { unauthorized: false, file: exactMatch || knownMatch || files[0] };
+    }
+
+    function manualPullFromDrive() {
+      ensureGoogleToken(async (token) => {
+        if (isDriveBusy) return;
+        isDriveBusy = true;
+        try {
+          showToast('Buscando no Google Drive...');
+          const lookup = await findDriveFile(token, false);
+          if (lookup.unauthorized) {
+            isDriveBusy = false;
+            manualPullFromDrive();
+            return;
+          }
+          const file = lookup.file;
+          if (!file) {
+            showToast('Nenhum arquivo de dados encontrado na conta Google.');
+            return;
+          }
+          const res = await fetch(`https://www.googleapis.com/drive/v3/files/${file.id}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` }
+          });
+          if (!res.ok) {
+            showToast('Falha ao baixar arquivo do Drive.');
+            return;
+          }
+          const remote = await res.json();
+          if (remote?.format === 'CapivaraControladoraProfiles' && Array.isArray(remote.profiles)) {
+            if (!remote.dbUpdatedAt && file.modifiedTime) {
+              remote.dbUpdatedAt = file.modifiedTime;
+            }
+            checkAndApplyIncomingDatabase(
+              remote,
+              `Google Drive (${file.name})`,
+              `Dados baixados (${file.name}).`
+            );
+          } else {
+            showToast('O arquivo encontrado no Drive não é uma base válida.');
+          }
+        } catch (err) {
+          showToast('Erro ao baixar dados do Drive.');
+        } finally {
+          isDriveBusy = false;
+        }
+      });
+    }
+
+    async function uploadPayloadToDrive(token, existing) {
+      const metadata = { name: drivePrefs.fileName, mimeType: 'application/json' };
+      const boundary = '-------mf_sync_boundary';
+      const body =
+        `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n` +
+        `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(db, null, 2)}\r\n` +
+        `--${boundary}--`;
+
+      const url = existing
+        ? `https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=multipart`
+        : `https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart`;
+
+      const res = await fetch(url, {
+        method: existing ? 'PATCH' : 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': `multipart/related; boundary=${boundary}`
+        },
+        body
+      });
+      if (res.ok) {
+        showToast('Dados enviados ao Google Drive.');
+      } else {
+        showToast('Falha ao enviar dados para o Drive.');
+      }
+    }
+
+    function manualPushToDrive() {
+      ensureGoogleToken(async (token) => {
+        if (isDriveBusy) return;
+        isDriveBusy = true;
+        try {
+          showToast('Verificando arquivo no Google Drive...');
+          const lookup = await findDriveFile(token, true);
+          if (lookup.unauthorized) {
+            isDriveBusy = false;
+            manualPushToDrive();
+            return;
+          }
+          const existing = lookup.file;
+          if (existing) {
+            let remoteJson = null;
+            try {
+              const r = await fetch(`https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`, {
+                headers: { Authorization: `Bearer ${token}` }
+              });
+              if (r.ok) remoteJson = await r.json();
+            } catch (e) {}
+
+            const remoteDt = getDbDate(remoteJson) || parseIsoDateFlexible(existing.modifiedTime);
+            const localDt = getDbDate(db);
+            const remoteCount = remoteJson?.profiles?.[0]?.data?.entries?.length;
+            const localCount = (getData().entries || []).length;
+
+            if (remoteDt && localDt && remoteDt.getTime() > localDt.getTime()) {
+              isDriveBusy = false;
+              openCustomConfirm(
+                'Arquivo Mais Novo no Drive',
+                `• Drive (${existing.name}): ${formatDDMMYYYYHHMMSS(remoteDt)}${typeof remoteCount === 'number' ? ` · ${remoteCount} lançamento(s)` : ''}\n• Base local: ${formatDDMMYYYYHHMMSS(localDt)} · ${localCount} lançamento(s)\n\nDeseja sobrescrever o arquivo mais novo no Drive?`,
+                false,
+                async () => {
+                  isDriveBusy = true;
+                  try {
+                    saveDB(true);
+                    await uploadPayloadToDrive(token, existing);
+                  } finally {
+                    isDriveBusy = false;
+                  }
+                }
+              );
+              return;
+            }
+          }
+
+          saveDB(true);
+          await uploadPayloadToDrive(token, existing);
+        } catch (err) {
+          showToast('Erro ao enviar dados para o Drive.');
+        } finally {
+          isDriveBusy = false;
+        }
+      });
+    }
+
+    function initApp() {
+      let savedTheme = 'light';
+      try {
+        savedTheme = localStorage.getItem(THEME_KEY) || 'light';
+      } catch (e) {}
+      applyThemeMode(savedTheme);
+
+      const iconUrl = createMapaFinanceiroIconDataUrl();
+      document.getElementById('appLogoImg').src = iconUrl;
+      document.getElementById('faviconLink').href = iconUrl;
+      const appleTouchLink = document.getElementById('appleTouchIconLink');
+      if (appleTouchLink) appleTouchLink.href = iconUrl;
+
+      updateDbDateHeader();
+      updateStorageUsageBadge();
+      updateUndoUI();
+
+      const cached = getCachedToken();
+      if (cached) {
+        googleAccessToken = cached;
+        setDriveConnectedUI(true);
+      }
+      populateDropdowns();
+      buildMonthSelector();
+      renderAll();
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
